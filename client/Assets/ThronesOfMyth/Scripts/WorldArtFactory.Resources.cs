@@ -7,7 +7,8 @@ namespace ThronesOfMyth
         {
             // Earth beds and work equipment distinguish sites from decorative scenery.
             var earth=new Color(.39f,.34f,.23f);
-            CityTerrace(root,new Vector3(0,-.035f,0),new Vector3(1.45f,.035f,1.32f),earth);
+            // Keep the pad top .02 above flat terrain; coplanar tops flickered with camera motion.
+            CityTerrace(root,new Vector3(0,-.015f,0),new Vector3(1.45f,.035f,1.32f),earth);
             WorksiteDressing(root,resource);
             // Meshy PBR landmark when available; procedural stock sections remain the
             // ResourceSiteVisual depletion contract (selection/labels/gathering unchanged).

@@ -1,6 +1,6 @@
-# Native visual polish — 2026-11-27
+# Native visual polish â€” 2026-11-27
 
-Visual-only work over Cursor's dirty Meshy source at 9d975d73aad59b5bbc87c0da0eca8fa21b973474. No new assets were generated and no Meshy credits were spent. The original six modified sources, staged FBX/PBR Resources, import helpers and review assets were preserved. The input ZIP has SHA256 e6cf08bdd3b6754693013d1af3e501ee934f1a1fc56f4bfbb7763825789e8057. Both original archives passed all 177 manifest entries. The separate MeshyQA tarball hashes to 5d8fbd5874afafdc453bd87be96f6cc886e40ae3d7dabd4c82ab4698df3e373a, matching archive-meta.json; its embedded handoff's 739d3489… checksum is stale.
+Visual-only work over Cursor's dirty Meshy source at 9d975d73aad59b5bbc87c0da0eca8fa21b973474. No new assets were generated and no Meshy credits were spent. The original six modified sources, staged FBX/PBR Resources, import helpers and review assets were preserved. The input ZIP has SHA256 e6cf08bdd3b6754693013d1af3e501ee934f1a1fc56f4bfbb7763825789e8057. Both original archives passed all 177 manifest entries. The separate MeshyQA tarball hashes to 5d8fbd5874afafdc453bd87be96f6cc886e40ae3d7dabd4c82ab4698df3e373a, matching archive-meta.json; its embedded handoff's 739d3489â€¦ checksum is stale.
 
 ## Findings and corrections
 
@@ -15,7 +15,7 @@ Visual-only work over Cursor's dirty Meshy source at 9d975d73aad59b5bbc87c0da0ec
 
 ## Native acceptance
 
-Windows, Unity 6000.3.0f1, GTX 1080, Direct3D 12. Played Greek city and starter region at home map zoom 10, closer city zoom and rotated city views. Map camera supports pan/zoom, not rotation. Compared Meshy/fallback landmarks in the same running WorldView without changing camera/lighting. Reviewed levels 3–6, connected fort/beacon, disconnected beacon, Godbreaker, resource nodes and crowded city scenery.
+Windows, Unity 6000.3.0f1, GTX 1080, Direct3D 12. Played Greek city and starter region at home map zoom 10, closer city zoom and rotated city views. Map camera supports pan/zoom, not rotation. Compared Meshy/fallback landmarks in the same running WorldView without changing camera/lighting. Reviewed levels 3â€“6, connected fort/beacon, disconnected beacon, Godbreaker, resource nodes and crowded city scenery.
 
 Confirmed matching context panels for camp, fort, beacon and Godbreaker; beacon Garrison/manage opens Rallies & garrisons. Confirmed Outlook panel/upgrade to level 3 and Athenaeum paid construction cue. Disconnected fixture reports DISCONNECTED; fog-hidden beacon shows a label with no visible mesh/reach ring. Supply reach toggles on/off. Candidate transform/terrain elevation, selection footprint and stronghold-versus-fort size checks pass in actual Unity (VisualPolishValidation).
 
@@ -35,3 +35,7 @@ The research gate exemption documents presentation-only changes. The 95-command 
 - Independent UV/texture sliding was not reproduced. The staged shelter remains disabled for patrols. Revisit only in an opt-in candidate comparison if a separate shader/driver issue is reported.
 - The supplied disconnected beacon at (40,8) lies on a mountain boundary and is partly occluded by scenery. It selects and reports its state correctly; that synthetic fixture placement was not turned into a gameplay placement-rule change.
 - No independent user acceptance, full combat/depletion/performance certification, every camp tier, or other-GPU/driver certification is claimed.
+
+## Late native depth-fighting correction
+
+Striping around resource pads reproduced with shadows both enabled and disabled. The actual chamfered-pad geometry had a top at y=0, exactly coplanar with flat clearing terrain. Lifted that top by .02 visual units. Native same-camera stationary, zoom and pan retests show clean earth beds; resource selection remains intact. Added an actual Unity geometry regression. This is depth fighting, independently of the disabled shelter's patrol-transform problem. No shader texture animation or gameplay coordinates were changed.

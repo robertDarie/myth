@@ -35,6 +35,12 @@ namespace ThronesOfMyth.Editor
                 var camp = art.Build(stage.transform, "camp", "forsaken-tier-4", Color.red);
                 Require(camp.rigs.Count > 0 && !HasName(camp.transform, "ForsakenShelter"),
                     "Mobile Forsaken defaults to original troop silhouette", checks);
+                var node = art.Build(stage.transform, "node", "food", Color.yellow);
+                MeshFilter pad = null;
+                foreach (var filter in node.GetComponentsInChildren<MeshFilter>())
+                    if (filter.name == "Chamfered civic terrace") pad = filter;
+                Require(pad != null && BoundsIn(pad.transform, node.transform).max.y > .019f,
+                    "Resource pad top clears flat terrain instead of depth-fighting", checks);
                 var beacon = art.Build(stage.transform, "flag", "connected", Color.blue);
                 bool bakedReach = false;
                 foreach (var line in beacon.GetComponentsInChildren<LineRenderer>(true))
