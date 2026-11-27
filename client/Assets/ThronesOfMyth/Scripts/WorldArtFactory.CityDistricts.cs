@@ -12,9 +12,10 @@ namespace ThronesOfMyth
                 for(int side=-1;side<=1;side+=2)for(int end=-1;end<=1;end+=2)Pillar(root,side*.54f,.16f,end*.45f,.065f,.26f,timber);
                 return root;
             }
-            if(culture=="greek"&&(id=="citadel"||id=="oracle"||id=="barracks"||id=="market"))
+            // Citadel / temple / barracks keep role-tint civic FBX. Market uses Meshy Agora PBR below.
+            if(culture=="greek"&&(id=="citadel"||id=="oracle"||id=="barracks"))
             {
-                string model=id=="citadel"?(level>=2?"GreekCitadel2":"GreekCitadel1"):id=="oracle"?"GreekTemple":id=="market"?"GreekMarketStall":"GreekBarracks";
+                string model=id=="citadel"?(level>=2?"GreekCitadel2":"GreekCitadel1"):id=="oracle"?"GreekTemple":"GreekBarracks";
                 if(Imported(root,model,team,culture))
                 {
                     root.localScale=Vector3.one*(id=="citadel"?1.05f:.70f);
@@ -31,7 +32,14 @@ namespace ThronesOfMyth
                 if(level>=3)Sculpt(root,"arch",new Vector3(0,3.1f,-.2f),new Vector3(.8f,.75f,1.5f),stone);
                 root.localScale=Vector3.one*.62f;return root;
             }
-            if(id=="farm")
+            // Greek Meshy PBR district kits (Outlook path). Keeps District · {id} root so
+            // CityDiorama colliders, markers, scaffolds, and upgrade garnish still attach.
+            bool greekPbr=TryGreekPbrDistrict(root,id,culture);
+            if(greekPbr)
+            {
+                if(id=="market"&&level>=3)for(int side=-1;side<=1;side+=2){Pillar(root,side*.95f,.7f,.6f,.05f,1.4f,bronze);Box(root,side*.95f+.13f,1.15f,.6f,.24f,.36f,.04f,team);}
+            }
+            else if(id=="farm")
             {
                 for(int x=-2;x<=2;x++)for(int z=-1;z<=1;z++){Pillar(root,x*.24f,.28f,z*.34f,.035f,.42f,bronze);Ball(root,x*.24f,.49f,z*.34f,.10f,.25f,.10f,new Color(.85f,.71f,.32f));}
             }
@@ -94,6 +102,22 @@ namespace ThronesOfMyth
             if(level>=5){Pillar(root,0,.32f,-.81f,.20f,.35f,bronze);Ball(root,0,.59f,-.81f,.24f,.24f,.24f,team);}
             if(level>=3)Ball(root,.55f,1.18f,.35f,.16f,.21f,.16f,bronze);
             ShowcaseDistrict(root,id,culture,level,team);return root;
+        }
+        /// <summary>
+        /// Greek city Meshy PBR kits via <see cref="ImportedPbrCandidate"/>. Returns false for
+        /// other cultures or missing assets so procedural / role-tint fallbacks still run.
+        /// </summary>
+        private bool TryGreekPbrDistrict(Transform root,string id,string culture)
+        {
+            if(culture!="greek")return false;
+            // Native gameplay review: the dark gate-like forge and firelit healer
+            // remained out of place after fitting. Use the existing civic silhouettes.
+            if(id=="infirmary"||id=="forge")return false;
+            string candidate=id=="scoutcamp"?"OutlookOfTheHorizon":id=="market"?"AgoraOfFates":id=="academy"?"AthenaeumOfAges"
+                :id=="menagerie"?"SanctuaryOfBeasts":id=="infirmary"?"HouseOfRenewal":id=="forge"?"ForgeOfDawn":null;
+            if(candidate==null||!ImportedPbrCandidate(root,candidate))return false;
+            root.localScale=Vector3.one*.70f;
+            return true;
         }
         private void DistrictRoof(Transform parent,string culture,Vector3 position,float width,float depth,Color color)
         {

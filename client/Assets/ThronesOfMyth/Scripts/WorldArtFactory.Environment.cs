@@ -5,6 +5,7 @@ namespace ThronesOfMyth
     public sealed partial class WorldArtFactory
     {
         private readonly Dictionary<string, GameObject> importedModels = new Dictionary<string, GameObject>();
+        private readonly Dictionary<string, Material> pbrCandidateMaterials = new Dictionary<string, Material>();
         private readonly bool legacyFoliage=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--thrones-standard-vegetation")>=0;
         private readonly Dictionary<Color,Material> foliageMaterials=new Dictionary<Color,Material>();
         private Material FoliageMaterial(Color tint)
@@ -34,12 +35,125 @@ namespace ThronesOfMyth
             foreach (var collider in instance.GetComponentsInChildren<Collider>()) Object.Destroy(collider);
             return true;
         }
+        /// <summary>
+        /// Loads a Meshy PBR candidate from Resources/Art/Candidates/{name}/ without role-tint remapping.
+        /// Live civic kits still use <see cref="Imported"/>.
+        /// </summary>
+        private bool ImportedPbrCandidate(Transform parent, string name, float? fitTarget = null)
+        {
+            string key = "candidate:" + name;
+            if (!importedModels.TryGetValue(key, out var asset))
+            {
+                asset = Resources.Load<GameObject>("Art/Candidates/" + name + "/" + name);
+                importedModels[key] = asset;
+            }
+            if (asset == null) return false;
+            var instance = Object.Instantiate(asset, parent, false);
+            instance.name = name + " · PBR candidate";
+            var material = PbrCandidateMaterial(name);
+            foreach (var renderer in instance.GetComponentsInChildren<MeshRenderer>())
+            {
+                var slots = renderer.sharedMaterials;
+                var palette = new Material[Mathf.Max(1, slots.Length)];
+                for (int i = 0; i < palette.Length; i++) palette[i] = material;
+                renderer.sharedMaterials = palette;
+            }
+            foreach (var collider in instance.GetComponentsInChildren<Collider>()) Object.Destroy(collider);
+            FitPbrCandidateScale(instance, name, fitTarget);
+            return true;
+        }
+        /// <summary>
+        /// Meshy candidates sometimes import with centimetre-sized bounds when file scale is 1.
+        /// Fit only those outliers; leave already plot-sized meshes alone.
+        /// Optional <paramref name="fitTarget"/> overrides the named default (stronghold reuses FrontierFort larger).
+        /// </summary>
+        private static void FitPbrCandidateScale(GameObject instance, string name, float? fitTarget = null)
+        {
+            // Fit in the attachment parent's coordinates. World-space bounds include
+            // caller-owned scale/yaw and terrain height, which must survive fitting.
+            var parent = instance.transform.parent;
+            if (!CandidateBounds(instance, parent, out var bounds)) return;
+            float maxAxis = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+            float target = fitTarget ?? (name == "GreekWorldMapCity" ? 3.5f
+                : name == "OutlookOfTheHorizon" || name == "AgoraOfFates" || name == "AthenaeumOfAges"
+                    || name == "SanctuaryOfBeasts" || name == "HouseOfRenewal" || name == "ForgeOfDawn" ? 1.9f
+                : name == "FoodResourceNode" || name == "WoodResourceNode"
+                    || name == "StoneResourceNode" || name == "GoldResourceNode" ? 1.8f
+                : name == "ForsakenShelter" ? 2.2f
+                : name == "FrontierFort" ? 3.2f
+                : name == "SupplyBeacon" ? 2.0f
+                : name == "TwistingOak" ? 2.4f
+                : name == "LimestoneRockCluster" ? 1.6f
+                : 2.4f);
+            if (maxAxis < 1e-5f) return;
+            if (maxAxis < target * .7f || maxAxis > target * 1.45f)
+                instance.transform.localScale *= target / maxAxis;
+            if (CandidateBounds(instance, parent, out bounds))
+                instance.transform.localPosition -= Vector3.up * bounds.min.y;
+        }
+        private static bool CandidateBounds(GameObject instance, Transform parent, out Bounds bounds)
+        {
+            bounds = new Bounds(); bool found = false;
+            foreach (var filter in instance.GetComponentsInChildren<MeshFilter>())
+            {
+                if (filter.sharedMesh == null) continue;
+                var local = filter.sharedMesh.bounds;
+                var matrix = parent.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                for (int corner = 0; corner < 8; corner++)
+                {
+                    var point = matrix.MultiplyPoint3x4(local.center + Vector3.Scale(local.extents,
+                        new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1)));
+                    if (!found) { bounds = new Bounds(point, Vector3.zero); found = true; }
+                    else bounds.Encapsulate(point);
+                }
+            }
+            return found;
+        }
+        private Material PbrCandidateMaterial(string name)
+        {
+            if (pbrCandidateMaterials.TryGetValue(name, out var existing)) return existing;
+            string folder = "Art/Candidates/" + name + "/" + name;
+            var albedo = Resources.Load<Texture2D>(folder + "_Albedo");
+            var normal = Resources.Load<Texture2D>(folder + "_Normal");
+            var metallicSmoothness = Resources.Load<Texture2D>(folder + "_MetallicSmoothness");
+            var shader = Shader.Find("Standard");
+            var material = new Material(shader != null ? shader : Shader.Find("Diffuse")) { name = name + " · Meshy PBR" };
+            if (albedo != null) material.mainTexture = albedo;
+            if (normal != null)
+            {
+                material.SetTexture("_BumpMap", normal);
+                material.EnableKeyword("_NORMALMAP");
+            }
+            if (metallicSmoothness != null)
+            {
+                material.SetTexture("_MetallicGlossMap", metallicSmoothness);
+                material.EnableKeyword("_METALLICGLOSSMAP");
+                material.SetFloat("_Metallic", 1f);
+                material.SetFloat("_GlossMapScale", 1f);
+            }
+            if (name == "TwistingOak")
+            {
+                // Matte olive foliage belongs beside the painted civic palette.
+                material.color = new Color(.78f, .84f, .76f);
+                material.SetFloat("_GlossMapScale", .25f);
+            }
+            pbrCandidateMaterials[name] = material;
+            return material;
+        }
         public void EnvironmentModel(Transform parent, string model, Vector3 position, float scale, Color tint, float yaw)
         {
             var root = new GameObject(model).transform; root.SetParent(parent, false); root.localPosition = position; root.localScale = Vector3.one * scale; root.localRotation = Quaternion.Euler(0, yaw, 0);
+            // Live paths: WorldView.Environment OakTree clusters → RealmOak / PainterTree; WorldView.Relief BorderRock → Sculpt.
+            // Meshy candidates keep PBR (no role-tint); parent scale/yaw/density stay caller-owned.
+            if (model == "OakTree" && UseMeshyTwistingOak && ImportedPbrCandidate(root, "TwistingOak")) return;
             if(model=="OakTree"&&Imported(root,"RealmOak"+(Mathf.Abs(Mathf.RoundToInt(yaw))%2+1),tint))return;
             if(model=="OakTree"||model=="PineTree"){PainterTree(root,model=="PineTree",tint,Mathf.Abs(Mathf.RoundToInt(yaw))%4);return;}
-            if(model=="BorderRock"){Sculpt(root,"rock"+(Mathf.Abs(Mathf.RoundToInt(yaw))%3),Vector3.zero,Vector3.one,tint);return;}
+            if (model == "BorderRock")
+            {
+                if (UseMeshyLimestoneRocks && ImportedPbrCandidate(root, "LimestoneRockCluster")) return;
+                Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint);
+                return;
+            }
             if (!Imported(root, model, tint))
             {
                 if (model == "BorderRock") Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.7f, 0), new Vector3(2, 1.4f, 1.5f), tint);

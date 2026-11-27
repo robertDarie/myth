@@ -9,12 +9,16 @@ namespace ThronesOfMyth
             var earth=new Color(.39f,.34f,.23f);
             CityTerrace(root,new Vector3(0,-.035f,0),new Vector3(1.45f,.035f,1.32f),earth);
             WorksiteDressing(root,resource);
+            // Meshy PBR landmark when available; procedural stock sections remain the
+            // ResourceSiteVisual depletion contract (selection/labels/gathering unchanged).
+            bool meshyLandmark=TryResourcePbrLandmark(root,resource);
             var visual=root.gameObject.AddComponent<ResourceSiteVisual>();visual.stock=new Transform[4];
             for(int section=0;section<4;section++)
             {
                 var group=new GameObject("Remaining stock · "+section).transform;group.SetParent(root,false);visual.stock[section]=group;
                 float x=(section%2-.5f)*1.05f,z=(section/2-.5f)*.95f;
                 group.localPosition=new Vector3(x,0,z);
+                if(meshyLandmark)continue;
                 if(resource=="food")
                 {
                     Box(root,x,.015f,z,.85f,.03f,.85f,new Color(.29f,.25f,.17f));
@@ -56,6 +60,7 @@ namespace ThronesOfMyth
                     }
                 }
             }
+            if(meshyLandmark)return;
             if(resource=="wood")
             {
                 for(int log=0;log<3;log++){var at=Pillar(root,-.40f+log*.35f,.22f,-1.04f,.24f,.85f,timber);at.localRotation=Quaternion.Euler(90,0,0);}
@@ -73,6 +78,15 @@ namespace ThronesOfMyth
                 Box(root,0,.81f,-1.02f,.82f,.13f,.16f,timber);
                 Box(root,0,.32f,-1.01f,.51f,.60f,.08f,new Color(.16f,.20f,.19f));
             }
+        }
+        private bool TryResourcePbrLandmark(Transform root,string resource)
+        {
+            string candidate=resource=="food"?"FoodResourceNode":resource=="wood"?"WoodResourceNode"
+                :resource=="stone"?"StoneResourceNode":resource=="gold"?"GoldResourceNode":null;
+            if(!UseMeshyResourceNodes||candidate==null||!ImportedPbrCandidate(root,candidate))return false;
+            // Candidate fitting owns both scale and planting. A later .85 rescale
+            // used to lift an off-center imported pivot away from its ground anchor.
+            return true;
         }
     }
 }

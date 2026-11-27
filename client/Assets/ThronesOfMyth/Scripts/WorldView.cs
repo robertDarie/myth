@@ -29,7 +29,7 @@ namespace ThronesOfMyth
             var root = new GameObject(kind + " " + id); root.transform.SetParent(transform, false); root.transform.position = new Vector3(x, 0, z);
             var marker = root.AddComponent<MapMarker>(); marker.id = id; marker.kind = kind;
             var collider = root.AddComponent<BoxCollider>(); collider.center = new Vector3(0, 1.2f, 0); collider.size = new Vector3(2.8f, 2.8f, 2.8f);
-            var piece = new Piece { root = root, destination = root.transform.position, color = color, kind = kind, moving = kind == "army" || kind == "scout" };
+            var piece = new Piece { root = root, destination = root.transform.position, color = color, kind = kind, moving = kind == "army" || kind == "scout" || kind == "camp" };
             pieces.Add(id, piece); return piece;
         }
         private void Put(HashSet<string> seen, string id, string kind, float x, float z, Color color, string label, float health = -1, string variant = "", int mythic = 0, UnitCounts units = null, string commanderId = "")
@@ -159,6 +159,11 @@ namespace ThronesOfMyth
         private void Update()
         {
             var camera = Camera.main;UpdateGroundCues();
+            // Region titles belong to the kingdom overview, above site-level zoom.
+            if(topologyRoot!=null&&camera!=null)
+                foreach(var title in topologyRoot.GetComponentsInChildren<TextMesh>())
+                    title.GetComponent<Renderer>().enabled=camera.orthographicSize>=24;
+
 
             foreach (var pair in pieces)
             {
@@ -195,6 +200,7 @@ namespace ThronesOfMyth
                 var piece=pieces[id];bool selected=id==selectedId,hovered=id==hoveredId,detailed=selected||hovered;
                 piece.actor?.DrawCaption(camera,labelScale,occluded);
                 var origin=piece.root.transform.position+Vector3.up*(piece.kind=="army"?2.8f:piece.kind=="node"?1.8f:3.7f);
+                if(piece.actor!=null&&(piece.kind=="camp"||piece.kind=="flag"||piece.kind=="stronghold"||piece.kind=="node"))origin=piece.actor.LabelAnchor;
                 var screen=camera.WorldToScreenPoint(origin);
                 if(screen.z<=0||screen.x<0||screen.x>Screen.width||screen.y<0||screen.y>Screen.height)continue;
                 string text=detailed?piece.label:piece.compactLabel??piece.label;

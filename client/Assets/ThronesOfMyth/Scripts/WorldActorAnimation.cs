@@ -37,6 +37,7 @@ namespace ThronesOfMyth
         private float previewPoseUntil, dustAt;
         public Vector3 FootprintCenter {get;private set;}
         public float FootprintRadius {get;private set;}=2.2f;
+        public Vector3 LabelAnchor => transform.TransformPoint(new Vector3(FootprintCenter.x, visualBounds.max.y + .35f, FootprintCenter.z));
         private LineRenderer selectionLine;
         private BoxCollider pickingCollider;
         private Bounds visualBounds;

@@ -6,7 +6,8 @@ namespace ThronesOfMyth.Editor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.Contains("ThronesOfMyth/Resources/Art/")) return;
+            // Meshy review candidates keep their own PBR import rules (see MeshyCandidateImport).
+            if (!assetPath.Contains("ThronesOfMyth/Resources/Art/") || assetPath.Contains("/Art/Candidates/")) return;
             var importer = (TextureImporter)assetImporter;
             importer.textureType = TextureImporterType.Default;
             importer.isReadable = assetPath.EndsWith("CommanderAtlas.png");

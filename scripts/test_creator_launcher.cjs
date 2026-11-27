@@ -12,7 +12,7 @@ async function fixture(fn){
   for(const name of ['Runtime/node.exe','Server/index.mjs'])m.files.push({path:name,sha256:createHash('sha256').update(fs.readFileSync(path.join(pkg,name))).digest('hex')});
   fs.writeFileSync(path.join(pkg,'manifest.json'),JSON.stringify(m));
   await fn({pkg,profile,m,root});
- }finally{fs.rmSync(root,{recursive:true,force:true});}
+ }finally{await fs.promises.rm(root,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
 }
 function fakeClient(source){return {file:process.execPath,args:['--input-type=module','-e',source]};}
 test('actual production server saves, resumes and exits; paths contain spaces',()=>fixture(async({pkg,profile})=>{

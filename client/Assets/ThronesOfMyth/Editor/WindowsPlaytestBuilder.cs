@@ -129,6 +129,7 @@ namespace ThronesOfMyth.Editor
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             AssetDatabase.SaveAssets();
 
+            using var qaProduct=new QaReferenceProductIdentity(Array.IndexOf(buildArguments,"-thronesQaReferenceClient")>=0);
             using var identity=new PlaytestIdentity(repository,"windows-x86_64");
             string dist = Path.Combine(repository, "dist");
             string package = Path.GetFullPath(Path.Combine(dist, packageName));
@@ -157,6 +158,15 @@ namespace ThronesOfMyth.Editor
                 File.Copy(Path.Combine(repository, "server", file), Path.Combine(server, file), true);
             foreach (string file in new[] { "Launcher.ps1", "Start Thrones of Myth.cmd", "README.txt" })
                 File.Copy(Path.Combine(packaging, file), Path.Combine(package, file), true);
+            if(Array.IndexOf(buildArguments,"-thronesQaReferenceClient")>=0)
+            {
+                string launcherPath=Path.Combine(package,"Launcher.ps1");
+                string launcher=File.ReadAllText(launcherPath)
+                    .Replace("$packageRoot = $PSScriptRoot", "$packageRoot = $PSScriptRoot\n$env:THRONES_SAVE_PATH = Join-Path $env:LOCALAPPDATA 'ThronesOfMythQA/VisualPolish/Saves/world.json'")
+                    .Replace("ThronesOfMyth\\Logs", "ThronesOfMythQA\\VisualPolish\\Logs")
+                    .Replace("Local\\ThronesOfMythPrototypeLauncher", "Local\\ThronesOfMythVisualPolishLauncher");
+                File.WriteAllText(launcherPath,launcher);
+            }
             identity.WriteManifest(package);
             string zip = Path.Combine(dist, "Thrones-of-Myth-"+packageName+".zip");
             if (File.Exists(zip)) File.Delete(zip);

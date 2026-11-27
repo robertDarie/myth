@@ -151,7 +151,10 @@ namespace ThronesOfMyth
                     for(int corner=0;corner<8;corner++)framingPoints.Add(content.InverseTransformPoint(renderer.transform.TransformPoint(bounds.center+Vector3.Scale(bounds.extents,new Vector3((corner&1)==0?-1:1,(corner&2)==0?-1:1,(corner&4)==0?-1:1)))));
                 }
                 var ring=art.Ring(district,(b.id=="citadel"?1.8f:1.02f)/district.localScale.x,MythInterfaceTheme.Gold,.04f);districtRings[b.id]=ring;
-                var crane=new GameObject("Active construction scaffold").transform;crane.SetParent(district,false);art.Shape(crane,PrimitiveType.Cube,new Vector3(-.7f,.8f,.3f),new Vector3(.07f,1.6f,.07f),new Color(.49f,.34f,.18f));art.Shape(crane,PrimitiveType.Cube,new Vector3(-.20f,1.55f,.3f),new Vector3(1.1f,.06f,.06f),new Color(.49f,.34f,.18f));cranes[b.id]=crane;
+                var crane=new GameObject("Active construction scaffold").transform;crane.SetParent(district,false);
+                // The hoist must clear the actual roof, including fitted PBR districts.
+                crane.localScale=new Vector3(1,Mathf.Max(1,(pickBounds.max.y+.4f)/1.55f),1);
+                art.Shape(crane,PrimitiveType.Cube,new Vector3(-.7f,.8f,.3f),new Vector3(.07f,1.6f,.07f),new Color(.49f,.34f,.18f));art.Shape(crane,PrimitiveType.Cube,new Vector3(-.20f,1.55f,.3f),new Vector3(1.1f,.06f,.06f),new Color(.49f,.34f,.18f));cranes[b.id]=crane;
                 for(int stack=0;stack<3;stack++)art.Shape(crane,PrimitiveType.Cube,new Vector3(.65f,.08f+stack*.10f,.42f),new Vector3(.5f,.08f,.24f),new Color(.62f,.54f,.39f));
                 hoistLoads[b.id]=art.Shape(crane,PrimitiveType.Cube,new Vector3(.25f,.65f,.3f),new Vector3(.26f,.18f,.24f),new Color(.60f,.53f,.40f));
                 art.Shape(crane,PrimitiveType.Cube,new Vector3(.25f,1.15f,.3f),new Vector3(.018f,.7f,.018f),new Color(.27f,.22f,.15f));
@@ -287,6 +290,12 @@ namespace ThronesOfMyth
             if(theme.Button(new Rect(rect.x+162,rect.yMax-34,120,26),showDistrictNames?"Hide names":"District names"))showDistrictNames=!showDistrictNames;
             theme.OneLine(new Rect(rect.x+294,rect.yMax-33,rect.width-304,27),"Select a building · live queues",theme.Small);return selected;
         }
-        public void Dispose(){if(ambient!=null)ambient.Stop();if(camera!=null)camera.targetTexture=null;if(texture!=null){texture.Release();UnityEngine.Object.Destroy(texture);}if(stage!=null)UnityEngine.Object.Destroy(stage);art.Dispose();}
+        public void Dispose()
+        {
+            if(ambient!=null)ambient.Stop();if(camera!=null)camera.targetTexture=null;
+            if(texture!=null){texture.Release();if(Application.isPlaying)UnityEngine.Object.Destroy(texture);else UnityEngine.Object.DestroyImmediate(texture);}
+            if(stage!=null){if(Application.isPlaying)UnityEngine.Object.Destroy(stage);else UnityEngine.Object.DestroyImmediate(stage);}
+            art.Dispose();
+        }
     }
 }

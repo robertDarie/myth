@@ -26,7 +26,13 @@ namespace ThronesOfMyth.Editor
             using var identity=new PlaytestIdentity(root,"linux-x86_64");
             PlayerSettings.companyName="ThronesOfMyth";PlayerSettings.productName="Thrones of Myth";PlayerSettings.bundleVersion=ReleaseVersion.Current;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);PlayerSettings.defaultScreenWidth=1600;PlayerSettings.defaultScreenHeight=900;PlayerSettings.fullScreenMode=FullScreenMode.Windowed;PlayerSettings.resizableWindow=true;PlayerSettings.runInBackground=true;AssetDatabase.SaveAssets();
-            string package=Path.Combine(root,"dist/Linux");string zip=Path.Combine(root,"dist/Thrones-of-Myth-Linux-x86_64.zip");
+            string packageName="Linux";var args=Environment.GetCommandLineArgs();int outputArg=Array.IndexOf(args,"-thronesLinuxPackage");
+            if(outputArg>=0)
+            {
+                if(outputArg+1>=args.Length||!System.Text.RegularExpressions.Regex.IsMatch(args[outputArg+1],@"\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z"))throw new BuildFailedException("Linux package must be a simple folder name inside dist.");
+                packageName=args[outputArg+1];
+            }
+            string package=Path.Combine(root,"dist",packageName);string zip=Path.Combine(root,"dist",packageName=="Linux"?"Thrones-of-Myth-Linux-x86_64.zip":"Thrones-of-Myth-"+packageName+".zip");
             if(File.Exists(zip))File.Delete(zip);if(Directory.Exists(package))Directory.Delete(package,true);Directory.CreateDirectory(Path.Combine(package,"Game"));
             var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/ThronesOfMyth/Scenes/Prototype.unity"},locationPathName=Path.Combine(package,"Game/ThronesOfMyth.x86_64"),target=BuildTarget.StandaloneLinux64,options=BuildOptions.None});
             if(report.summary.result!=BuildResult.Succeeded)throw new BuildFailedException("Linux player build failed; inspect the first Unity Console error.");

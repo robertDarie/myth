@@ -78,15 +78,28 @@ namespace ThronesOfMyth
             else if (kind == "finding") Finding(root, variant, team);
             else if (kind == "flag")
             {
-                Pillar(root, 0, 1.75f, 0, 0.13f, 3.5f, bronze);
-                actor.banner = Box(root, 0.65f, 2.9f, 0, 1.3f, 0.9f, 0.07f, team);
-                Ball(root, 0, 3.65f, 0, 0.23f, 0.23f, 0.23f, bronze);
-                if (variant.StartsWith("fort-"))
+                // Live path: WorldView Put kind=flag, variant=(fort-)? + connected|inactive.
+                bool fort = variant.StartsWith("fort-");
+                bool connected = variant == "connected" || variant == "fort-connected";
+                bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, fort ? "FrontierFort" : "SupplyBeacon");
+                if (!meshy)
                 {
-                    Box(root, 0, 0.35f, 0, 3.2f, 0.7f, 3, darkStone);
-                    for (int i = 0; i < 4; i++) { float x = i % 2 == 0 ? -1.3f : 1.3f, z = i < 2 ? -1.2f : 1.2f; Box(root, x, 1.15f, z, 0.6f, 1.6f, 0.6f, stone); }
+                    Pillar(root, 0, 1.75f, 0, 0.13f, 3.5f, bronze);
+                    actor.banner = Box(root, 0.65f, 2.9f, 0, 1.3f, 0.9f, 0.07f, team);
+                    Ball(root, 0, 3.65f, 0, 0.23f, 0.23f, 0.23f, bronze);
+                    if (fort)
+                    {
+                        Box(root, 0, 0.35f, 0, 3.2f, 0.7f, 3, darkStone);
+                        for (int i = 0; i < 4; i++) { float x = i % 2 == 0 ? -1.3f : 1.3f, z = i < 2 ? -1.2f : 1.2f; Box(root, x, 1.15f, z, 0.6f, 1.6f, 0.6f, stone); }
+                    }
                 }
-                if (variant == "connected" || variant == "fort-connected") Ring(root, 5, team, 0.10f);
+                else
+                {
+                    // Keep alliance tint on a free banner; Meshy mesh stays PBR (no role-tint).
+                    actor.banner = Box(root, fort ? 1.05f : 0.55f, fort ? 2.55f : 2.35f, 0, 1.1f, 0.75f, 0.07f, team);
+                }
+                // Artwork supply cue only when connected; TerritoryReach overlay is separate.
+                // Supply reach is drawn only by WorldView.DrawSupply, so its toggle owns every reach ring.
             }
             else if (kind == "site")
             {
@@ -103,36 +116,45 @@ namespace ThronesOfMyth
             }
             else if (kind == "stronghold")
             {
-                Box(root, 0, 0.3f, 0, 5.8f, 0.6f, 5, darkStone);
-                for (int i = 0; i < 4; i++)
+                // Live path: WorldView Put kind=stronghold (Godbreaker). Reuses FrontierFort mesh at the prior procedural footprint (~6).
+                bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, "FrontierFort", 5.8f);
+                if (!meshy)
                 {
-                    float x = i % 2 == 0 ? -2.3f : 2.3f, z = i < 2 ? -1.8f : 1.8f;
-                    Box(root, x, 1.8f, z, 1.1f, 3.6f, 1.1f, darkStone);
-                    Box(root, x, 3.7f, z, 1.4f, 0.35f, 1.4f, bronze);
-                    Ball(root, x, 4, z, 0.35f, 0.5f, 0.35f, team);
+                    Box(root, 0, 0.3f, 0, 5.8f, 0.6f, 5, darkStone);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = i % 2 == 0 ? -2.3f : 2.3f, z = i < 2 ? -1.8f : 1.8f;
+                        Box(root, x, 1.8f, z, 1.1f, 3.6f, 1.1f, darkStone);
+                        Box(root, x, 3.7f, z, 1.4f, 0.35f, 1.4f, bronze);
+                        Ball(root, x, 4, z, 0.35f, 0.5f, 0.35f, team);
+                    }
+                    Box(root, 0, 1.4f, 1.8f, 3.8f, 2.5f, 0.55f, darkStone);
+                    Box(root, -1.3f, 1.4f, -1.8f, 1.4f, 2.5f, 0.55f, darkStone);
+                    Box(root, 1.3f, 1.4f, -1.8f, 1.4f, 2.5f, 0.55f, darkStone);
+                    Box(root, 0, 2.8f, -1.8f, 3.8f, 0.45f, 0.65f, bronze);
+                    Pillar(root, 0, 2, 0.5f, 0.14f, 4, bronze);
+                    for (int i = -1; i <= 1; i += 2) Soldier(root, new Vector3(i * 1.2f, 0, -2.9f), team, "greek", actor, "infantry");
                 }
-                Box(root, 0, 1.4f, 1.8f, 3.8f, 2.5f, 0.55f, darkStone);
-                Box(root, -1.3f, 1.4f, -1.8f, 1.4f, 2.5f, 0.55f, darkStone);
-                Box(root, 1.3f, 1.4f, -1.8f, 1.4f, 2.5f, 0.55f, darkStone);
-                Box(root, 0, 2.8f, -1.8f, 3.8f, 0.45f, 0.65f, bronze);
-                Pillar(root, 0, 2, 0.5f, 0.14f, 4, bronze);
-                actor.banner = Box(root, 0.55f, 3.3f, 0.5f, 1.1f, 0.9f, 0.08f, team);
-                for (int i = -1; i <= 1; i += 2) Soldier(root, new Vector3(i * 1.2f, 0, -2.9f), team, "greek", actor, "infantry");
+                // Banner sits above the larger stronghold tower; fort-* keeps its own smaller banner.
+                actor.banner = Box(root, 0.55f, meshy ? 5.1f : 3.3f, 0.5f, 1.1f, 0.9f, 0.08f, team);
                 Ring(root, 3.3f, team, 0.12f);
             }
             else if (kind == "camp")
             {
+                // Live path: WorldView Put kind=camp, variant=forsaken-tier-N.
                 int tier=1;
                 if(variant.StartsWith("forsaken-tier-",System.StringComparison.Ordinal))int.TryParse(variant.Substring(14),out tier);
                 tier=Mathf.Clamp(tier,1,5);
                 Color cloth=Color.Lerp(new Color(0.38f,0.18f,0.16f),new Color(0.19f,0.20f,0.24f),(tier-1)/4f);
-                for(int i=0;i<Mathf.Min(5,2+tier);i++)
+                bool meshy = UseMeshyMapLandmarks && UseMeshyForsakenShelter && ImportedPbrCandidate(root, "ForsakenShelter");
+                int soldiers = meshy ? Mathf.Min(2, 1 + tier / 2) : Mathf.Min(5, 2 + tier);
+                for(int i=0;i<soldiers;i++)
                 {
-                    var rig=Soldier(root,new Vector3((i%3-1)*.75f,0,(i/3)*.8f),cloth,"forsaken",actor,i==2?"archers":"infantry");
+                    var at = meshy ? new Vector3((i-.5f)*.9f,0,-1.15f) : new Vector3((i%3-1)*.75f,0,(i/3)*.8f);
+                    var rig=Soldier(root,at,cloth,"forsaken",actor,i==soldiers-1&&!meshy?"archers":"infantry");
                     rig.root.name="Forsaken mortal · Tier "+tier;
                     if(tier>=3)Ball(rig.body,0,1.5f,0,.43f,.24f,.43f,darkStone);
                 }
-
             }
             if (actor.selection == null)
             {
@@ -172,9 +194,30 @@ namespace ThronesOfMyth
                 Ball(root, 0.7f, 1.55f, 0, 0.12f, 0.12f, 0.12f, team);
             }
         }
+        /// <summary>
+        /// When true, Greek world-map cities load the Meshy GreekWorldMapCity PBR candidate
+        /// instead of GreekCitadel1. Live gameplay keeps the Citadel marker unless a review
+        /// build sets this flag.
+        /// </summary>
+        public static bool ReviewGreekWorldMapCity;
+        /// <summary>
+        /// When true (default), map camp/fort/beacon landmarks prefer staged Meshy PBR kits
+        /// and fall back to procedural art. Review captures toggle this for before/after.
+        /// </summary>
+        public static bool UseMeshyMapLandmarks = true;
+        // Forsaken are mobile patrols. A rigid shelter rotated and travelled with the
+        // unit animation and crowded nearby beacons; keep the original troop visual.
+        public static bool UseMeshyForsakenShelter = false;
+        public static bool UseMeshyResourceNodes = false;
+        /// <summary>TwistingOak through EnvironmentModel OakTree (before RealmOak). Review may disable on clipping/perf regression.</summary>
+        public static bool UseMeshyTwistingOak = true;
+        /// <summary>LimestoneRockCluster through EnvironmentModel BorderRock (before Sculpt). Default off after scenery review rock-only tris ~1.82× fallback field.</summary>
+        public static bool UseMeshyLimestoneRocks = false;
         private void City(Transform root, string culture, Color team)
         {
             string title = string.IsNullOrEmpty(culture) ? "Greek" : char.ToUpperInvariant(culture[0]) + culture.Substring(1);
+            if (culture == "greek" && ReviewGreekWorldMapCity && ImportedPbrCandidate(root, "GreekWorldMapCity"))
+            { ShowcaseDistrict(root, "citadel", culture, 1, team); return; }
             if (Imported(root, culture=="greek"?"GreekCitadel1":"City" + title, team, culture)) {ShowcaseDistrict(root,"citadel",culture,1,team);return;}
             if (culture == "greek" || string.IsNullOrEmpty(culture)) { Temple(root, team, false); return; }
             Box(root, 0, 0.12f, 0, 4, 0.24f, 3.5f, darkStone);
@@ -311,6 +354,6 @@ namespace ThronesOfMyth
             if (culture == "greek") MinotaurKit(bodyRoot, rig);
             if (culture == "egyptian") Box(bodyRoot, 0, 1.95f, 0.65f, 0.85f, 0.25f, 0.65f, bronze);
         }
-        public void Dispose() { foreach (var mesh in authoredMeshes) Object.Destroy(mesh); authoredMeshes.Clear(); equipmentMeshes.Clear();showcaseMeshes.Clear();DisposeCraft(); foreach (var material in materials.Values) Object.Destroy(material); materials.Clear(); }
+        public void Dispose() { foreach (var mesh in authoredMeshes) Object.Destroy(mesh); authoredMeshes.Clear(); equipmentMeshes.Clear();showcaseMeshes.Clear();DisposeCraft(); foreach (var material in materials.Values) Object.Destroy(material); materials.Clear(); foreach (var material in pbrCandidateMaterials.Values) Object.Destroy(material); pbrCandidateMaterials.Clear(); }
     }
 }

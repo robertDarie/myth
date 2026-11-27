@@ -310,3 +310,8 @@ Five lasting tests include71 actual HTTP requests,12 concurrent retries, four tr
 Six Cursor checkpoints imported sequentially onto ab033864 with additive metadata and both city/Forsaken DTOs preserved. Scouting4096automatic coverage, lawful private Forsaken search, disclosed local secondary actives, private alliance invitations and server route previews coexist with B3. Added decline/reservation/privacy/repeat-click/QA preview repairs and strict declared-default legacy conservation. Historical evidence immutable; new current Unity/runtime fingerprints supplemental. No normal25activation or real-city migration. Commander alternating full rage bar remains explicitly non-parity. Full results/package/native limits: docs/qa/COMBINED_OVERNIGHT_INTEGRATION.md.
 
 Combined native closure: actual Greek city, Forsaken victory50AP100XP, private invitation decline/accept, auto exploration42→320, two-click ground march and full client/server resume900troops/100XP/alliance/fog/position passed on8e013f2. Native caught/fixed empty-reference DTO and initial intro camera return; final clean6ebf698 package smoke passes. Full74checks required; explicit remaining native gaps in docs/qa/COMBINED_OVERNIGHT_INTEGRATION.md. No normal25activation.
+
+
+## Native visual polish — 2026-11-27
+
+Played and iterated in the native Windows QA player using existing staged assets and original fallback art. Corrected candidate scale/planting, excessive foliage, mobile shelter presentation, opaque resource readability, civic consistency, construction visibility, labels and duplicate reach rings. Zero Meshy credits. Windows acceptance and explicit remaining Linux/driver limits: docs/qa/VISUAL_POLISH_2026-11-27.md.
