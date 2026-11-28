@@ -75,7 +75,8 @@ export function marchCommand(world, p, c, fail) {
   if (c.type === 'stop') { a.target = null; a.state = 'Idle'; return true; }
   const homeCompose = ['configure-march','commander','pair-commander','unpair-commander','reinforce','disband-march','equip-relic','unequip-relic'];
   if (!homeCompose.includes(c.type) && (!a.commanderId || (a.troops + a.mythic) < 1)) fail('Form a march before issuing field orders.');
-  if (!homeCompose.includes(c.type) && (a.health <= 0 || a.recovery > 0)) fail('This army is recovering at home.');
+  // Empty shells may be reassembled; a standing army still recovering cannot change formation or fight.
+  if ((a.troops + a.mythic) > 0 && (a.health <= 0 || a.recovery > 0)) fail('This army is recovering at home.');
   if(homeCompose.includes(c.type)&&cargoTotal(a))fail('Return home and deliver cargo before changing this formation.');
   switch (c.type) {
     case 'move':
