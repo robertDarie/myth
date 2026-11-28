@@ -93,10 +93,10 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
-    "sha256": "4168ea1405f1ec1006ba4f6049562ec9a8ded6ebc1f45c2b7d74b24232cfe95a"
+    "sha256": "78ce9cd1b16a9da7b2b39a4424cd4bbb1a5444e10a97e7957f90967bba81ab03"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs",
-    "sha256": "0b54956fc82a51d52106e66988e4ffca77bcbc58a0d5b98705b60bc59f7b12e6"
+    "sha256": "d99973cf7a1804e79fe9a7e30ea2347fb137d41199b3f3b3b3ddf822ed3a6604"
   }
 ]

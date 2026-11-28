@@ -48,18 +48,32 @@ namespace ThronesOfMyth
                 var pass=System.Array.Find(world.passes??System.Array.Empty<SiteData>(),s=>s.id==corridor.gateId);
                 var color=pass!=null&&pass.militaryAccess?blue:pass!=null&&pass.locked?Color.gray:red;
                 var holder=new GameObject("Crossing "+corridor.id);holder.transform.SetParent(topologyRoot,false);var line=holder.AddComponent<LineRenderer>();
-                line.material=art.MaterialFor(color);line.startColor=line.endColor=color;line.startWidth=line.endWidth=.55f;line.positionCount=2;
+                line.material=art.MaterialFor(color);line.startColor=line.endColor=color;
+                // Sealed crossings read thicker; open/alliance lanes stay a clear thin band. Y stays .18 for topology contracts.
+                float width=pass!=null&&pass.locked?.78f:.55f;line.startWidth=line.endWidth=width;line.positionCount=2;
                 line.SetPosition(0,new Vector3(corridor.a.x,.18f,corridor.a.z));line.SetPosition(1,new Vector3(corridor.b.x,.18f,corridor.b.z));
+                if(pass!=null&&pass.locked)
+                {
+                    var mid=new Vector2((corridor.a.x+corridor.b.x)*.5f,(corridor.a.z+corridor.b.z)*.5f);
+                    float yaw=Mathf.Atan2(corridor.b.x-corridor.a.x,corridor.b.z-corridor.a.z)*Mathf.Rad2Deg;
+                    // Few sealed plugs stay unbatched under the crossing holder; ridge batches already closed.
+                    art.PassSeal(holder.transform,new Vector3(mid.x,TerrainHeight(mid),mid.y),yaw);
+                }
             }
         }
         private void MountainBorder(Transform parent,WorldSnapshot world,Vector2 start,Vector2 end,float rotation)
         {
             float length=Vector2.Distance(start,end);if(length<.01f||end.x<start.x||end.y<start.y)return;
+            bool previousOpening=false;
             for(float distance=2;distance<length;distance+=4)
             {
                 var point=Vector2.Lerp(start,end,distance/length);bool opening=false;
                 foreach(var corridor in world.corridors)if(corridor.a!=null&&corridor.b!=null&&Vector2.Distance(point,new Vector2((corridor.a.x+corridor.b.x)*.5f,(corridor.a.z+corridor.b.z)*.5f))<4){opening=true;break;}
-                if(!opening)art.ProvinceRidge(parent,new Vector3(point.x,0,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
+                float y=TerrainHeight(point);
+                // Modular wall ends mark corridor mouth edges so the ridge gap reads as a built pass, not a missing mesh.
+                if(opening!=previousOpening)art.PassWallEnd(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
+                if(!opening)art.ProvinceRidge(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
+                previousOpening=opening;
             }
         }
 

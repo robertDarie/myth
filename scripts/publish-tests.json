@@ -750,6 +750,15 @@
       ]
     },
     {
+      "name": "world-art Prompt 2 borders pits passes stay presentation-only with Limestone off",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_world_art_borders_p2.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

@@ -49,6 +49,8 @@ namespace ThronesOfMyth
                 meadow=Color.Lerp(meadow,new Color(.40f,.38f,.24f),shoulder);
                 float bed=0;foreach(var at in Clearings)bed=Mathf.Max(bed,1-Mathf.SmoothStep(1.6f,3.2f,Vector2.Distance(p,at)));
                 meadow=Color.Lerp(meadow,new Color(.50f,.44f,.30f),bed*.38f);
+                // Pit floors and basin sides: darker soil so depth reads under the same sun as Prompt 1.
+                float depth=-TerrainHeight(p);meadow=Color.Lerp(meadow,new Color(.22f,.20f,.14f),Mathf.Clamp01(depth*1.55f)*.52f);
                 earth*=.94f+Mathf.Sin(roadDistance*6)*.05f;
                 pixels[y * 512 + x] = Color.Lerp(meadow, earth, Mathf.Clamp01(road * 0.92f + bed * 0.22f));
             }

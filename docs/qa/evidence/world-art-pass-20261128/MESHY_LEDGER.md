@@ -30,7 +30,8 @@ Before every paid generation: re-check live balance; charge at most `min(live, r
 |--------|---------|--------------|---------|---------------|----------------------|
 | — | — | — | 0 | Opening balance | 520 |
 | 1 | — | none | 0 | Paint/light/detail only (no generation) | 520 |
+| 2 | — | none | 0 | Borders/pits/passes use Sculpt + procedural gates (Limestone stays off) | 520 |
 
 ## Notes
 
-Prompt 1 spent zero Meshy credits (paint/light/detail + rock tint). Live balance re-checked 2026-11-28: 520. Spend only when a later prompt needs a form that staged kits cannot read at gameplay zoom.
+Prompt 1 spent zero Meshy credits (paint/light/detail + rock tint). Prompt 2 spent zero; LimestoneRockCluster remains disabled (`UseMeshyLimestoneRocks=false`) so rock tris stay on the Sculpt / ProvinceRidge baseline (~1.82× cost if enabled per OakScenery compare). Live balance re-checked 2026-11-28: 520. Spend only when a later prompt needs a form that staged kits cannot read at gameplay zoom.

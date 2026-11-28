@@ -147,6 +147,18 @@
         "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs"
       ],
       "reason": "2026-11-28 world-art Prompt 1 look pass: painted grass/earth variation, MeadowDetail tiling and terrain gloss, sun/ambient/shadow retune, cooler BorderRock tint. Presentation only. Zero Meshy spend. No server rules, fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_ART_LOOK_PASS_20261128.md and docs/qa/evidence/world-art-pass-20261128/."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Territory.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Showcase.cs"
+      ],
+      "reason": "2026-11-28 world-art Prompt 2 borders/pits/passes: sealed vs open gate meshes, modular PassWallEnd/PassSeal, slope-planted ProvinceRidge and BorderRock, deeper cosmetic pit pockets and basin paint. Presentation only. Zero Meshy spend; UseMeshyLimestoneRocks remains false. No server rules, pass ownership, fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_ART_BORDERS_PASSES_20261128.md."
     }
   ]
 }

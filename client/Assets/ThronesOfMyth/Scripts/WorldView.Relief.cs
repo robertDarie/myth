@@ -9,9 +9,11 @@ namespace ThronesOfMyth
             float edge=Mathf.Min(p.x,p.y,ReleaseVersion.WorldSize-p.x,ReleaseVersion.WorldSize-p.y);
             if(edge<1.5f||SceneryClearing(p))return 0;
             // Restrained cosmetic relief; authoritative movement/picking stays y=0.
-            // Broad shallow basins catch light; keep the highest surface at logical y=0.
+            // Broad shallow basins plus deeper pit pockets; keep the highest surface at logical y=0.
             float broad=Mathf.PerlinNoise(p.x*.085f+19,p.y*.085f+7);
-            return -(.10f+.38f*broad)*Mathf.SmoothStep(0,1,(edge-1.5f)/2);
+            float pit=Mathf.PerlinNoise(p.x*.21f+3,p.y*.21f+11);
+            float pocket=Mathf.SmoothStep(.64f,.90f,pit);
+            return -(.10f+.38f*broad+.52f*pocket*pocket)*Mathf.SmoothStep(0,1,(edge-1.5f)/2);
         }
         private void BuildRelief(Material material)
         {
@@ -51,7 +53,17 @@ namespace ThronesOfMyth
                 var p=new Vector2(2+(float)random.NextDouble()*(ReleaseVersion.WorldSize-4),2+(float)random.NextDouble()*(ReleaseVersion.WorldSize-4));
                 if(SceneryClearing(p))continue;
                 // Cooler limestone reading so rocks separate from meadow greens under the tuned sun.
+                // Plant on sculpted height so bases follow slopes and pit rims instead of floating at y=0.
                 art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x,TerrainHeight(p),p.y),.18f+(float)random.NextDouble()*.35f,new Color(.58f,.56f,.48f),(float)random.NextDouble()*360);
+            }
+            // Extra rim stones on the deepest pit pockets so sides read against the darker basin floor.
+            for(int i=0;i<36;i++)
+            {
+                var p=new Vector2(4+(float)random.NextDouble()*(ReleaseVersion.WorldSize-8),4+(float)random.NextDouble()*(ReleaseVersion.WorldSize-8));
+                if(SceneryClearing(p)||TerrainHeight(p)>-.42f)continue;
+                float y=TerrainHeight(p);
+                art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x+.35f,y,p.y), .28f+(float)random.NextDouble()*.22f,new Color(.52f,.50f,.42f),(float)random.NextDouble()*360);
+                art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x-.3f,y,p.y+.25f),.22f+(float)random.NextDouble()*.2f,new Color(.50f,.48f,.40f),(float)random.NextDouble()*360);
             }
         }
     }

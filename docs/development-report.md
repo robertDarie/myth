@@ -1,5 +1,9 @@
 # Development report — 2026-11-21
 
+## World art borders / pits / passes (Prompt 2) — 2026-11-28
+
+Presentation-only rocky borders, cosmetic pits, sealed vs open pass gates, and modular wall-end / seal plugs. ProvinceRidge and BorderRock plant on TerrainHeight; Limestone Meshy rocks stay off. Zero Meshy credits (remaining 520). Evidence: `docs/qa/WORLD_ART_BORDERS_PASSES_20261128.md`, ledger `docs/qa/evidence/world-art-pass-20261128/MESHY_LEDGER.md`. Commands: `python -X utf8 scripts/check_parity.py`; `python -X utf8 scripts/check_recovery_a_evidence.py`; Unity `CombinedIntegrationReview.Validate` (fingerprint `9996282f30ee903c2282c57a555ef4fe5766ee1034568be735ca5edb1d776b02`); `python -X utf8 scripts/check-combined-integration.py`; `python -X utf8 scripts/check_world_art_borders_p2.py`; presentation contracts 17,154; full `scripts/publish-tests.json` (513 pass / 0 fail / 5 skips).
+
 ## World art look pass (Prompt 1) — 2026-11-28
 
 Presentation-only kingdom terrain look: broader grass color range, stronger road and clearing earth beds, cooler limestone BorderRock tint, sun/ambient/shadow retune, MeadowDetail scale 22, terrain gloss 0.03. Zero Meshy credits (live balance still 520). Evidence: `docs/qa/WORLD_ART_LOOK_PASS_20261128.md`, ledger `docs/qa/evidence/world-art-pass-20261128/MESHY_LEDGER.md`.

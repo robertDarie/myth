@@ -69,6 +69,22 @@ namespace ThronesOfMyth
                 ledge.localRotation=Quaternion.Euler(0,(variant%3-1)*6,layer%2==0?3:-3);
             }
         }
+        // Short modular stub where a province ridge meets a pass corridor.
+        public void PassWallEnd(Transform parent,Vector3 at,float yaw,int variant)
+        {
+            var root=new GameObject("Pass wall end").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            var pigment=variant>40?new Color(.40f,.46f,.43f):new Color(.54f,.49f,.36f);
+            Sculpt(root,"rock"+(variant%3),new Vector3(0,.35f,0),new Vector3(1.15f,.85f,1.35f),pigment);
+            Sculpt(root,"rock"+((variant+1)%3),new Vector3(.15f,.85f,-.1f),new Vector3(.85f,.55f,1.0f),Color.Lerp(pigment,new Color(.68f,.65f,.50f),.2f));
+            Box(root,0,.08f,0,1.4f,.16f,1.6f,darkStone);
+        }
+        // Cosmetic seal plug on locked corridor midpoints; authority stays on the gate site mesh.
+        public void PassSeal(Transform parent,Vector3 at,float yaw)
+        {
+            var root=new GameObject("Sealed crossing plug").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            Box(root,0,.55f,0,1.8f,1.1f,.45f,darkStone);
+            for(int bar=0;bar<4;bar++)Box(root,-.6f+bar*.4f,.55f,-.28f,.1f,1.0f,.1f,bronze);
+        }
         private void ShowcaseCamp(Transform root,Color team)
         {
             // Original scout shelter, enclosure and stone hearth; no borrowed camp prefab.

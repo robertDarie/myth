@@ -107,7 +107,9 @@ namespace ThronesOfMyth
             foreach(var pass in world.passes??System.Array.Empty<SiteData>())
             {
                 string label=pass.name+" · "+(pass.locked?"SEALED":pass.militaryAccess?"ALLIANCE ACCESS":"BLOCKED CROSSING");
-                Put(seen,pass.id,"site",pass.x,pass.z,pass.militaryAccess?blue:pass.locked?Color.gray:string.IsNullOrEmpty(pass.allianceId)?gold:red,label,pass.defendersKnown?pass.health/Mathf.Max(1,pass.maxHealth):-1,"gate");
+                // Variant encodes open vs sealed so the gate mesh (portcullis vs clear arch) rebuilds with lock state.
+                string gateVariant=pass.locked?"gate-sealed":pass.militaryAccess?"gate-open":"gate-contested";
+                Put(seen,pass.id,"site",pass.x,pass.z,pass.militaryAccess?blue:pass.locked?Color.gray:string.IsNullOrEmpty(pass.allianceId)?gold:red,label,pass.defendersKnown?pass.health/Mathf.Max(1,pass.maxHealth):-1,gateVariant);
             }
             foreach (var s in world.sites)
             {

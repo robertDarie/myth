@@ -103,11 +103,30 @@ namespace ThronesOfMyth
             }
             else if (kind == "site")
             {
-                if (variant == "gate")
+                if (variant.StartsWith("gate"))
                 {
+                    // Modular towers + lintel; sealed plugs the arch, open keeps a clear march lane.
                     Box(root, -1.55f, 1.7f, 0, 1, 3.4f, 1.6f, stone); Box(root, 1.55f, 1.7f, 0, 1, 3.4f, 1.6f, stone);
                     Box(root, 0, 3.45f, 0, 4.2f, 0.6f, 1.8f, darkStone);
                     for (int i = -1; i <= 1; i += 2) Box(root, i * 1.55f, 2.25f, -0.83f, 0.4f, 1.2f, 0.06f, team);
+                    // Wall-end stubs that meet the province ridge corridor gap.
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Box(root, side * 2.55f, 0.55f, 0, 1.1f, 1.1f, 2.4f, darkStone);
+                        Box(root, side * 2.55f, 1.2f, 0, 0.85f, 0.35f, 2.0f, stone);
+                    }
+                    if (variant.Contains("sealed"))
+                    {
+                        Box(root, 0, 1.55f, 0, 2.0f, 3.0f, 0.35f, darkStone);
+                        for (int bar = 0; bar < 5; bar++) Box(root, -0.8f + bar * 0.4f, 1.55f, -0.22f, 0.12f, 2.8f, 0.12f, bronze);
+                        Box(root, 0, 0.12f, 0, 2.2f, 0.24f, 1.4f, new Color(0.28f, 0.27f, 0.22f));
+                    }
+                    else
+                    {
+                        // Open / contested: clear ground lane under the lintel, bronze threshold only.
+                        Box(root, 0, 0.06f, 0, 2.0f, 0.12f, 2.2f, new Color(0.45f, 0.40f, 0.28f));
+                        if (variant.Contains("contested")) Box(root, 0, 2.4f, -0.9f, 1.6f, 0.35f, 0.12f, team);
+                    }
                     Ring(root, 2.5f, team);
                 }
                 else Temple(root, team, variant != "shrine");
