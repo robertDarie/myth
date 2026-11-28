@@ -144,7 +144,7 @@ test('schema-2 migration preserves the founding army, paid job and legacy comman
   const a=old.world.players[0];for(const key of['heroRecords','marches','secondConstruction','rage','shield','shieldTime','lastSkill','skillCasts'])delete a[key];
   delete a.buildings.builders;
   const restored=World.fromSave(old),q=restored.authenticate(session.token);
-  assert.equal(q.construction.type,'upgrade');assert.equal(q.troops,0);assert.equal(q.reserveTroops,20);assert.equal(q.commanderId,'');assert.equal(q.heroRecords.captain.xp,1100);
+  assert.equal(q.construction.type,'upgrade');assert.equal(q.troops,20);assert.equal(q.commanderId,'captain');assert.equal(q.heroRecords.captain.xp,1100);
   assert.equal(q.heroRecords.captain.stars,2);assert.equal(q.marches.length,0);assert.equal(q.buildings.builders,0);
 });
 
