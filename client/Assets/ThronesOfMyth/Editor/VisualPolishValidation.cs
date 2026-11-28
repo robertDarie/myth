@@ -53,6 +53,13 @@ namespace ThronesOfMyth.Editor
                 var stronghold = art.Build(stage.transform, "stronghold", "3", Color.red);
                 Require(stronghold.FootprintRadius > fort.FootprintRadius * 1.35f,
                     "Stronghold remains larger than alliance fort", checks);
+                var fortBounds = BoundsIn(fort.transform, fort.transform);
+                var strongholdBounds = BoundsIn(stronghold.transform, stronghold.transform);
+                Require(strongholdBounds.size.y > fortBounds.size.y * 1.15f || strongholdBounds.size.x > fortBounds.size.x * 1.35f,
+                    "Stronghold silhouette stays distinct from alliance fort without labels", checks);
+                var inactive = art.Build(stage.transform, "flag", "inactive", Color.gray);
+                Require(inactive.FootprintRadius < beacon.FootprintRadius * 0.92f || BoundsIn(inactive.transform, inactive.transform).size.magnitude < BoundsIn(beacon.transform, beacon.transform).size.magnitude * 0.92f,
+                    "Inactive beacon stays slimmer than a connected supply beacon", checks);
                 string output = Path.GetFullPath(Path.Combine(Application.dataPath, "../../work/visual-polish-validation.txt"));
                 Directory.CreateDirectory(Path.GetDirectoryName(output));
                 File.WriteAllLines(output, checks);

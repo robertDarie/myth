@@ -81,22 +81,35 @@ namespace ThronesOfMyth
                 // Live path: WorldView Put kind=flag, variant=(fort-)? + connected|inactive.
                 bool fort = variant.StartsWith("fort-");
                 bool connected = variant == "connected" || variant == "fort-connected";
-                bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, fort ? "FrontierFort" : "SupplyBeacon");
+                bool inactive = variant.EndsWith("inactive");
+                // Inactive beacons stay slim so nearby Forsaken camps and selection rings do not stack into one blob.
+                bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, fort ? "FrontierFort" : "SupplyBeacon", fort ? (float?)null : inactive ? 1.55f : 2.0f);
                 if (!meshy)
                 {
-                    Pillar(root, 0, 1.75f, 0, 0.13f, 3.5f, bronze);
-                    actor.banner = Box(root, 0.65f, 2.9f, 0, 1.3f, 0.9f, 0.07f, team);
-                    Ball(root, 0, 3.65f, 0, 0.23f, 0.23f, 0.23f, bronze);
+                    Pillar(root, 0, inactive ? 1.35f : 1.75f, 0, inactive ? 0.10f : 0.13f, inactive ? 2.7f : 3.5f, bronze);
+                    actor.banner = Box(root, inactive ? 0.45f : 0.65f, inactive ? 2.2f : 2.9f, 0, inactive ? 0.9f : 1.3f, inactive ? 0.65f : 0.9f, 0.07f, team);
+                    Ball(root, 0, inactive ? 2.85f : 3.65f, 0, 0.23f, 0.23f, 0.23f, bronze);
                     if (fort)
                     {
                         Box(root, 0, 0.35f, 0, 3.2f, 0.7f, 3, darkStone);
                         for (int i = 0; i < 4; i++) { float x = i % 2 == 0 ? -1.3f : 1.3f, z = i < 2 ? -1.2f : 1.2f; Box(root, x, 1.15f, z, 0.6f, 1.6f, 0.6f, stone); }
                     }
+                    else if (!inactive) Box(root, 0, 0.08f, 0, 1.1f, 0.16f, 1.1f, darkStone);
                 }
                 else
                 {
                     // Keep alliance tint on a free banner; Meshy mesh stays PBR (no role-tint).
-                    actor.banner = Box(root, fort ? 1.05f : 0.55f, fort ? 2.55f : 2.35f, 0, 1.1f, 0.75f, 0.07f, team);
+                    // Fort keeps a wide cloth; beacon stays a slim pennant so camps remain readable beside it.
+                    actor.banner = Box(root, fort ? 1.05f : inactive ? 0.35f : 0.45f, fort ? 2.55f : inactive ? 1.85f : 2.15f, 0, fort ? 1.1f : inactive ? 0.7f : 0.85f, fort ? 0.75f : 0.55f, 0.07f, team);
+                    if (fort)
+                    {
+                        // Compact corner posts so alliance fort silhouette stays a short keep, not a Godbreaker bailey.
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float x = i % 2 == 0 ? -1.45f : 1.45f, z = i < 2 ? -1.35f : 1.35f;
+                            Box(root, x, 0.55f, z, 0.45f, 1.1f, 0.45f, stone);
+                        }
+                    }
                 }
                 // Artwork supply cue only when connected; TerritoryReach overlay is separate.
                 // Supply reach is drawn only by WorldView.DrawSupply, so its toggle owns every reach ring.
@@ -135,7 +148,7 @@ namespace ThronesOfMyth
             }
             else if (kind == "stronghold")
             {
-                // Live path: WorldView Put kind=stronghold (Godbreaker). Reuses FrontierFort mesh at the prior procedural footprint (~6).
+                // Live path: WorldView Put kind=stronghold (Godbreaker). Reuses FrontierFort mesh at a larger keep, then adds a unique bailey so labels are not required to tell it from an alliance fort.
                 bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, "FrontierFort", 5.8f);
                 if (!meshy)
                 {
@@ -154,13 +167,29 @@ namespace ThronesOfMyth
                     Pillar(root, 0, 2, 0.5f, 0.14f, 4, bronze);
                     for (int i = -1; i <= 1; i += 2) Soldier(root, new Vector3(i * 1.2f, 0, -2.9f), team, "greek", actor, "infantry");
                 }
-                // Banner sits above the larger stronghold tower; fort-* keeps its own smaller banner.
-                actor.banner = Box(root, 0.55f, meshy ? 5.1f : 3.3f, 0.5f, 1.1f, 0.9f, 0.08f, team);
-                Ring(root, 3.3f, team, 0.12f);
+                else
+                {
+                    // Outer bailey + crowned corners: readable Godbreaker mass even when the scaled fort mesh matches alliance fort PBR.
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = i % 2 == 0 ? -2.85f : 2.85f, z = i < 2 ? -2.35f : 2.35f;
+                        Box(root, x, 1.15f, z, 1.35f, 2.3f, 1.35f, darkStone);
+                        Box(root, x, 2.45f, z, 1.55f, 0.35f, 1.55f, bronze);
+                        Ball(root, x, 2.85f, z, 0.32f, 0.42f, 0.32f, team);
+                    }
+                    Box(root, 0, 0.22f, 0, 6.4f, 0.44f, 5.4f, darkStone);
+                    Pillar(root, 0, 3.2f, 0, 0.18f, 2.4f, bronze);
+                    Ball(root, 0, 4.55f, 0, 0.45f, 0.55f, 0.45f, team);
+                }
+                // Dual banners above the keep; alliance fort keeps a single cloth.
+                actor.banner = Box(root, 0.75f, meshy ? 5.35f : 3.3f, 0.55f, 1.2f, 0.95f, 0.08f, team);
+                Box(root, -0.85f, meshy ? 5.1f : 3.05f, -0.45f, 1.0f, 0.75f, 0.07f, team);
+                Ring(root, 3.6f, team, 0.14f);
             }
             else if (kind == "camp")
             {
                 // Live path: WorldView Put kind=camp, variant=forsaken-tier-N.
+                // Mobile patrols must stay troop silhouettes; ForsakenShelter travels and turns with the unit (VISUAL_POLISH 2026-11-27).
                 int tier=1;
                 if(variant.StartsWith("forsaken-tier-",System.StringComparison.Ordinal))int.TryParse(variant.Substring(14),out tier);
                 tier=Mathf.Clamp(tier,1,5);
@@ -169,7 +198,8 @@ namespace ThronesOfMyth
                 int soldiers = meshy ? Mathf.Min(2, 1 + tier / 2) : Mathf.Min(5, 2 + tier);
                 for(int i=0;i<soldiers;i++)
                 {
-                    var at = meshy ? new Vector3((i-.5f)*.9f,0,-1.15f) : new Vector3((i%3-1)*.75f,0,(i/3)*.8f);
+                    // Tight cluster so stationary camps beside beacons do not swallow the beacon mesh.
+                    var at = meshy ? new Vector3((i-.5f)*.7f,0,-0.85f) : new Vector3((i%3-1)*.55f,0,(i/3)*.55f);
                     var rig=Soldier(root,at,cloth,"forsaken",actor,i==soldiers-1&&!meshy?"archers":"infantry");
                     rig.root.name="Forsaken mortal · Tier "+tier;
                     if(tier>=3)Ball(rig.body,0,1.5f,0,.43f,.24f,.43f,darkStone);

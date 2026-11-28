@@ -159,6 +159,14 @@
         "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Showcase.cs"
       ],
       "reason": "2026-11-28 world-art Prompt 2 borders/pits/passes: sealed vs open gate meshes, modular PassWallEnd/PassSeal, slope-planted ProvinceRidge and BorderRock, deeper cosmetic pit pockets and basin paint. Presentation only. Zero Meshy spend; UseMeshyLimestoneRocks remains false. No server rules, pass ownership, fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_ART_BORDERS_PASSES_20261128.md."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
+        "client/Assets/ThronesOfMyth/Editor/VisualPolishValidation.cs"
+      ],
+      "reason": "2026-11-28 world-art Prompt 3 landmarks/Forsaken: fort vs stronghold silhouette without labels, slim inactive beacons beside camps, ForsakenShelter remains disabled so patrols keep troop art. Presentation only. Zero Meshy spend. No server rules, patrol coordinates/speed, troop counts, costs, timers, unlocks, fog authority, save formats or reference numbers change. Evidence: docs/qa/WORLD_ART_LANDMARKS_FORSAKEN_20261128.md."
     }
   ]
 }

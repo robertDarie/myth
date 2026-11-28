@@ -759,6 +759,15 @@
       ]
     },
     {
+      "name": "world-art Prompt 3 landmarks Forsaken stay presentation-only with shelter off",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_world_art_landmarks_p3.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",
