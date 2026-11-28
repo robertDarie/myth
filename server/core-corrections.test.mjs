@@ -18,16 +18,16 @@ const load=(w,session)=>{const next=World.fromSave(w.toSave());return {w:next,p:
 const at=(a,b)=>{a.x=b.x;a.z=b.z;};
 const total=p=>armyList(p).reduce((n,a)=>n+a.troops,0)+p.reserveTroops+p.wounded.infantry+p.wounded.archers+p.wounded.cavalry;
 
-test('static intelligence persists without disclosing hidden depletion, ownership changes or destruction',()=>{
+test('explored land shows live public stock and drops destroyed beacons without lastKnown ghosts',()=>{
  let {w,p,session}=setup();const node=w.nodes[0];at(p,node);let snap=w.snapshot(p.id),old=structuredClone(snap.nodes.find(n=>n.id===node.id));
  assert.equal(old.lastKnown,false);command(w,p,'return');advance(w,10);form(w,p);node.remaining=17;
- snap=w.snapshot(p.id);const memory=snap.nodes.find(n=>n.id===node.id);assert.equal(memory.lastKnown,false); // starter deposit remains inside city vision
- const remote=w.nodes.find(n=>n.x>20&&n.x<40&&n.z<40);at(p,remote);w.snapshot(p.id);const amount=remote.remaining;command(w,p,'return');advance(w,20);form(w,p);remote.remaining=1;
- let remembered=w.snapshot(p.id).nodes.find(n=>n.id===remote.id);assert.equal(remembered.lastKnown,true);assert.equal(remembered.remaining,amount);
- ({w,p}=load(w,session));remembered=w.snapshot(p.id).nodes.find(n=>n.id===remote.id);assert.equal(remembered.remaining,amount);
+ snap=w.snapshot(p.id);const memory=snap.nodes.find(n=>n.id===node.id);assert.equal(memory.lastKnown,false);assert.equal(memory.remaining,17);
+ const remote=w.nodes.find(n=>n.x>20&&n.x<40&&n.z<40);at(p,remote);w.snapshot(p.id);command(w,p,'return');advance(w,20);form(w,p);remote.remaining=1;
+ let live=w.snapshot(p.id).nodes.find(n=>n.id===remote.id);assert.equal(live.lastKnown,false);assert.equal(live.remaining,1);
+ ({w,p}=load(w,session));live=w.snapshot(p.id).nodes.find(n=>n.id===remote.id);assert.equal(live.remaining,1);assert.equal(live.lastKnown,false);
  form(w,p);at(p,w.nodes.find(n=>n.id===remote.id));assert.equal(w.snapshot(p.id).nodes.find(n=>n.id===remote.id).remaining,1);
  const flag={id:'observed-beacon',x:30,z:30,allianceId:'',isRoot:false,connected:false,health:100,maxHealth:100,buildRemaining:0};w.flags.push(flag);at(p,flag);w.snapshot(p.id);command(w,p,'return');advance(w,20);form(w,p);w.flags=[];
- assert.ok(w.snapshot(p.id).flags.some(f=>f.id===flag.id&&f.lastKnown));at(p,flag);assert.equal(w.snapshot(p.id).flags.some(f=>f.id===flag.id),false);
+ assert.equal(w.snapshot(p.id).flags.some(f=>f.id===flag.id),false);at(p,flag);assert.equal(w.snapshot(p.id).flags.some(f=>f.id===flag.id),false);
 });
 test('unknown static locations and enemy formations are absent; allied and enemy cargo and routes remain private',()=>{
  const {w,p}=setup(),q=w.authenticate(w.join('Private cargo').token);form(w,q);assert.equal(w.snapshot(p.id).sites.some(s=>s.id==='first-sanctuary'),false);
@@ -100,14 +100,14 @@ test('transactional storage failure rolls back cargo delivery and its report; re
 test('a recalled secondary march dissolves and frees its deployment slot',()=>{
  const {w,p}=setup();p.gold=1000;p.reserveTroops=5;p.reserveUnits.infantry=5;command(w,p,'unlock-commander',{targetId:'warden'});command(w,p,'deploy-march',{targetId:'warden',troops:5});const secondary=p.marches[0];command(w,p,'move',{marchId:secondary.id,x:20,z:20});command(w,p,'return',{marchId:secondary.id});advance(w,30);assert.equal(p.marches.length,0);assert.equal(p.activeMarches??0,0);assert.doesNotThrow(()=>World.fromSave(w.toSave()));
 });
-test('remembered enemy ownership and resource stock stay frozen until legitimately observed again',()=>{
+test('explored forts publish live ownership and health without lastKnown stamps',()=>{
  const {w,p}=setup(),q=w.authenticate(w.join('Enemy owner').token),r=w.authenticate(w.join('Other owner').token);q.gold=r.gold=1000;command(w,q,'alliance-create',{name:'Old owner'});command(w,r,'alliance-create',{name:'New owner'});
- const flag={id:'remote-fort',x:30,z:30,allianceId:q.allianceId,isRoot:true,connected:true,health:100,maxHealth:100,buildRemaining:0};w.flags.push(flag);at(p,flag);const first=w.snapshot(p.id).flags.find(f=>f.id===flag.id);command(w,p,'return');advance(w,20);form(w,p);const lastSeen=w.snapshot(p.id).flags.find(f=>f.id===flag.id).observedAt;flag.allianceId=r.allianceId;flag.health=42;
- const remembered=w.snapshot(p.id).flags.find(f=>f.id===flag.id);assert.equal(remembered.lastKnown,true);assert.equal(remembered.allianceId,first.allianceId);assert.equal(remembered.health,first.health);assert.equal(remembered.observedAt,lastSeen);at(p,flag);const live=w.snapshot(p.id).flags.find(f=>f.id===flag.id);assert.equal(live.allianceId,r.allianceId);assert.equal(live.health,42);
+ const flag={id:'remote-fort',x:30,z:30,allianceId:q.allianceId,isRoot:true,connected:true,health:100,maxHealth:100,buildRemaining:0};w.flags.push(flag);at(p,flag);w.snapshot(p.id);command(w,p,'return');advance(w,20);form(w,p);flag.allianceId=r.allianceId;flag.health=42;
+ const liveAway=w.snapshot(p.id).flags.find(f=>f.id===flag.id);assert.equal(liveAway.lastKnown,false);assert.equal(liveAway.allianceId,r.allianceId);assert.equal(liveAway.health,42);at(p,flag);const live=w.snapshot(p.id).flags.find(f=>f.id===flag.id);assert.equal(live.allianceId,r.allianceId);assert.equal(live.health,42);
 });
-test('a hidden remembered depleted deposit accepts the same travel order without exposing its unseen stock',()=>{
+test('an explored depleted deposit shows live empty stock and still accepts the gather order',()=>{
  const {w,p}=setup(),node=w.nodes.find(n=>n.x>20&&n.x<40&&n.z<40);at(p,node);w.snapshot(p.id);command(w,p,'return');advance(w,20);form(w,p);node.remaining=0;node.refill=0;
- const stock=w.snapshot(p.id).nodes.find(n=>n.id===node.id).remaining;assert.ok(stock>0);command(w,p,'gather',{targetId:node.id});w.tick(.1);assert.equal(p.target.type,'gather');assert.equal(w.snapshot(p.id).nodes.find(n=>n.id===node.id).remaining,stock);advance(w,15);assert.equal(p.deployed,false);assert.equal(cargoTotal(p),0);
+ assert.equal(w.snapshot(p.id).nodes.find(n=>n.id===node.id).remaining,0);command(w,p,'gather',{targetId:node.id});w.tick(.1);assert.equal(p.target.type,'gather');assert.equal(w.snapshot(p.id).nodes.find(n=>n.id===node.id).remaining,0);advance(w,15);assert.equal(p.deployed,false);assert.equal(cargoTotal(p),0);
 });
 test('a failed simulation delivery commit rolls back and pauses, then recovery delivers once',async t=>{
  const {createGameServer}=await import('./testing/legacy-services.mjs');const {w,p,session}=setup(),node=w.nodes[0];at(p,node);command(w,p,'gather',{targetId:node.id});advance(w,2);const amount=cargoTotal(p),balance=p.wood;command(w,p,'return');p.x=p.homeX+.01;p.z=p.homeZ;

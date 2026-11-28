@@ -5,7 +5,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Exploration.cs",
-    "sha256": "9f653dcc7b83be5a5c15ea919e3a66c562b97a108fe453868612e53eff950ed4"
+    "sha256": "11ff5422ca7f43e5fcc98adf977820d143dc59d59452e137ef41ba7413c3922b"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
@@ -17,7 +17,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
-    "sha256": "de5bcd2c5243cbd27c843326acc871ef61214b5f74c55bdbe1644d130caad158"
+    "sha256": "ed5a55a3319022d5fd4806c1404bfc8f67e2da05a6ee25405deeee98f326d03a"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceCityQa.cs",
@@ -25,11 +25,11 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
-    "sha256": "1b5d9755792f8e45f0a93276a05c88e63aa1812632f28882f9e25117dd145879"
+    "sha256": "b30ea75a3865df21883bddf50152ffa0ad7d267b0e8be476144c92ee1ad81bf5"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
-    "sha256": "a5678e5c13adb1d660d8f05907af0913cad266b4d644438ca65b3e79cf676a89"
+    "sha256": "d4e81a1eea1f0229f19af2ef4889479c4d101a0dc67c0465eb2e129df8a8e880"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
@@ -45,7 +45,7 @@
   },
   {
     "path": "server/exploration.mjs",
-    "sha256": "944ab1fcfc47073fe1f87429a8abb9be1e89983f57516ba44ec22e2395a3f2b2"
+    "sha256": "272ee8bae00c1d576f1811227d41ace0fb08b8f9f3bd17884d47f59ec1d01642"
   },
   {
     "path": "server/forsaken-population.mjs",
@@ -61,7 +61,7 @@
   },
   {
     "path": "server/marches.mjs",
-    "sha256": "59587d377c92a96746404bf54c426d908b9fd4bd107cd88fed0dad568ccb1803"
+    "sha256": "923e4dd461e89047a90a10f7540ccbb088f15afd10b943c8bed8126d6b89d90b"
   },
   {
     "path": "server/progression.mjs",

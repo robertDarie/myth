@@ -567,14 +567,6 @@ namespace ThronesOfMyth
                 else { action = "Open the journal"; perform = () => OpenInterface(InterfacePage.Exploration); }
             }
             else { if(selectedKind=="camp"||selectedKind=="node")OfferFindReachable(selectedKind=="camp"?"attack":"gather","That target moved or is no longer available.");selectedId = "";map.selectedId="";return; }
-            bool remembered=boss?.lastKnown==true||camp?.lastKnown==true||node?.lastKnown==true||site?.lastKnown==true||beacon?.lastKnown==true||city?.lastKnown==true;
-            bool terrainExplored=boss?.terrainExplored==true||camp?.terrainExplored==true||node?.terrainExplored==true||site?.terrainExplored==true||beacon?.terrainExplored==true||city?.terrainExplored==true;
-            bool keepCityReading = city != null && city.id != playerId && (string.IsNullOrEmpty(me.allianceId) || city.allianceId != me.allianceId) && city.cityLevel >= 2;
-            if(remembered){subtitle=LandmarkCopy.Inspection(terrainExplored);health=-1;float sx=boss!=null?boss.x:camp!=null?camp.x:node!=null?node.x:site!=null?site.x:beacon!=null?beacon.x:city.homeX;float sz=boss!=null?boss.z:camp!=null?camp.z:node!=null?node.z:site!=null?site.z:beacon!=null?beacon.z:city.homeZ;
-                if(!keepCityReading){action="Scout to refresh";enabled=!processing;perform=()=>ScoutAt(sx,sz);}
-                // Server already authorizes gather/attack to last-survey landmarks; keep scout as the fallback when no army is ready.
-                if(node!=null){action="March & gather";enabled=!processing&&((ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0)||pendingFormationReady);perform=()=>TrySelectedMarch("gather",node.id);}
-                if(camp!=null){action="March & attack";enabled=!processing&&((ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0)||pendingFormationReady);perform=()=>TrySelectedMarch("attack",camp.id);}}
             if(camp!=null&&!string.IsNullOrEmpty(camp.lockedReason)){enabled=false;action="Level locked";subtitle=camp.lockedReason;}
             bool passContext=site?.kind=="gate";
             var actionSlot=InterfaceLayout.ActionButton(new UiRect(r.x,r.y,r.width,r.height),passContext,SelectionCollapsed);

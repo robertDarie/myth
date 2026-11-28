@@ -22,8 +22,7 @@ namespace ThronesOfMyth
             foreach (var node in nodes)
             {
                 if (node == null || node.resource != resource) continue;
-                // Live remaining stock when visible; remembered nodes may still be gatherable.
-                if (!node.lastKnown && node.remaining <= 0) continue;
+                if (node.lastKnown || node.remaining <= 0) continue;
                 ranked.Add(node);
             }
             ranked.Sort((a, b) =>
@@ -31,10 +30,7 @@ namespace ThronesOfMyth
                 float da = Distance(fromX, fromZ, a.x, a.z);
                 float db = Distance(fromX, fromZ, b.x, b.z);
                 int cmp = da.CompareTo(db);
-                if (cmp != 0) return cmp;
-                // Prefer currently visible stock over last-survey when distances match.
-                int known = (a.lastKnown ? 1 : 0).CompareTo(b.lastKnown ? 1 : 0);
-                return known != 0 ? known : string.CompareOrdinal(a.id, b.id);
+                return cmp != 0 ? cmp : string.CompareOrdinal(a.id, b.id);
             });
             return ranked;
         }
@@ -85,16 +81,12 @@ namespace ThronesOfMyth
         public static string SelectedGatherStatus(NodeData node)
         {
             if (node == null) return "Gathering site selected.";
-            if (node.lastKnown)
-                return "Last survey · " + node.name + " · authorized gather route. Stock may have changed since the survey.";
             return node.name + " selected · right-click again to march and gather.";
         }
 
         public static string SelectedCombatStatus(CampData camp)
         {
             if (camp == null) return "Camp selected.";
-            if (camp.lastKnown)
-                return "Last survey · " + camp.name + " · authorized attack route. Confirm before marching; the camp may have moved or reformed.";
             return "Camp selected · choose March & attack. Recall after battle to recover and free the march slot.";
         }
     }

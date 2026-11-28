@@ -70,38 +70,39 @@ namespace ThronesOfMyth
             }
             foreach (var p in world.players)
             {
-                if(!p.mapVisible || p.lastKnown && !LandmarkCopy.ShowRemembered(p.terrainExplored))continue;
+                // No lastKnown city ghosts — explored land receives live public city cards from the server.
+                if(!p.mapVisible || p.lastKnown)continue;
                 var color = p.id == ownId ? blue : !string.IsNullOrEmpty(allianceId) && p.allianceId == allianceId ? new Color(0.4f, 0.85f, 0.6f) : gold;
-                string cityLabel = p.lastKnown ? LandmarkCopy.MapLabel(p.terrainExplored, p.name) : p.name + " · " + p.ageName + " · City " + p.cityLevel;
+                string cityLabel = p.name + " · " + p.ageName + " · City " + p.cityLevel;
                 Put(seen, "city-" + p.id, "city", p.homeX, p.homeZ, color, cityLabel, -1, p.civilization);
-                pieces["city-"+p.id].owned=p.id==ownId;pieces["city-"+p.id].compactLabel=p.lastKnown?LandmarkCopy.Compact(p.terrainExplored,p.name):p.name+" · "+p.cityLevel;pieces["city-"+p.id].icon="city";
+                pieces["city-"+p.id].owned=p.id==ownId;pieces["city-"+p.id].compactLabel=p.name+" · "+p.cityLevel;pieces["city-"+p.id].icon="city";
                 pieces["city-" + p.id].root.transform.localScale = Vector3.one * (0.82f + 0.035f * p.cityLevel);
             }
             foreach (var boss in world.strongholds)
             {
-                if(boss.lastKnown && !LandmarkCopy.ShowRemembered(boss.terrainExplored))continue;
+                if(boss.lastKnown)continue;
                 bool wasAlive = pieces.TryGetValue(boss.id, out var previousBoss) && previousBoss.health > 0;
-                string bossLabel = boss.lastKnown ? LandmarkCopy.MapLabel(boss.terrainExplored, boss.name) : boss.name + " · Tier " + boss.tier + (boss.respawn > 0 ? " · Reforms " + Mathf.CeilToInt(boss.respawn) + "s" : " · Guards " + Mathf.CeilToInt(boss.guardHealth) + "/" + Mathf.CeilToInt(boss.maxGuardHealth));
-                Put(seen, boss.id, "stronghold", boss.x, boss.z, boss.respawn > 0 ? Color.gray : red, bossLabel, boss.lastKnown ? -1 : boss.health / Mathf.Max(1, boss.maxHealth), boss.tier.ToString());
-                pieces[boss.id].compactLabel=boss.lastKnown?LandmarkCopy.Compact(boss.terrainExplored,boss.name):"Tier "+boss.tier;pieces[boss.id].icon="camp";
-                if(!boss.lastKnown)pieces[boss.id].actor.ObserveCamp(new CampData { health = Mathf.CeilToInt(boss.guardHealth + boss.health) }, wasAlive && boss.respawn > 0);
+                string bossLabel = boss.name + " · Tier " + boss.tier + (boss.respawn > 0 ? " · Reforms " + Mathf.CeilToInt(boss.respawn) + "s" : " · Guards " + Mathf.CeilToInt(boss.guardHealth) + "/" + Mathf.CeilToInt(boss.maxGuardHealth));
+                Put(seen, boss.id, "stronghold", boss.x, boss.z, boss.respawn > 0 ? Color.gray : red, bossLabel, boss.health / Mathf.Max(1, boss.maxHealth), boss.tier.ToString());
+                pieces[boss.id].compactLabel="Tier "+boss.tier;pieces[boss.id].icon="camp";
+                pieces[boss.id].actor.ObserveCamp(new CampData { health = Mathf.CeilToInt(boss.guardHealth + boss.health) }, wasAlive && boss.respawn > 0);
             }
             foreach (var c in world.camps)
             {
-                if(c.lastKnown && !LandmarkCopy.ShowRemembered(c.terrainExplored))continue;
+                if(c.lastKnown)continue;
                 bool wasAlive = pieces.TryGetValue(c.id, out var previous) && previous.health > 0;
-                string campLabel = c.lastKnown ? LandmarkCopy.MapLabel(c.terrainExplored, c.name) : c.name + (c.health <= 0 ? " · " + c.respawn + "s" : "");
-                Put(seen, c.id, "camp", c.x, c.z, c.health > 0 ? red : Color.gray, campLabel, c.lastKnown ? -1 : (float)c.health / c.maxHealth, "forsaken-tier-"+(c.recommendedTier>0?c.recommendedTier:Mathf.Clamp(1+(c.level-1)/5,1,5)));
-                pieces[c.id].compactLabel=c.lastKnown?LandmarkCopy.Compact(c.terrainExplored,c.name):c.health>0?"Lv "+c.level:"Reforming";pieces[c.id].icon="camp";
-                if(!c.lastKnown)pieces[c.id].actor.ObserveCamp(c, wasAlive && c.health <= 0);
+                string campLabel = c.name + (c.health <= 0 ? " · " + c.respawn + "s" : "");
+                Put(seen, c.id, "camp", c.x, c.z, c.health > 0 ? red : Color.gray, campLabel, (float)c.health / c.maxHealth, "forsaken-tier-"+(c.recommendedTier>0?c.recommendedTier:Mathf.Clamp(1+(c.level-1)/5,1,5)));
+                pieces[c.id].compactLabel=c.health>0?"Lv "+c.level:"Reforming";pieces[c.id].icon="camp";
+                pieces[c.id].actor.ObserveCamp(c, wasAlive && c.health <= 0);
             }
             foreach(var n in world.nodes)
             {
-                if(n.lastKnown && !LandmarkCopy.ShowRemembered(n.terrainExplored))continue;
-                string nodeLabel = n.lastKnown ? LandmarkCopy.MapLabel(n.terrainExplored, n.name) : n.name+" · "+n.remaining;
+                if(n.lastKnown)continue;
+                string nodeLabel = n.name+" · "+n.remaining;
                 Put(seen,n.id,"node",n.x,n.z,n.resource=="stone"?new Color(.62f,.65f,.7f):n.resource=="mana"?new Color(.6f,.35f,.9f):n.resource=="gold"?gold:n.resource=="wood"?new Color(.3f,.55f,.25f):new Color(.75f,.62f,.35f),nodeLabel,-1,n.resource);
-                var piece=pieces[n.id];piece.compactLabel=n.lastKnown?LandmarkCopy.Compact(n.terrainExplored,n.name):n.remaining>0?n.remaining.ToString("N0"):"Empty";piece.icon=n.resource;
-                if(!n.lastKnown)piece.resource?.Observe(n.remaining,n.capacity);
+                var piece=pieces[n.id];piece.compactLabel=n.remaining>0?n.remaining.ToString("N0"):"Empty";piece.icon=n.resource;
+                piece.resource?.Observe(n.remaining,n.capacity);
             }
             foreach(var army in world.armies)if(army.state=="Gathering"&&pieces.TryGetValue(army.targetId??"",out var target)&&target.resource!=null)pieces[army.id].actor.GatheringColor(target.color);
             foreach(var pass in world.passes??System.Array.Empty<SiteData>())
@@ -114,15 +115,15 @@ namespace ThronesOfMyth
             foreach (var s in world.sites)
             {
                 if(s.kind=="gate"&&world.passes!=null)continue;
-                if(s.lastKnown && !LandmarkCopy.ShowRemembered(s.terrainExplored))continue;
-                string siteLabel = s.lastKnown ? LandmarkCopy.MapLabel(s.terrainExplored, s.name) : s.name + (s.locked ? " · Sealed" : "") + (s.unknown ? " · Unsurveyed" : "") + (s.progress > 0 ? " · " + Mathf.FloorToInt(s.progress / 15 * 100) + "%" : "");
-                Put(seen, s.id, "site", s.x, s.z, string.IsNullOrEmpty(s.allianceId) ? new Color(0.65f, 0.55f, 0.8f) : s.allianceId == allianceId ? blue : red, siteLabel, s.lastKnown ? -1 : s.health / Mathf.Max(1, s.maxHealth), s.kind);
+                if(s.lastKnown)continue;
+                string siteLabel = s.name + (s.locked ? " · Sealed" : "") + (s.unknown ? " · Unsurveyed" : "") + (s.progress > 0 ? " · " + Mathf.FloorToInt(s.progress / 15 * 100) + "%" : "");
+                Put(seen, s.id, "site", s.x, s.z, string.IsNullOrEmpty(s.allianceId) ? new Color(0.65f, 0.55f, 0.8f) : s.allianceId == allianceId ? blue : red, siteLabel, s.health / Mathf.Max(1, s.maxHealth), s.kind);
             }
             foreach (var f in world.flags)
             {
-                if(f.lastKnown && !LandmarkCopy.ShowRemembered(f.terrainExplored))continue;
-                string name = f.lastKnown ? LandmarkCopy.MapLabel(f.terrainExplored, f.isRoot ? "Alliance Fort" : "Alliance Beacon") : f.isRoot ? "Alliance Fort" : "Alliance Beacon";
-                string state = f.lastKnown ? "" : f.buildRemaining > 0 ? " · Building " + Mathf.CeilToInt(f.buildRemaining) + "s" : f.connected ? "" : " · Disconnected";
+                if(f.lastKnown)continue;
+                string name = f.isRoot ? "Alliance Fort" : "Alliance Beacon";
+                string state = f.buildRemaining > 0 ? " · Building " + Mathf.CeilToInt(f.buildRemaining) + "s" : f.connected ? "" : " · Disconnected";
                 string variant = (f.isRoot ? "fort-" : "") + (f.connected ? "connected" : "inactive");
                 Put(seen, f.id, "flag", f.x, f.z, f.connected ? (f.allianceId == allianceId ? blue : red) : Color.gray, name + state, f.health / Mathf.Max(1, f.maxHealth), variant);
             }
@@ -134,12 +135,6 @@ namespace ThronesOfMyth
                 pieces[place.id].compactLabel = place.category == "settlement" ? "Hearth" : place.category == "cavern" ? "Cavern" : "Ruin";
                 pieces[place.id].icon = "city";
             }
-            foreach(var n in world.nodes)if(n.lastKnown&&LandmarkCopy.ShowRemembered(n.terrainExplored))StampRecord(n.id);
-            foreach(var c in world.camps)if(c.lastKnown&&LandmarkCopy.ShowRemembered(c.terrainExplored))StampRecord(c.id);
-            foreach(var s in world.sites)if(s.lastKnown&&LandmarkCopy.ShowRemembered(s.terrainExplored))StampRecord(s.id);
-            foreach(var f in world.flags)if(f.lastKnown&&LandmarkCopy.ShowRemembered(f.terrainExplored))StampRecord(f.id);
-            foreach(var b in world.strongholds)if(b.lastKnown&&LandmarkCopy.ShowRemembered(b.terrainExplored))StampRecord(b.id);
-            foreach(var p in world.players)if(p.lastKnown&&p.mapVisible&&LandmarkCopy.ShowRemembered(p.terrainExplored))StampRecord("city-"+p.id);
             ObserveCompletedBattles(world,ownId);
             var removed = new List<string>();
             foreach (var pair in pieces) if (!seen.Contains(pair.Key))
@@ -156,13 +151,6 @@ namespace ThronesOfMyth
             foreach (var id in removed) pieces.Remove(id);synchronizedAt=Time.unscaledTime;
             DrawSupply(world, allianceId);
             DrawPassTopology(world);
-        }
-        private void StampRecord(string id)
-        {
-            if(!pieces.TryGetValue(id,out var piece))return;
-            // lastKnown privacy: no live health bar or camp motion; selection/supply rings stay off until vision returns.
-            piece.health=-1;piece.healthTrace.Observe(-1,Time.unscaledTime);piece.moving=false;
-            if(piece.actor!=null&&piece.actor.selection!=null)piece.actor.selection.SetActive(false);
         }
         private void Update()
         {

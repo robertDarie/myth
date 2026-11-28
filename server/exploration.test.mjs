@@ -115,19 +115,18 @@ test('a stranded march cannot silently wait on an unreachable friendly garrison 
  cmd(w,p,'return');advance(w,40);assert.ok(w.atHome(p));
 });
 
-test('remembered camps and distant cities stay stale, and an enemy march leaves no ghost',()=>{
+test('explored land shows live public camps and cities, and an enemy march leaves no ghost',()=>{
  const {w,sessions,players:[p]}=setup();
  const camp=w.camps.find(c=>Math.hypot(c.x-p.homeX,c.z-p.homeZ)>16);
  p.x=camp.x;p.z=camp.z;w.tick(0.1);
- const health=camp.health;
  p.x=p.homeX;p.z=p.homeZ;w.tick(0.1);
  camp.health=3;
- let memory=w.snapshot(p.id).camps.find(c=>c.id===camp.id);
- assert.equal(memory.lastKnown,true);assert.equal(memory.health,health);assert.ok(p.explored.includes(cellIndex(camp)));
+ let live=w.snapshot(p.id).camps.find(c=>c.id===camp.id);
+ assert.equal(live.lastKnown,false);assert.equal(live.health,3);assert.ok(p.explored.includes(cellIndex(camp)));
  const loaded=World.fromSave(w.toSave()),q=loaded.authenticate(sessions[0].token);
  assert.equal(loaded.toSave().schema,29);
- assert.equal(loaded.snapshot(q.id).camps.find(c=>c.id===camp.id).health,health);
- assert.equal(loaded.snapshot(q.id).camps.find(c=>c.id===camp.id).lastKnown,true);
+ assert.equal(loaded.snapshot(q.id).camps.find(c=>c.id===camp.id).health,3);
+ assert.equal(loaded.snapshot(q.id).camps.find(c=>c.id===camp.id).lastKnown,false);
  let far;
  for(let i=0;i<8;i++)far=w.authenticate(w.join('Distant '+i).token);
  far=[...w.players.values()].find(q=>q.id!==p.id&&Math.hypot(q.homeX-p.homeX,q.homeZ-p.homeZ)>12);
@@ -135,7 +134,7 @@ test('remembered camps and distant cities stay stale, and an enemy march leaves 
  p.x=p.homeX;p.z=p.homeZ;w.tick(0.1);
  far.cityLevel=4;
  const city=w.snapshot(p.id).players.find(a=>a.id===far.id);
- assert.equal(city.lastKnown,true);assert.equal(city.cityLevel,1);assert.equal(city.x,undefined);
+ assert.equal(city.lastKnown,false);assert.equal(city.cityLevel,4);assert.equal(city.mapVisible,true);
  const enemy=w.authenticate(w.join('Hidden host').token);
  enemy.x=camp.x;enemy.z=camp.z;enemy.target={type:'move',x:36,z:18};
  p.x=enemy.x;p.z=enemy.z;

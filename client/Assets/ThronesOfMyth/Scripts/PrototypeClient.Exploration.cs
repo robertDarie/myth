@@ -80,7 +80,7 @@ namespace ThronesOfMyth
             int found = fog.explored.Length;
             GUILayout.Label(ScoutInterfaceCopy.ExplorationProgress(found, fog.width), sectionStyle);
             theme.Bar(GUILayoutUtility.GetRect(80, 14, GUILayout.ExpandWidth(true)), ScoutInterfaceCopy.ExplorationFraction(found, fog.width), MythInterfaceTheme.Teal);
-            GUILayout.Label("Undiscovered land stays veiled. Explored ground outside current vision keeps a soft memory veil. Live vision clears the map. A veil reading is a private historical report. Enemy stores, home hosts and garrison details are not published on the ordinary map.", noteStyle);
+            GUILayout.Label("Undiscovered land stays fogged. Once explored, land stays clear permanently and shows the current public map. Private scout reports and recon readings stay in your journal. Enemy marches still need live vision; march routes are unchanged.", noteStyle);
             if (fog.recon != null) GUILayout.Label(ReconCopy.Depth(fog.recon.depth) + " Watch " + fog.recon.seconds + "s once the scout arrives. " + ReconCopy.Stale, noteStyle);
             GUILayout.Label((fog.visible == null ? 0 : fog.visible.Length) + " sectors are in current allied sight.", theme.Small);
             if (fog.scoutCamp != null)

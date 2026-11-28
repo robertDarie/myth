@@ -768,12 +768,19 @@
       ]
     },
     {
-      "name": "world-art Prompt 4 three-state fog uses explored and visible snapshot fields",
+      "name": "rok permanent-clear fog explored land stays clear and shows live public camps",
+      "command": [
+        "node",
+        "scripts/rok_permanent_clear_fog_check.mjs"
+      ]
+    },
+    {
+      "name": "world fog permanent-clear presentation invariants",
       "command": [
         "python",
         "-X",
         "utf8",
-        "scripts/check_world_fog_three_state_p4.py"
+        "scripts/check_world_fog_permanent_clear.py"
       ]
     },
     {

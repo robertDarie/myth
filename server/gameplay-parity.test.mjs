@@ -79,16 +79,16 @@ test('talent points come from commander level, obey prerequisites and respec for
   assert.equal(w.snapshot(other.id).players.find(q => q.id === p.id).heroProgress, undefined);
 });
 
-test('explored landmarks stay distinguishable from concealed military memory', () => {
+test('explored landmarks stay live on cleared land without military memory stamps', () => {
   const { w, p } = setup();
   const node = w.nodes.find(n => n.x > 40);
   p.x = node.x; p.z = node.z; w.tick(0.1); w.snapshot(p.id);
   assert.ok(p.explored.includes(cellIndex(node)));
   p.x = p.homeX; p.z = p.homeZ; w.tick(0.1);
-  const remembered = w.snapshot(p.id).nodes.find(n => n.id === node.id);
-  assert.equal(remembered.lastKnown, true);
-  assert.equal(remembered.terrainExplored, true);
-  assert.equal(remembered.troops, undefined);
+  const live = w.snapshot(p.id).nodes.find(n => n.id === node.id);
+  assert.equal(live.lastKnown, false);
+  assert.equal(live.terrainExplored, true);
+  assert.equal(live.troops, undefined);
 });
 
 test('a schema 18 save without talents loads the same commander and starts with an empty tree', () => {

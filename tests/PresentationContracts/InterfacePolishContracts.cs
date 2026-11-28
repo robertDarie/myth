@@ -70,9 +70,9 @@ static class InterfacePolishContracts
    Check(CommanderHallLayout.Separated(innerW,innerH),"Commander hall keeps the roster, figure and card apart at "+size.Item1+"x"+size.Item2);
   }
   Check(ReconCopy.Depth(1).Contains("approximate strength")&&ReconCopy.Depth(2).Contains("quantities")&&ReconCopy.Depth(3).Contains("ordinary stores")&&ReconCopy.Stale.Contains("may have changed"),"Veil reading copy states depth and staleness");
-  Check(LandmarkCopy.ShowRemembered(true)&&!LandmarkCopy.ShowRemembered(false),"Unexplored remembered markers stay concealed");
-  Check(!LandmarkCopy.MapLabel(true,"Stone Cutting").Contains("Last seen")&&LandmarkCopy.MapLabel(true,"Stone Cutting").Contains("Recorded landmark"),"Explored landmarks keep their name without a last-seen label");
-  Check(LandmarkCopy.Inspection(true).Contains("not a live count")&&LandmarkCopy.Inspection(false).Contains("Concealed"),"Historical counts are not presented as current");
+  Check(!LandmarkCopy.ShowRemembered(true)&&!LandmarkCopy.ShowRemembered(false),"Kingdom map never draws lastKnown memory markers");
+  Check(LandmarkCopy.MapLabel(true,"Stone Cutting")=="Stone Cutting"&&!LandmarkCopy.MapLabel(true,"Stone Cutting").Contains("Last seen"),"Explored landmarks keep their live name without a last-seen label");
+  Check(LandmarkCopy.Inspection(true).Contains("public map state")&&LandmarkCopy.Inspection(false).Contains("Concealed"),"Explored ground is live public; unexplored stays concealed");
   Check(OutcomeSummary.Credited(new ResourceAmounts{gold=50,food=30,mana=5})=="Credited · 50 gold · 30 food · 5 Mana","Reward presentation must use exact report values");
   Check(!OutcomeSummary.Credited(new ResourceAmounts()).Contains("Credited")&&!OutcomeSummary.Credited(null).Contains("Credited"),"No fabricated reward for missing or empty report");
   Console.WriteLine("UI layout/identity contracts: "+n+" passed; font rendering pending.");return n;

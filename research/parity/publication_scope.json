@@ -99,6 +99,26 @@
       "approved_compatibility": "research/parity/approvals/cursor-night-1-scouting.json"
     },
     {
+      "feature_id": "ROK-EXPLORATION-FULL-MAP",
+      "paths": [
+        "server/exploration.mjs",
+        "server/discovery.mjs",
+        "server/marches.mjs",
+        "client/Assets/ThronesOfMyth/Scripts/FogVisibilityGrid.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Fog.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/LandmarkCopy.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
+        "client/Assets/ThronesOfMyth/Scripts/GuidedTargetRecovery.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Exploration.cs",
+        "client/Assets/ThronesOfMyth/Resources/Art/FogVeil.shader",
+        "tests/PresentationContracts/Program.cs"
+      ],
+      "approved_compatibility": "research/parity/approvals/rok-permanent-clear-fog.json"
+    },
+    {
       "feature_id": "ROK-PVE-POPULATION",
       "paths": [
         "server/forsaken-population.mjs",

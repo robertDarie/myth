@@ -411,7 +411,7 @@ namespace ThronesOfMyth
             if (theme.Action(placeBeacon ? "Cancel beacon placement" : "Place fort / beacon · 60 wood / 20 gold", beaconOfficer, beaconOfficer ? "" : "Only a leader or officer can place a beacon.", false)) placeBeacon = !placeBeacon;
             foreach (var site in world.sites)
             {
-                string reach = site.lastKnown ? "Last observation" : TerritoryReach.AllianceCovers(world, me.allianceId, site.x, site.z) ? "Inside your supply" : "Outside your supply";
+                string reach = TerritoryReach.AllianceCovers(world, me.allianceId, site.x, site.z) ? "Inside your supply" : "Outside your supply";
                 if (GUILayout.Button(site.name + (site.allianceId == me.allianceId ? " · Held" : "") + " · " + reach)) { Select(site.id, "site"); FocusGameplay(site.x,site.z); }
             }
         }

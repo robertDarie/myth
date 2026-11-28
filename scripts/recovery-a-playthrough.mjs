@@ -26,7 +26,6 @@ for(let round=0;world.kingdom.metrics.camps<4&&round<60;round++){
  form();
  const camp=view().camps.find(c=>c.level===1&&c.health>0&&route(world,player,c));
  if(!camp){const point=[[10,10],[30,10],[30,30],[10,30],[20,20]][round%5];move(...point);command('scout-send',{x:point[0],z:point[1]});wait(()=>player.scouts.length===0);continue;}
- if(camp.lastKnown){move(camp.x,camp.z);const live=view().camps.find(c=>c.id===camp.id&&!c.lastKnown&&c.health>0);if(!live){home();for(let i=0;i<240;i++)world.tick(.25);continue;}}
  const before=world.kingdom.metrics.camps;command('attack',{targetId:camp.id});wait(()=>world.kingdom.metrics.camps>before||!player.target,600);home();
 }
 assert.ok(world.kingdom.metrics.camps>=4,'Four actual camp victories required: '+JSON.stringify({metrics:world.kingdom.metrics,attacks:actions.filter(a=>a.type==='attack').length,reports:player.coreReports.slice(0,4).map(r=>({outcome:r.outcome,reason:r.reason})),camps:view().camps.filter(c=>c.level===1).map(c=>({id:c.id,health:c.health,lastKnown:c.lastKnown}))}));

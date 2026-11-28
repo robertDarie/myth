@@ -1,8 +1,9 @@
 import { forsakenReason, hasSearchPin } from './forsaken.mjs';
-import { WORLD_SIZE } from './world-map.mjs';
+import { WORLD_SIZE, cellIndex } from './world-map.mjs';
 import { route, scoutRoute } from './navigation.mjs';
 import { initializeLogistics, cargoTotal, activeMarches } from './field-logistics.mjs';
 import { visible } from './exploration.mjs';
+const terrainExplored = (p, point) => Array.isArray(p.explored) && p.explored.includes(cellIndex(point));
 import { siteIsOpen } from './kingdom.mjs';
 import { initializeFortification, territoryNear, TERRITORY_RULES } from './campaign.mjs';
 import { allianceRole } from './social.mjs';
@@ -52,14 +53,14 @@ export function marchCommand(world, p, c, fail) {
         a.target = { type: 'move', x: c.x, z: c.z }; a.state = 'Marching'; a.deployed = true;
       } else if (orderType === 'gather') {
         const node = world.nodes.find(n => n.id === c.jobId);
-        if (!node || (!visible(world,p,node)&&!p.discovery.some(r=>r.kind==='nodes'&&r.value.id===node.id))) fail('Resource unavailable.');
+        if (!node || (!visible(world,p,node)&&!terrainExplored(p,node)&&!p.discovery.some(r=>r.kind==='nodes'&&r.value.id===node.id))) fail('Resource unavailable.');
         if (!route(world, a, node)) fail('No authorized gate route from this march to that destination.');
         a.target = { type: 'gather', id: node.id }; a.gatherClock = 0; a.state = 'Gathering'; a.deployed = true;
       } else if (orderType === 'attack') {
         const camp = world.camps.find(e => e.id === c.jobId);
         const searched = camp && hasSearchPin(p, camp);
         const seen = camp && camp.spawned !== false && (visible(world, p, camp) || searched);
-        const known = seen ? camp : p.discovery.find(r => r.kind === 'camps' && r.value.id === c.jobId)?.value;
+        const known = seen || (camp && terrainExplored(p, camp)) ? camp : p.discovery.find(r => r.kind === 'camps' && r.value.id === c.jobId)?.value;
         if (!camp || !known || (seen && camp.health <= 0)) fail('Camp unavailable or behind a locked gate.');
         if (p.numericVersion === 1) { const reason = forsakenReason(world, p, known); if (reason) fail(reason); }
         if (!route(world, a, known)) fail('No authorized gate route from this march to that destination.');
@@ -89,7 +90,7 @@ export function marchCommand(world, p, c, fail) {
       const camp = world.camps.find(e => e.id === c.targetId);
       const searched=camp&&hasSearchPin(p,camp);
       const seen=camp&&camp.spawned!==false&&(visible(world,p,camp)||searched);
-      const known=seen?camp:p.discovery.find(r=>r.kind==='camps'&&r.value.id===c.targetId)?.value;
+      const known=seen||(camp&&terrainExplored(p,camp))?camp:p.discovery.find(r=>r.kind==='camps'&&r.value.id===c.targetId)?.value;
       if (!camp||!known || (seen&&camp.health<=0)) fail('Camp unavailable or behind a locked gate.');
       if(p.numericVersion===1){const reason=forsakenReason(world,p,known);if(reason)fail(reason);}
       requireRoute(known);
@@ -97,7 +98,7 @@ export function marchCommand(world, p, c, fail) {
     }
     case 'gather': {
       const node = world.nodes.find(n => n.id === c.targetId);
-      if (!node || (!visible(world,p,node)&&!p.discovery.some(r=>r.kind==='nodes'&&r.value.id===node.id))) fail('Resource unavailable.');
+      if (!node || (!visible(world,p,node)&&!terrainExplored(p,node)&&!p.discovery.some(r=>r.kind==='nodes'&&r.value.id===node.id))) fail('Resource unavailable.');
       requireRoute(node);
       a.target = { type: 'gather', id: node.id }; a.gatherClock = 0; break;
     }
@@ -216,13 +217,13 @@ export function previewMarch(world, p, query) {
     const camp = world.camps.find(e => e.id === asked.targetId);
     const searched = camp && hasSearchPin(p,camp);
     const seen = camp && camp.spawned !== false && (visible(world, p, camp) || searched);
-    const known = seen ? camp : p.discovery.find(r => r.kind === 'camps' && r.value.id === asked.targetId)?.value;
+    const known = seen || (camp && terrainExplored(p, camp)) ? camp : p.discovery.find(r => r.kind === 'camps' && r.value.id === asked.targetId)?.value;
     if (!camp || !known || (seen && camp.health <= 0)) return denyPreview('Camp unavailable or behind a locked gate.');
     if (p.numericVersion === 1) { const reason = forsakenReason(world, p, known); if (reason) return denyPreview(reason); }
     destination = known;
   } else if (type === 'gather') {
     const node = world.nodes.find(n => n.id === asked.targetId);
-    if (!node || (!visible(world, p, node) && !p.discovery.some(r => r.kind === 'nodes' && r.value.id === node.id))) return denyPreview('Resource unavailable.');
+    if (!node || (!visible(world, p, node) && !terrainExplored(p, node) && !p.discovery.some(r => r.kind === 'nodes' && r.value.id === node.id))) return denyPreview('Resource unavailable.');
     destination = node;
   } else if (type === 'capture') {
     const site = world.sites.find(s => s.id === asked.targetId);

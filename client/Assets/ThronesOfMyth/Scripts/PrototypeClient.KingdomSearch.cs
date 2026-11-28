@@ -48,10 +48,10 @@ namespace ThronesOfMyth
         {
             kingdomHits.Clear();
             if (world == null || me == null) return;
-            if (kingdomSearchCategory == 0 && world.nodes != null) foreach (var node in world.nodes) AddHit(node.id, "node", (node.lastKnown ? "Last survey · " : "") + node.name, node.resource, node.x, node.z);
+            if (kingdomSearchCategory == 0 && world.nodes != null) foreach (var node in world.nodes) if (!node.lastKnown) AddHit(node.id, "node", node.name, node.resource, node.x, node.z);
             if (kingdomSearchCategory == 1 && world.passes != null) foreach (var pass in world.passes) AddHit(pass.id, "site", pass.name, pass.accessExplanation, pass.x, pass.z);
-            if (kingdomSearchCategory == 2 && world.sites != null) foreach (var site in world.sites) if (!site.unknown && site.kind != "gate" && (site.kind == "sanctuary" || site.kind == "shrine")) AddHit(site.id, "site", (site.lastKnown ? "Last survey · " : "") + site.name, site.locked ? "Sealed" : site.kind, site.x, site.z);
-            if (kingdomSearchCategory == 3 && world.strongholds != null) foreach (var hold in world.strongholds) AddHit(hold.id, "stronghold", (hold.lastKnown ? "Last survey · " : "") + hold.name, "Tier " + hold.tier, hold.x, hold.z);
+            if (kingdomSearchCategory == 2 && world.sites != null) foreach (var site in world.sites) if (!site.lastKnown && !site.unknown && site.kind != "gate" && (site.kind == "sanctuary" || site.kind == "shrine")) AddHit(site.id, "site", site.name, site.locked ? "Sealed" : site.kind, site.x, site.z);
+            if (kingdomSearchCategory == 3 && world.strongholds != null) foreach (var hold in world.strongholds) if (!hold.lastKnown) AddHit(hold.id, "stronghold", hold.name, "Tier " + hold.tier, hold.x, hold.z);
             if (kingdomSearchCategory == 4)
             {
                 if (world.markers != null) foreach (var pin in world.markers) AddHit(pin.id, "marker", pin.name, "Alliance marker", pin.x, pin.z);

@@ -15,10 +15,10 @@ static class GuidedTargetContracts
         var remembered = new NodeData { id = "memory", name = "Last Survey Copse", resource = "wood", x = 9, z = 8, remaining = 0, lastKnown = true };
 
         var ranked = GuidedTargetRecovery.RankGatherNodes(new[] { home, far, empty, food, remembered }, "wood", 5, 5);
-        check(ranked.Count == 3, "Only wood candidates with live stock or last-survey remain");
+        check(ranked.Count == 2, "Only wood candidates with live stock remain; lastKnown ghosts are ignored");
         check(ranked[0].id == "near-home", "Nearest live wood site ranks first");
-        check(ranked[1].id == "memory", "Remembered wood ranks after nearer live stock");
-        check(ranked[2].id == "blocked-grove", "Farther blocked grove ranks last for preview checks");
+        check(ranked[1].id == "blocked-grove", "Farther blocked grove ranks last for preview checks");
+        check(ranked.TrueForAll(n => !n.lastKnown && n.remaining > 0), "Ranking never keeps empty or lastKnown ghosts");
 
         var advice = GuidedTargetRecovery.BlockedGatherAdvice("wood", "Sealed gate blocks that route.");
         check(advice.Contains("sealed", StringComparison.OrdinalIgnoreCase) || advice.Contains("gate", StringComparison.OrdinalIgnoreCase), "Gate denial must stay visible");
@@ -40,7 +40,7 @@ static class GuidedTargetContracts
 
         var combatAdvice = GuidedTargetRecovery.BlockedCombatAdvice("That Forsaken is unavailable or behind the fog of war.");
         check(combatAdvice.Contains("Find reachable", StringComparison.OrdinalIgnoreCase), "Combat denial must offer Find reachable");
-        check(GuidedTargetRecovery.SelectedGatherStatus(remembered).Contains("Last survey", StringComparison.OrdinalIgnoreCase), "Remembered gather status must warn stock may have changed");
+        check(GuidedTargetRecovery.SelectedGatherStatus(far).Contains("march and gather", StringComparison.OrdinalIgnoreCase), "Live gather status explains the next action");
         check(GuidedTargetRecovery.SelectedCombatStatus(camps[0]).Contains("March", StringComparison.OrdinalIgnoreCase), "Authorized combat selection explains the next action");
 
         // Ranking never issues an order: contracts only inspect pure helpers.

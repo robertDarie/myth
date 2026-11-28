@@ -1,12 +1,15 @@
 namespace ThronesOfMyth
 {
+    // Kingdom-map entities no longer use lastKnown stamps. Copy helpers remain for
+    // defensive UI paths and private scout/report wording only.
     public static class LandmarkCopy
     {
-        public static bool ShowRemembered(bool terrainExplored) => terrainExplored;
-        public static string MapLabel(bool terrainExplored, string name) => terrainExplored ? name + " · Recorded landmark" : "";
-        public static string Compact(bool terrainExplored, string name) => terrainExplored ? name : "";
+        // Always false: the kingdom map never draws lastKnown memory markers.
+        public static bool ShowRemembered(bool terrainExplored) => false;
+        public static string MapLabel(bool terrainExplored, string name) => string.IsNullOrEmpty(name) ? "" : name;
+        public static string Compact(bool terrainExplored, string name) => MapLabel(terrainExplored, name);
         public static string Inspection(bool terrainExplored) => terrainExplored
-            ? "Explored ground outside live vision · recorded earlier, not a live count"
+            ? "Explored kingdom ground · public map state"
             : "Concealed ground. Scout before treating any old note as current.";
     }
 }

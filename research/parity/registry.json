@@ -24,7 +24,8 @@
     "research/parity/features/task7-b2-real-game-qa.md",
     "research/parity/features/task7-b3-integration-hardening.md",
     "research/parity/features/combined-overnight-integration.md",
-    "research/parity/features/march-lifecycle-dissolve.md"
+    "research/parity/features/march-lifecycle-dissolve.md",
+    "research/parity/features/rok-permanent-clear-fog.md"
   ],
   "exemptions": [
     {
@@ -181,7 +182,7 @@
         "client/Assets/ThronesOfMyth/Resources/Art/FogVeil.shader",
         "tests/PresentationContracts/Program.cs"
       ],
-      "reason": "2026-11-28 world-art Prompt 4 three-state fog: presentation veil uses existing exploration.explored and exploration.visible (undiscovered / explored-unseen / visible). lastKnown privacy unchanged (server filterFog + StampRecord / LandmarkCopy / TerritoryReach). No server fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_FOG_THREE_STATE_20261128.md."
+      "reason": "2026-11-28 world-art Prompt 4 three-state fog: presentation veil uses existing exploration.explored and exploration.visible (undiscovered / explored-unseen / visible). lastKnown privacy unchanged (server filterFog + StampRecord / LandmarkCopy / TerritoryReach). No server fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_FOG_THREE_STATE_20261128.md. Superseded for gameplay by rok-permanent-clear-fog (2026-11-29)."
     },
     {
       "kind": "bug-fix",

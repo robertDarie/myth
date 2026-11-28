@@ -1,0 +1,13 @@
+{
+  "classification": "Local deterministic acceptance for permanent-clear explored fog; not a RoK numerical table",
+  "veil": {
+    "undiscoveredOpacity": 1,
+    "exploredOpacity": 0
+  },
+  "rules": [
+    "explored cells stay clear without local vision",
+    "live public camps on explored land update after leaving vision",
+    "enemy marches remain vision-gated with no ghost",
+    "lastKnown map stamps are not attached for explored public entities"
+  ]
+}

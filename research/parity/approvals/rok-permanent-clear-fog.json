@@ -1,0 +1,30 @@
+{
+  "status": "OWNER_APPROVED",
+  "approved_on": "2026-11-29",
+  "authority": "Owner acceptance 2026-11-29: Match RoK normal kingdom-map exploration. Unexplored fog; explored stays clear permanently including after scouts/marches return and reconnect; explored land shows current public map state; remove explored-but-out-of-sight shading and last-seen map markers; keep private scouting details and march-route requirements.",
+  "owner_decision": "Owner acceptance 2026-11-29: Match RoK normal kingdom-map exploration. Unexplored fog; explored stays clear permanently including after scouts/marches return and reconnect; explored land shows current public map state; remove explored-but-out-of-sight shading and last-seen map markers; keep private scouting details and march-route requirements.",
+  "reference_parity": "UNVERIFIED",
+  "feature_ids": [
+    "ROK-EXPLORATION-FULL-MAP"
+  ],
+  "paths": [
+    "server/exploration.mjs",
+    "server/discovery.mjs",
+    "server/marches.mjs",
+    "client/Assets/ThronesOfMyth/Scripts/FogVisibilityGrid.cs",
+    "client/Assets/ThronesOfMyth/Scripts/WorldView.Fog.cs",
+    "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+    "client/Assets/ThronesOfMyth/Scripts/LandmarkCopy.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
+    "client/Assets/ThronesOfMyth/Scripts/GuidedTargetRecovery.cs",
+    "client/Assets/ThronesOfMyth/Resources/Art/FogVeil.shader"
+  ],
+  "evidence_document": "research/parity/features/rok-permanent-clear-fog.md",
+  "functional_checks": [
+    "rok permanent-clear fog explored land stays clear and shows live public camps"
+  ],
+  "unchanged_numeric_checks": [
+    "legal automatic exploration of every reachable fog cell"
+  ]
+}
