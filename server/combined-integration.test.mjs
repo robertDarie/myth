@@ -7,6 +7,7 @@ import {createGameServer} from './http.mjs';
 import {LIMITS,MAP_CORRIDORS} from './world-map.mjs';
 import {route} from './navigation.mjs';
 import {openKingdom} from './testing/kingdom-fixture.mjs';
+import {formMarch} from './testing/form-march.mjs';
 
 test('reference QA preview rejects the same unsupported military as the real command',()=>{
  const w=new QaReferenceWorld({qaOnly:true,profile:syntheticCityProfile()}),s=w.join('Reference QA','greek'),p=w.authenticate(s.token);
@@ -38,7 +39,7 @@ test('invitation recipient can reject privately and release the reserved slot th
 });
 
 test('a stale authorized preview never grants command permission after recovery changes',()=>{
- const w=new World(),p=w.authenticate(w.join('Stale').token),q={type:'move',x:0,z:0};q.x=p.homeX+1;q.z=p.homeZ;
+ const w=new World(),p=w.authenticate(w.join('Stale').token);formMarch(w,p);const q={type:'move',x:0,z:0};q.x=p.homeX+1;q.z=p.homeZ;
  const before=structuredClone(w.toSave());assert.equal(w.previewMarch(p,q).authorized,true);assert.deepEqual(w.toSave(),before);
  p.recovery=1;assert.throws(()=>w.command(p,q),/recovering/);assert.equal(p.target,null);
 });
@@ -65,7 +66,7 @@ test('a private search pin never reveals a recycled camp slot from a different r
 
 test('stale authorized gate preview cannot send a real march after ownership is lost',()=>{
  const w=new World({random:()=>.25}),p=w.authenticate(w.join('Gate preview','greek').token);
- w.command(p,{type:'alliance-create',name:'Gate preview QA'});
+ formMarch(w,p);w.command(p,{type:'alliance-create',name:'Gate preview QA'});
  openKingdom(w); // Explicit milestone boundary fixture, not earned pass capture evidence.
  const border=MAP_CORRIDORS.find(c=>!!route(w,p,c.a)!==!!route(w,p,c.b));assert.ok(border);
  const destination=route(w,p,border.a)?border.b:border.a,gate=w.sites.find(s=>s.id===border.gateId);

@@ -9,13 +9,16 @@ import { kingdomForsakenLevel, FORSAKEN_RULES } from './forsaken.mjs';
 import { aliveForsaken } from './forsaken-population.mjs';
 import { referenceCamp } from './numerics.mjs';
 import { unitTotal } from './troops.mjs';
+import { formMarch } from './testing/form-march.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('../research/parity/fixtures/forsaken-encounters.json', import.meta.url), 'utf8'));
 const open = () => {
   let world;
   world = new World({ random: () => 0.25, now: () => Date.UTC(2026, 10, 19) + Math.floor((world?.time ?? 0) * 1000) });
   const session = world.join('Warden', 'greek');
-  return { world, session, player: world.authenticate(session.token) };
+  const player = world.authenticate(session.token);
+  formMarch(world, player);
+  return { world, session, player };
 };
 const search = (world, player, level) => {
   world.command(player, { type: 'forsaken-search', count: level });
@@ -143,6 +146,7 @@ test('a fresh city with no Forsaken in sight still gets one on a legal route, fi
   world = new World({ random: () => 0.2, now: () => Date.UTC(2026, 10, 21) + Math.floor((world?.time ?? 0) * 1000) });
   const session = world.join('Seeker', 'greek');
   const player = world.authenticate(session.token);
+  formMarch(world, player);
   for (const camp of aliveForsaken(world)) if (camp.level === 1) {
     camp.x = Math.min(36, Math.max(8, player.homeX));
     camp.z = Math.min(36, player.homeZ + 18);

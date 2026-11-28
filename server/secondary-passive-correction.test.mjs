@@ -4,10 +4,11 @@ import {World} from './world.mjs';
 import {ensureHero,xpAtLevel} from './progression.mjs';
 import {marchTroopCap,ensureArmaments} from './city.mjs';
 import {readFileSync} from 'node:fs';
+import {formMarch} from './testing/form-march.mjs';
 const expected=JSON.parse(readFileSync(new URL('../research/parity/fixtures/secondary-passive-correction.json',import.meta.url),'utf8'));
 function setup(id='wukong'){
  const w=new World({random:()=>.25}),s=w.join('Secondary correction'),p=w.authenticate(s.token);
- p.x=p.homeX=10;p.z=p.homeZ=10;
+ formMarch(w,p);p.x=p.homeX=10;p.z=p.homeZ=10;
  // Explicit ownership/stars/material fixtures; upgrades and assignments use real commands.
  if(id==='captain'){p.ownedCommanders.push('warden');ensureHero(p,'warden');w.command(p,{type:'commander',targetId:'warden'});}
  if(!p.ownedCommanders.includes(id))p.ownedCommanders.push(id);const hero=ensureHero(p,id);hero.stars=6;hero.skills=[1,1,1,1];
@@ -68,7 +69,7 @@ test('save/load preserves secondary skills, troops and XP while capping obsolete
 });
 test('secondary passive upgrade affects actual first-round PvP damage',()=>{
  const hit=rank=>{const {w,p}=setup();if(rank===2)w.command(p,{type:'upgrade-skill',targetId:'wukong',skillIndex:1});
-  const q=w.authenticate(w.join('Combat target').token);p.cityLevel=q.cityLevel=2;q.homeX=30;q.homeZ=10;
+  const q=w.authenticate(w.join('Combat target').token);formMarch(w,q);p.cityLevel=q.cityLevel=2;q.homeX=30;q.homeZ=10;
   p.x=20;p.z=20;q.x=21;q.z=20;p.deployed=q.deployed=true;p.health=w.stats(p).maxHealth;q.health=w.stats(q).maxHealth;
   w.command(p,{type:'attack-player',targetId:q.id});w.tick(.25);
   const battle=[...w.battles.values()][0];assert.ok(battle);assert.equal(battle.rounds,1);

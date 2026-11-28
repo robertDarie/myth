@@ -7,13 +7,16 @@ import { route, scoutRoute } from './navigation.mjs';
 import { cellIndex } from './world-map.mjs';
 import { SCOUT_CAMP_LEVELS } from './scout-camp.mjs';
 import { findingById } from './findings.mjs';
+import { formMarch } from './testing/form-march.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('../research/parity/fixtures/scouting-exploration.json', import.meta.url), 'utf8'));
 const fresh = (name = 'Night scout') => {
   let world;
   world = new World({ random: () => 0.25, now: () => Date.UTC(2026, 10, 19) + Math.floor((world?.time ?? 0) * 1000) });
   const session = world.join(name, 'greek');
-  return { world, session, player: world.authenticate(session.token) };
+  const player = world.authenticate(session.token);
+  formMarch(world, player);
+  return { world, session, player };
 };
 const probes = [];
 for (let z = 16; z <= 240; z += 32) for (let x = 16; x <= 240; x += 32) probes.push({ x, z });

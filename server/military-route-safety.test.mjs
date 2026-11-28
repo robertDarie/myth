@@ -4,12 +4,13 @@ import {World} from './world.mjs';
 import {route} from './navigation.mjs';
 import {KINGDOM_STAGES} from './kingdom.mjs';
 import {readFileSync} from 'node:fs';
+import {formMarch} from './testing/form-march.mjs';
 const expected=JSON.parse(readFileSync(new URL('../research/parity/fixtures/military-route-safety.json',import.meta.url),'utf8'));
 
 // Explicit location/ownership fixtures isolate route authorization; not organic progression.
 function fixture(x=128,z=30){
  const w=new World({random:()=>.25}),s=w.join('Route safety'),p=w.authenticate(s.token);
- p.homeX=p.x=x;p.homeZ=p.z=z;
+ formMarch(w,p);p.homeX=p.x=x;p.homeZ=p.z=z;
  return {w,p,s};
 }
 test('unauthorized frontier movement is rejected before replacing a legitimate local order',()=>{
@@ -42,7 +43,7 @@ test('gather, site capture, PvP and rally admission cannot replace routing with 
  const resources={wood:p.wood,gold:p.gold};p.homeZ=p.z=79;
  assert.throws(()=>w.command(p,{type:'flag',x:128,z:81}),/authorized gate route|accessible province/i);
  assert.deepEqual({wood:p.wood,gold:p.gold},resources);assert.equal(w.flags.length,0);p.homeZ=30;
- const session=w.join('Opponent'),q=w.authenticate(session.token);
+ const session=w.join('Opponent'),q=w.authenticate(session.token);formMarch(w,q);
  p.cityLevel=q.cityLevel=2;p.x=128;p.z=79;q.homeX=140;q.homeZ=30;q.x=128;q.z=81;
  p.deployed=q.deployed=true;
  // Reveal this real enemy with an explicit own-city sight fixture; no private command bypass.

@@ -5,8 +5,9 @@ import {route} from './navigation.mjs';
 import {nextAutoTarget,explorationTick} from './exploration.mjs';
 import {scoutProfile} from './scout-camp.mjs';
 import {readFileSync} from 'node:fs';
+import {formMarch} from './testing/form-march.mjs';
 const expected=JSON.parse(readFileSync(new URL('../research/parity/fixtures/scout-pass-access.json',import.meta.url),'utf8'));
-function setup(x=20,z=20){const w=new World({random:()=>.25}),s=w.join('Scout access'),p=w.authenticate(s.token);p.x=p.homeX=x;p.z=p.homeZ=z;return {w,p,s};}
+function setup(x=20,z=20){const w=new World({random:()=>.25}),s=w.join('Scout access'),p=w.authenticate(s.token);formMarch(w,p);p.x=p.homeX=x;p.z=p.homeZ=z;return {w,p,s};}
 const advance=(w,seconds)=>{for(let i=0;i<seconds*4;i++)w.tick(.25);};
 test('scout crosses a closed military pass through its physical corridor at existing speed',()=>{
  const {w,p}=setup();assert.equal(route(w,p,{x:50,z:20}),null);

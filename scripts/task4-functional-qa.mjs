@@ -29,13 +29,14 @@ for(const backend of ['json','sqlite']){
  }
  const command=(session,body,key='')=>request('/command',body,session,key),snap=async session=>{const r=await request('/world',null,session);assert.equal(r.status,200);return r.body;};
  const own=(view,session)=>view.players.find(p=>p.id===session.playerId);
+ const form=async session=>{const p=own(await snap(session),session);if(p.commanderId&&(p.troops+(p.mythic||0))>0)return;const troops=Math.max(1,p.reserveTroops||1);assert.equal((await command(session,{type:'deploy-march',targetId:'captain',troops,units:{infantry:troops,archers:0,cavalry:0},mythic:p.reserveMythic||0})).status,200);};
  const sessions=[];let startupMs,soak=null;
  try{
   startupMs=await start();
   await check(backend+'.readiness-and-invitation',async()=>{assert.equal((await request('/readyz')).status,200);assert.equal((await request('/join',{name:'Rejected',joinCode:'wrong'})).status,403);assert.equal((await request('/world')).status,401);});
   for(let i=0;i<(backend==='sqlite'?10:3);i++){const joined=await request('/join',{name:'QA '+backend+' '+i,civilization:['greek','egyptian','norse','chinese','japanese'][i%5],joinCode:'task4-synthetic-invite'});assert.equal(joined.status,201);sessions.push(joined.body);}
   await check(backend+'.distinct-random-homes-and-protocol',async()=>{const homes=[];for(const s of sessions){const view=await snap(s),p=own(view,s);assert.equal(view.version,17);assert.ok(p.homeX>=1&&p.homeX<=255&&p.homeZ>=1&&p.homeZ<=255);homes.push(p.homeX+':'+p.homeZ);}assert.equal(new Set(homes).size,sessions.length);});
-  await check(backend+'.army-authority-and-invalid-input',async()=>{const before=own(await snap(sessions[1]),sessions[1]);assert.equal((await command(sessions[0],{type:'move',marchId:sessions[1].playerId,x:10,z:10})).status,400);assert.equal((await command(sessions[0],{type:'move',x:-1,z:256})).status,400);const after=own(await snap(sessions[1]),sessions[1]);assert.deepEqual([after.x,after.z],[before.x,before.z]);assert.equal((await request('/world',null,sessions[0],'','beta')).status,401);});
+  await check(backend+'.army-authority-and-invalid-input',async()=>{await form(sessions[0]);await form(sessions[1]);const before=own(await snap(sessions[1]),sessions[1]);assert.equal((await command(sessions[0],{type:'move',marchId:sessions[1].playerId,x:10,z:10})).status,400);assert.equal((await command(sessions[0],{type:'move',x:-1,z:256})).status,400);const after=own(await snap(sessions[1]),sessions[1]);assert.deepEqual([after.x,after.z],[before.x,before.z]);assert.equal((await request('/world',null,sessions[0],'','beta')).status,401);});
   await check(backend+'.three-player-alliance-chat-and-roles',async()=>{assert.equal((await command(sessions[0],{type:'alliance-create',name:'QA cooperative'})).status,200);const alliance=own(await snap(sessions[0]),sessions[0]).allianceId;for(const s of sessions.slice(1,3))assert.equal((await command(s,{type:'alliance-join',targetId:alliance})).status,200);assert.equal((await command(sessions[2],{type:'alliance-promote',targetId:sessions[1].playerId})).status,400);assert.equal((await command(sessions[0],{type:'alliance-promote',targetId:sessions[1].playerId})).status,200);assert.equal((await command(sessions[1],{type:'chat-send',targetId:'alliance',name:'Task4 shared private chat'})).status,200);assert.ok((await snap(sessions[2])).chatMessages.some(m=>m.text==='Task4 shared private chat'));if(sessions[3])assert.ok(!(await snap(sessions[3])).chatMessages.some(m=>m.text==='Task4 shared private chat'));});
   await check(backend+'.paid-construction-and-alliance-help',async()=>{
    for(const s of sessions.slice(0,2))assert.equal((await command(s,{type:'building-upgrade',targetId:'citadel'})).status,200);
@@ -51,9 +52,9 @@ for(const backend of ['json','sqlite']){
   });
   await check(backend+'.transfer-replay-and-conservation',async()=>{const beforeA=own(await snap(sessions[0]),sessions[0]),beforeB=own(await snap(sessions[1]),sessions[1]);const body={type:'resource-transfer',targetId:sessions[1].playerId,name:'gold',count:100,jobId:'1-task4-transfer'};assert.equal((await command(sessions[0],body)).status,200);assert.equal((await command(sessions[0],body)).status,200);const afterA=own(await snap(sessions[0]),sessions[0]),afterB=own(await snap(sessions[1]),sessions[1]);assert.equal(afterA.gold,beforeA.gold-110);assert.equal(afterB.gold,beforeB.gold+100);});
   if(backend==='sqlite')await check('sqlite.concurrent-idempotent-training',async()=>{const s=sessions[4],before=own(await snap(s),s);const replies=await Promise.all([command(s,{type:'train',targetId:'infantry'},'task4_train_once'),command(s,{type:'train',targetId:'infantry'},'task4_train_once')]);assert.ok(replies.every(r=>r.status===200));const after=own(await snap(s),s);assert.equal(after.food,before.food-5000);assert.equal(after.wood,before.wood-5000);assert.equal(after.trainingQueue.length,1);assert.equal((await command(s,{type:'train',targetId:'archers'},'task4_train_once')).status,409);});
-  await check(backend+'.own-movement-and-foreign-recon-privacy',async()=>{for(const s of sessions){const view=await snap(s),p=own(view,s);for(const other of view.players.filter(p=>p.id!==s.playerId)){assert.equal(other.inventory,undefined);assert.equal(other.heroRecords,undefined);assert.equal(other.trainingQueue,undefined);}assert.equal((await command(s,{type:'move',x:p.homeX+1,z:p.homeZ})).status,200);}await control('advance',{seconds:2});for(const s of sessions)assert.equal((await command(s,{type:'return'})).status,200);await control('advance',{seconds:3});});
+  await check(backend+'.own-movement-and-foreign-recon-privacy',async()=>{for(const s of sessions){await form(s);const view=await snap(s),p=own(view,s);for(const other of view.players.filter(p=>p.id!==s.playerId)){assert.equal(other.inventory,undefined);assert.equal(other.heroRecords,undefined);assert.equal(other.trainingQueue,undefined);}assert.equal((await command(s,{type:'move',x:p.homeX+1,z:p.homeZ})).status,200);}await control('advance',{seconds:2});for(const s of sessions)assert.equal((await command(s,{type:'return'})).status,200);await control('advance',{seconds:3});});
   await check(backend+'.scout-pass-exemption-and-private-control',async()=>{
-   const s=sessions[2],p=own(await snap(s),s),target=p.homeX<=40&&p.homeZ<=40?{x:128,z:128}:{x:20,z:20};
+   const s=sessions[2];await form(s);const p=own(await snap(s),s),target=p.homeX<=40&&p.homeZ<=40?{x:128,z:128}:{x:20,z:20};
    assert.equal((await command(s,{type:'move',...target})).status,400);
    assert.equal((await command(s,{type:'scout-send',...target})).status,200);
    const mission=(await snap(s)).exploration.scouts.find(v=>v.ownerId===s.playerId&&!v.id.startsWith('idle:'));assert.ok(mission);
@@ -61,7 +62,7 @@ for(const backend of ['json','sqlite']){
    assert.equal((await command(s,{type:'scout-recall',targetId:mission.id})).status,200);
   });
   await check(backend+'.legal-root-beacon-and-garrison',async()=>{
-   const p=own(await snap(sessions[0]),sessions[0]);
+   await form(sessions[0]);await form(sessions[2]);const p=own(await snap(sessions[0]),sessions[0]);
    assert.equal((await command(sessions[0],{type:'flag',x:p.homeX,z:p.homeZ})).status,200);
    await control('advance',{seconds:31});const flags=(await snap(sessions[0])).flags;
    const rootFlag=flags.find(f=>f.allianceId===p.allianceId&&f.isRoot);assert.ok(rootFlag);
@@ -72,7 +73,7 @@ for(const backend of ['json','sqlite']){
   if(backend==='sqlite'&&soakSeconds>0){
    const startStats=await control('stats'),started=performance.now();let cycles=0,maxRss=startStats.memory.rss;
    while(performance.now()-started<soakSeconds*1000){
-    await Promise.all(sessions.map(async(s,index)=>{const view=await snap(s),p=own(view,s);const result=await command(s,{type:'move',x:p.homeX+(cycles%2?1:2),z:p.homeZ});assert.equal(result.status,200);}));cycles++;
+    await Promise.all(sessions.map(async(s,index)=>{await form(s);const view=await snap(s),p=own(view,s);const result=await command(s,{type:'move',x:p.homeX+(cycles%2?1:2),z:p.homeZ});assert.equal(result.status,200);}));cycles++;
     const stats=await control('stats');maxRss=Math.max(maxRss,stats.memory.rss);await new Promise(ok=>setTimeout(ok,1000));
    }
    const finish=await control('stats');soak={wallSeconds:(performance.now()-started)/1000,cycles,authenticatedClients:10,registeredAlphaPlayers:10,simultaneousBattles:finish.realms.find(r=>r.id==='alpha').battles,cpuUserSeconds:(finish.cpu.user-startStats.cpu.user)/1e6,cpuSystemSeconds:(finish.cpu.system-startStats.cpu.system)/1e6,maxRssBytes:maxRss,tick:summary(finish.timings.tick),save:summary(finish.timings.save),scope:'Ten real loopback HTTP sessions; movement and polling; no remote PCs or ten-battle claim'};

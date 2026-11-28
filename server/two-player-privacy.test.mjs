@@ -4,6 +4,7 @@ import { World } from './world.mjs';
 import { provinceAt } from './world-map.mjs';
 import { visible } from './exploration.mjs';
 import { unitTotal } from './troops.mjs';
+import { formMarch } from './testing/form-march.mjs';
 
 // Seed 5 is a real spawn draw: both cities land in Dawn Reach, 24.9 units apart.
 // The test pays the published Citadel quote and marches through the public commands.
@@ -30,6 +31,9 @@ test('two legal cities fight once and a bystander cannot read the report', () =>
   assert.equal(provinceAt(herald).id, 'dawn-reach');
   assert.equal(provinceAt(banner).id, 'dawn-reach');
   assert.ok(Math.hypot(herald.homeX - banner.homeX, herald.homeZ - banner.homeZ) < 30);
+  assert.equal(herald.reserveTroops, 900);
+  assert.equal(banner.reserveTroops, 900);
+  formMarch(world, herald); formMarch(world, banner);
   assert.equal(herald.troops, 900);
   assert.equal(banner.troops, 900);
   assert.equal(herald.food, 10000);
@@ -86,8 +90,8 @@ test('two legal cities fight once and a bystander cannot read the report', () =>
   assert.equal(banner.battleReports.length, 1);
   assert.equal(herald.battleReports[0].id, banner.battleReports[0].id);
   assert.match(herald.battleReports[0].outcome, /victory|Draw/);
-  assert.equal(herald.troops + unitTotal(herald.wounded), 900);
-  assert.equal(banner.troops + unitTotal(banner.wounded), 900);
+  assert.equal(herald.troops + herald.reserveTroops + unitTotal(herald.wounded), 900);
+  assert.equal(banner.troops + banner.reserveTroops + unitTotal(banner.wounded), 900);
   const wounded = [unitTotal(herald.wounded), unitTotal(banner.wounded)].sort((left, right) => left - right);
   assert.deepEqual(wounded, [0, 225]);
   assert.deepEqual([herald.gold, banner.gold], gold);

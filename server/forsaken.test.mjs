@@ -8,9 +8,11 @@ import { ensureArmaments } from './city.mjs';
 import { openRealm } from './realms.mjs';
 import { unitTotal } from './troops.mjs';
 import { provinceAt } from './world-map.mjs';
-const setup=()=>{const w=new World({random:()=>.25,now:()=>Date.UTC(2026,10,14)}),s=w.join('Hunter'),p=w.authenticate(s.token),c=w.camps[0];p.buildings.lumber=0;p.homeX=p.homeZ=p.x=p.z=c.x=c.z=22;
+import { formMarch } from './testing/form-march.mjs';
+const setup=()=>{const w=new World({random:()=>.25,now:()=>Date.UTC(2026,10,14)}),s=w.join('Hunter'),p=w.authenticate(s.token),c=w.camps[0];formMarch(w,p);p.buildings.lumber=0;p.homeX=p.homeZ=10;p.x=p.z=c.x=c.z=22;
   // This is an authored combat fixture, not a natural spawn. Move the entire
   // patrol frame together so restart tests do not serialize an impossible camp.
+  // Keep the fight off the home tile so mid-combat restart does not dock-dissolve.
   c.anchorX=c.anchorZ=c.patrolX=c.patrolZ=22;c.provinceId=provinceAt(c).id;
   p.deployed=true;return {w,s,p,c};};
 const attack=(w,p,c)=>w.command(p,{type:'attack',targetId:c.id});
@@ -47,16 +49,16 @@ test('ordinary names and stable IDs survive old numeric saves; level locks and f
   const migrated=World.fromSave(old,{now:w.now,random:w.random});assert.equal(migrated.players.get(p.id).forsaken.unlocked,6);assert.ok(migrated.camps.every(c=>c.name==='Forsaken Lv. '+c.level));
 });
 test('two owned marches each pay once and earn their own legitimate loot; first-clear and kill credit pay once per owner',()=>{
-  const {w,s,p,c}=setup();p.cityLevel=2;p.x=p.homeX;p.z=p.homeZ;p.deployed=false;p.ownedCommanders.push('warden');ensureHero(p,'warden');ensureArmaments(p);p.reserveTroops=p.reserveUnits.infantry=900;
-  w.command(p,{type:'deploy-march',targetId:'warden',troops:900});const second=p.marches[0];p.x=p.z=second.x=second.z=22;
+  const {w,s,p,c}=setup();p.cityLevel=2;p.deployed=false;p.ownedCommanders.push('warden');ensureHero(p,'warden');ensureArmaments(p);p.reserveTroops=p.reserveUnits.infantry=900;
+  w.command(p,{type:'deploy-march',targetId:'warden',troops:900});const second=p.marches[0];assert.ok(second);p.x=p.z=second.x=second.z=22;
   attack(w,p,c);w.command(p,{type:'attack',targetId:c.id,marchId:second.id});w.tick(.25);assert.equal(p.ap,1400);
-  const r=World.fromSave(w.toSave(),{now:w.now,random:w.random}),q=r.authenticate(s.token),camp=r.camps[0];q.x=q.z=q.marches[0].x=q.marches[0].z=22;attack(r,q,camp);r.command(q,{type:'attack',targetId:camp.id,marchId:q.marches[0].id});
+  const r=World.fromSave(w.toSave(),{now:w.now,random:w.random}),q=r.authenticate(s.token),camp=r.camps[0],secondRestored=q.marches[0];assert.ok(secondRestored);q.x=q.z=secondRestored.x=secondRestored.z=22;q.deployed=true;secondRestored.deployed=true;attack(r,q,camp);r.command(q,{type:'attack',targetId:camp.id,marchId:secondRestored.id});
   for(let i=0;i<500&&camp.health>0;i++)r.tick(.25);
   assert.equal(q.ap,1400);assert.equal(q.heroRecords.captain.xp,100);assert.equal(q.heroRecords.warden.xp,100);assert.equal(q.inventory['chronicle-page'],2);assert.equal(q.wood,14000);assert.equal(q.kills,1);assert.deepEqual(q.forsaken.firstClears,[1]);assert.equal(q.coreReports.filter(r=>r.encounterId===camp.id).length,2);
 });
 test('defeat, wounds, encounter membership and AP entitlement survive restart without a free retry',()=>{
-  const {w,s,p,c}=setup();p.troops=p.units.infantry=450;p.health=w.stats(p).maxHealth;attack(w,p,c);const report=settle(w,p,c);assert.equal(report.outcome,'Defeat');assert.equal(p.wounded.infantry,112);assert.equal(p.troops,338);assert.equal(p.inventory['chronicle-page']??0,0);
-  const r=World.fromSave(w.toSave(),{now:w.now,random:w.random}),q=r.authenticate(s.token),camp=r.camps[0],ap=q.ap,hp=camp.health;r.battle(q,camp,r.stats(q));assert.equal(q.ap,ap);assert.equal(camp.health,hp);assert.equal(q.coreReports.filter(r=>r.encounterId===camp.id).length,1);assert.equal(q.troops+unitTotal(q.wounded),450);
+  const {w,s,p,c}=setup();p.troops=p.units.infantry=450;p.health=w.stats(p).maxHealth;attack(w,p,c);const report=settle(w,p,c);assert.equal(report.outcome,'Defeat');assert.equal(p.wounded.infantry,112);assert.equal(p.troops,0);assert.equal(p.reserveTroops,338);assert.equal(p.inventory['chronicle-page']??0,0);
+  const r=World.fromSave(w.toSave(),{now:w.now,random:w.random}),q=r.authenticate(s.token),camp=r.camps[0],ap=q.ap,hp=camp.health;r.battle(q,camp,r.stats(q));assert.equal(q.ap,ap);assert.equal(camp.health,hp);assert.equal(q.coreReports.filter(r=>r.encounterId===camp.id).length,1);assert.equal(q.troops+q.reserveTroops+unitTotal(q.wounded),450);
 });
 test('secondary XP, actual chronicle use, advertised alternatives and provisional rare loot stay separate',()=>{
   const {w,p,c}=setup();p.ownedCommanders.push('warden');ensureHero(p,'warden');ensureArmaments(p);p.secondaryCommanderId='warden';p.health=w.stats(p).maxHealth;attack(w,p,c);settle(w,p,c);assert.equal(p.heroRecords.captain.xp,100);assert.equal(p.heroRecords.warden.xp,100);

@@ -5,6 +5,7 @@ import { World } from './world.mjs';
 import { ensureHero, xpAtLevel, skillInfo, ACTIVE_TIMING } from './progression.mjs';
 import { unitTotal, changeUnits } from './troops.mjs';
 import { wardTroops } from './war.mjs';
+import { formMarch } from './testing/form-march.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('../research/parity/fixtures/commander-battle.json', import.meta.url), 'utf8'));
 const census = p => p.troops + p.marches.reduce((n, a) => n + a.troops, 0) + p.reserveTroops + wardTroops(p);
@@ -13,12 +14,14 @@ function city() {
   const w = new World({ random: () => 0.25, now: () => Date.UTC(2026, 10, 19) });
   const session = w.join('Warden', 'greek');
   const p = w.authenticate(session.token);
+  formMarch(w, p);
   return { w, session, p };
 }
 function field(prepare) {
   const w = new World({ random: () => 0.25, now: () => Date.UTC(2026, 10, 19) });
   const a = w.authenticate(w.join('Warden', 'greek').token);
   const b = w.authenticate(w.join('Rival', 'norse').token);
+  formMarch(w, a); formMarch(w, b);
   own(a, 'rune-seer'); own(a, 'heracles'); own(a, 'wukong');
   if (prepare) prepare(w, a); else w.command(a, { type: 'pair-commander', targetId: 'rune-seer' });
   a.cityLevel = b.cityLevel = 2;
@@ -126,6 +129,7 @@ test('PvE uses the PvE factor, casualties stay conserved, and commander state su
   assert.equal(w.stats(p).damage, damage); assert.ok(w.stats(p).pve > 1);
   assert.ok(swing() > base);
   const rival = w.authenticate(w.join('Rival', 'norse').token);
+  formMarch(w, rival);
   rival.cityLevel = p.cityLevel = 2; p.x = p.homeX + 4; p.z = p.homeZ; rival.x = p.homeX + 5; rival.z = p.homeZ; rival.deployed = p.deployed = true;
   const before = census(rival); rival.health = 1; p.cooldown = rival.cooldown = 0;
   w.command(p, { type: 'stop' });
@@ -139,7 +143,7 @@ test('PvE uses the PvE factor, casualties stay conserved, and commander state su
   w.command(rival, { type: 'hospital-heal', units: { ...rival.wounded }, mythic: 0 });
   assert.equal(unitTotal(rival.wounded), 0); assert.equal(census(rival), before);
   for (let i = 0; i < 2000 && rival.healing; i++) w.tick(0.25);
-  assert.equal(rival.healing, null); assert.equal(unitTotal(rival.reserveUnits), wounded); assert.equal(census(rival), before);
+  assert.equal(rival.healing, null); assert.equal(census(rival), before); assert.equal(rival.troops + rival.reserveTroops, before);
   hero.xp = xpAtLevel(hero, 10);
   camp.health = camp.maxHealth; delete camp.encounter;
   const saved = World.fromSave(w.toSave());
@@ -147,7 +151,7 @@ test('PvE uses the PvE factor, casualties stay conserved, and commander state su
   assert.equal(restored.heroRecords.wukong.xp, hero.xp);
   assert.equal(restored.heroRecords.wukong.skills[2], 2);
   const restoredRival = [...saved.players.values()].find(player => player.name === 'Rival');
-  assert.equal(unitTotal(restoredRival.reserveUnits), wounded);
+  assert.equal(restoredRival.troops + restoredRival.reserveTroops, before);
   assert.equal(unitTotal(restoredRival.wounded), 0);
   if (!restored.ownedCommanders.includes('warden')) restored.ownedCommanders.push('warden');
   ensureHero(restored, 'warden');
