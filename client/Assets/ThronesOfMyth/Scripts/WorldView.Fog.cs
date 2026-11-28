@@ -26,15 +26,20 @@ namespace ThronesOfMyth
                 fogMesh.uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right};fogMesh.triangles=new[]{0,1,2,0,2,3};fogMesh.RecalculateBounds();
                 fogObject.AddComponent<MeshFilter>().sharedMesh=fogMesh;
                 veilMask=new Texture2D(width,width,TextureFormat.RGBA32,false){name="Authoritative explored sectors",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
-                fogMaterial=new Material(Shader.Find("ThronesOfMyth/KingdomVeil")){name="Opaque unknown / clear explored",renderQueue=3900};fogMaterial.SetTexture("_Exploration",veilMask);
+                fogMaterial=new Material(Shader.Find("ThronesOfMyth/KingdomVeil")){name="Undiscovered / explored-unseen / visible veil",renderQueue=3900};fogMaterial.SetTexture("_Exploration",veilMask);
                 var renderer=fogObject.AddComponent<MeshRenderer>();renderer.sharedMaterial=fogMaterial;
                 renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;renderer.receiveShadows=false;
             }
             fogMaterial.SetFloat("_Drift",reducedMotion?0:1);
             if(!fogGrid.Update(data))return;
             if(MinimapTerrain==null)MinimapTerrain=new Texture2D(width,width,TextureFormat.RGB24,false){name="Explored kingdom minimap",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+            // Point-filtered cover: visible 0, explored-unseen ~0.42, undiscovered 1 — avoids bilinear shimmer at sector edges.
             for(int i=0;i<width*width;i++)
-            {bool unknown=fogGrid.Opacity(i%width,i/width)>.5f;veilPixels[i]=unknown?Color.white:Color.black;minimapColors[i]=unknown?new Color(.07f,.12f,.17f):new Color(.29f,.43f,.31f);}
+            {
+                float cover=fogGrid.Opacity(i%width,i/width);
+                veilPixels[i]=new Color(cover,cover,cover,1);
+                minimapColors[i]=cover>.7f?new Color(.07f,.12f,.17f):cover>.2f?new Color(.16f,.22f,.26f):new Color(.29f,.43f,.31f);
+            }
             veilMask.SetPixels(veilPixels);veilMask.Apply(false,false);MinimapTerrain.SetPixels(minimapColors);MinimapTerrain.Apply(false,false);
         }
         private void DisposeFog()

@@ -130,7 +130,7 @@ namespace ThronesOfMyth
         {
             switch (command.type)
             {
-                case "scout-send": return "A scout is traveling. Explored land stays clear after the survey.";
+                case "scout-send": return "A scout is traveling. Surveyed ground stays on your map after the survey.";
                 case "scout-redirect": return "Scout redirected. It does not need to return home first.";
                 case "scout-recall": return "Scout recalled. It will return through the gate corridors.";
                 case "scout-auto": return "Auto explore updated. Free scouts continue through reachable fog.";

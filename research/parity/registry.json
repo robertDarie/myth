@@ -167,6 +167,21 @@
         "client/Assets/ThronesOfMyth/Editor/VisualPolishValidation.cs"
       ],
       "reason": "2026-11-28 world-art Prompt 3 landmarks/Forsaken: fort vs stronghold silhouette without labels, slim inactive beacons beside camps, ForsakenShelter remains disabled so patrols keep troop art. Presentation only. Zero Meshy spend. No server rules, patrol coordinates/speed, troop counts, costs, timers, unlocks, fog authority, save formats or reference numbers change. Evidence: docs/qa/WORLD_ART_LANDMARKS_FORSAKEN_20261128.md."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/FogVisibilityGrid.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Fog.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/LandmarkCopy.cs",
+        "client/Assets/ThronesOfMyth/Scripts/ScoutInterfaceCopy.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Exploration.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Resources/Art/FogVeil.shader",
+        "tests/PresentationContracts/Program.cs"
+      ],
+      "reason": "2026-11-28 world-art Prompt 4 three-state fog: presentation veil uses existing exploration.explored and exploration.visible (undiscovered / explored-unseen / visible). lastKnown privacy unchanged (server filterFog + StampRecord / LandmarkCopy / TerritoryReach). No server fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_FOG_THREE_STATE_20261128.md."
     }
   ]
 }

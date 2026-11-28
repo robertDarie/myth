@@ -157,7 +157,13 @@ namespace ThronesOfMyth
             DrawSupply(world, allianceId);
             DrawPassTopology(world);
         }
-        private void StampRecord(string id){if(pieces.TryGetValue(id,out var piece)){piece.health=-1;piece.healthTrace.Observe(-1,Time.unscaledTime);}}
+        private void StampRecord(string id)
+        {
+            if(!pieces.TryGetValue(id,out var piece))return;
+            // lastKnown privacy: no live health bar or camp motion; selection/supply rings stay off until vision returns.
+            piece.health=-1;piece.healthTrace.Observe(-1,Time.unscaledTime);piece.moving=false;
+            if(piece.actor!=null&&piece.actor.selection!=null)piece.actor.selection.SetActive(false);
+        }
         private void Update()
         {
             var camera = Camera.main;UpdateGroundCues();

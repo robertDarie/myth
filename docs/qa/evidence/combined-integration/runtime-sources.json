@@ -5,11 +5,11 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Exploration.cs",
-    "sha256": "e87967a6dbc53a611178f3a80cc756f8e800ddf44676cf2da25be3af384c4c07"
+    "sha256": "9f653dcc7b83be5a5c15ea919e3a66c562b97a108fe453868612e53eff950ed4"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
-    "sha256": "a2c377ddb69bf6d469fc44eecd1525a7b949b25146682fc7f96954a137f8a8bf"
+    "sha256": "4873343a197c4d1771d23664c0c77f68bad426192256165ae856ac517cb283c8"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Kingdom.cs",

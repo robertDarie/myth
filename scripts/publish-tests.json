@@ -768,6 +768,15 @@
       ]
     },
     {
+      "name": "world-art Prompt 4 three-state fog uses explored and visible snapshot fields",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_world_fog_three_state_p4.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

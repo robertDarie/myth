@@ -1,5 +1,9 @@
 # Development report — 2026-11-21
 
+## Three-state fog (Prompt 4) — 2026-11-28
+
+Presentation-only veil from existing `exploration.explored` + `exploration.visible`: undiscovered opaque, explored-unseen soft memory, live vision clear. Point-filtered cover avoids edge shimmer. lastKnown privacy unchanged. Evidence: `docs/qa/WORLD_FOG_THREE_STATE_20261128.md`. Commands: presentation contracts 17,154; `python -X utf8 scripts/check_world_fog_three_state_p4.py`; `CombinedIntegrationReview.Validate` fingerprint `4393ce4f8d5da2aa5bb0e548de7973e25347d077b8096a0c46c427e73e1e5f36`; `python -X utf8 scripts/check-combined-integration.py`; `python -X utf8 scripts/check_parity.py`; full `scripts/publish-tests.json`.
+
 ## World art landmarks / Forsaken (Prompt 3) — 2026-11-28
 
 Presentation-only fort/stronghold/beacon/Forsaken readability: Godbreaker bailey + dual banners distinct from alliance fort; inactive beacons slim beside camps; ForsakenShelter stays off so patrols do not carry a building mesh. Zero Meshy credits (remaining 520). Evidence: `docs/qa/WORLD_ART_LANDMARKS_FORSAKEN_20261128.md`. Commands: Unity `VisualPolishValidation.Validate` 9/9; `CombinedIntegrationReview.Validate` fingerprint `b815af1d509a92f1e5f954734353ab94877ba0358dd90960d66cfb5434891541`; `python -X utf8 scripts/check_parity.py`; `python -X utf8 scripts/check-combined-integration.py`; `python -X utf8 scripts/check_world_art_landmarks_p3.py`; presentation contracts 17,154; full `scripts/publish-tests.json`.

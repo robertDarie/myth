@@ -16,7 +16,7 @@ namespace ThronesOfMyth
         {
             int total = SectorTotal(width);
             if (total == 0) return "Waiting for the kingdom map.";
-            return "Explored land stays clear. " + Math.Max(0, Math.Min(total, found)) + " / " + total + " sectors · " + Num(ExplorationFraction(found, width) * 100, "0.0") + "%";
+            return "Explored sectors stay on your map. " + Math.Max(0, Math.Min(total, found)) + " / " + total + " sectors · " + Num(ExplorationFraction(found, width) * 100, "0.0") + "%";
         }
         public static string Phase(string phase) => phase == "Outbound" ? "Traveling" : string.IsNullOrEmpty(phase) ? "Idle" : phase;
         public static string Line(int scouts, float speed, float radius, float surveySeconds, int autoSectors)
