@@ -178,6 +178,29 @@
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Warfare.cs"
       ],
       "approved_compatibility": "research/parity/approvals/cursor-task8b-hospital.json"
+    },
+    {
+      "feature_id": "ROK-MILITARY-MARCH-SLOTS",
+      "paths": [
+        "server/marches.mjs",
+        "server/field-logistics.mjs",
+        "server/world.mjs",
+        "server/war.mjs",
+        "server/troops.mjs",
+        "server/progression.mjs",
+        "server/world-map.mjs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Formation.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Campaign.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Commands.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs"
+      ],
+      "approved_compatibility": "research/parity/approvals/march-lifecycle-dissolve.json"
     }
   ]
 }

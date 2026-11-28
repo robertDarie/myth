@@ -1,0 +1,41 @@
+{
+  "status": "OWNER_APPROVED",
+  "approved_on": "2026-11-28",
+  "authority": "Owner world-view queue approval: marches dissolve on arrival home; Form march at 0/N; fresh formation every departure",
+  "owner_decision": "Authorize form-at-deploy and dissolve-on-home-arrival including post-combat dissolve into reserves/hospital. Keep existing Age march slot counts, hospital wounded share, gather/cargo settle-once rules, and carry formulas unchanged.",
+  "reference_parity": "UNVERIFIED",
+  "feature_ids": [
+    "ROK-MILITARY-MARCH-SLOTS",
+    "ROK-MILITARY-FORMATIONS",
+    "ROK-MILITARY-OWNED-UNIT-ACCOUNTING",
+    "ROK-COMBAT-HOSPITAL"
+  ],
+  "paths": [
+    "server/marches.mjs",
+    "server/field-logistics.mjs",
+    "server/world.mjs",
+    "server/war.mjs",
+    "server/troops.mjs",
+    "server/progression.mjs",
+    "server/world-map.mjs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Formation.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Campaign.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Commands.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
+    "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
+    "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
+    "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+    "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs"
+  ],
+  "evidence_document": "research/parity/features/march-lifecycle-dissolve.md",
+  "functional_checks": [
+    "march dissolve on home arrival and form-and-send cargo settle once",
+    "march dissolve progression and world regressions",
+    "a defeat keeps the existing hospital share and records the remaining march as light wounds"
+  ],
+  "unchanged_numeric_checks": [
+    "existing troop costs and stats stay unchanged"
+  ]
+}
