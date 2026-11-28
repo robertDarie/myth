@@ -14,14 +14,19 @@ const approvedBaseline=JSON.parse(readFileSync(new URL('../research/parity/fixtu
 
 // Explicit old-profile/stage/home/territory fixtures isolate adversarial combat.
 // Ownership is NEVER assigned here: actual production rallies capture the passes.
+function ensureMarch(w,p){
+ if(p.commanderId&&(p.troops+p.mythic)>0&&p.health>0)return;
+ const troops=Math.max(1,p.reserveTroops||1);
+ w.command(p,{type:'deploy-march',targetId:'captain',troops,units:{infantry:troops,archers:0,cavalry:0},mythic:p.reserveMythic||0});
+}
 function encounterFixture(){
  const w=new World({numericVersion:0,random:()=>.25,now:()=>Date.UTC(2026,10,17)});
  const players=['Owners','Outsiders'].map(name=>w.authenticate(w.join(name).token));
- for(const [i,p]of players.entries()){p.homeX=p.x=20+i*3;p.homeZ=p.z=20+i*3;p.cityLevel=2;p.buildings.oathhall=1;w.command(p,{type:'alliance-create',name:p.name});const root={id:'fixture-root-'+i,allianceId:p.allianceId,x:32,z:17+i*6};initializeFortification(root,'fort',w);root.isRoot=true;w.flags.push(root);}
+ for(const [i,p]of players.entries()){p.homeX=p.x=20+i*3;p.homeZ=p.z=20+i*3;p.cityLevel=2;p.buildings.oathhall=1;ensureMarch(w,p);w.command(p,{type:'alliance-create',name:p.name});const root={id:'fixture-root-'+i,allianceId:p.allianceId,x:32,z:17+i*6};initializeFortification(root,'fort',w);root.isRoot=true;w.flags.push(root);}
  w.kingdom.completed=['foundations','gates'].map(id=>({id,atMs:w.activityClockMs,legacy:true,eligible:[]}));return {w,a:players[0],b:players[1]};
 }
 function until(w,condition,seconds=300){for(let i=0;i<seconds*4;i++){if(condition())return;w.tick(.25);}assert.ok(condition(),'Production encounter did not complete');}
-function conquer(w,p,id){if(!w.atHome(p)||p.target){w.command(p,{type:'return'});until(w,()=>w.atHome(p)&&!p.target);}w.command(p,{type:'rally-create',targetId:id,count:10});until(w,()=>w.sites.find(s=>s.id===id).allianceId===p.allianceId);assert.ok(p.groupReports.some(r=>r.targetId===id&&r.outcome==='Attackers captured objective'));}
+function conquer(w,p,id){if(p.deployed||p.target){w.command(p,{type:'return'});until(w,()=>!p.deployed&&!p.target);}ensureMarch(w,p);w.command(p,{type:'rally-create',targetId:id,count:10});until(w,()=>w.sites.find(s=>s.id===id).allianceId===p.allianceId);assert.ok(p.groupReports.some(r=>r.targetId===id&&r.outcome==='Attackers captured objective'));}
 
 test('each physical corridor has one unique adjacent persistent pass',()=>{
  const w=new World();const ids=map.MAP_CORRIDORS.map(c=>c.gateId);
@@ -100,18 +105,18 @@ test('enemy production recapture halts an in-flight march, preserves cargo/units
  until(w,()=>w.sites.find(s=>s.id==='gate-east').allianceId===b.allianceId);w.tick(.25);
  assert.equal(a.target,null);assert.equal(a.state,'Route locked');assert.ok(a.x<79);assert.deepEqual(a.units,units);assert.deepEqual(a.cargo,cargo);
  const position={x:a.x,z:a.z};w.tick(.25);assert.deepEqual({x:a.x,z:a.z},position);
- w.command(a,{type:'return',x:250,z:250});until(w,()=>w.atHome(a)&&!a.target);assert.deepEqual(a.units,units);assert.equal(Object.values(a.cargo).reduce((x,y)=>x+y,0),0);const delivered=a.coreReports.find(r=>r.outcome==='Delivered');assert.ok(delivered);for(const [key,amount]of Object.entries(cargo))assert.equal(delivered.resources[key]??0,amount);
+ w.command(a,{type:'return',x:250,z:250});until(w,()=>!a.deployed&&!a.target);assert.equal(a.commanderId,'');assert.deepEqual(a.units,{infantry:0,archers:0,cavalry:0});assert.equal(Object.values(a.cargo).reduce((x,y)=>x+y,0),0);for(const [key,amount]of Object.entries(units))assert.equal((a.reserveUnits[key]||0)>=amount,true);const delivered=a.coreReports.find(r=>r.outcome==='Delivered');assert.ok(delivered);for(const [key,amount]of Object.entries(cargo))assert.equal(delivered.resources[key]??0,amount);
 });
 test('garrison admission and withdrawal use the same local pass ownership and route rules',()=>{
  const {w,a,b}=encounterFixture();conquer(w,a,'gate-east');
  assert.throws(()=>w.command(b,{type:'garrison-join',targetId:'gate-east'}),/held by your alliance/);
  w.command(a,{type:'garrison-join',targetId:'gate-east'});until(w,()=>a.state==='Garrisoned');
- w.command(b,{type:'alliance-leave'});w.command(b,{type:'alliance-join',targetId:a.allianceId});w.command(b,{type:'garrison-join',targetId:'gate-east'});until(w,()=>b.state==='Garrisoned');assert.equal(w.garrisons[0].armyIds.length,2);
- w.command(a,{type:'garrison-leave'});until(w,()=>w.atHome(a)&&!a.target);assert.equal(w.garrisons[0].armyIds.length,1);
- w.command(b,{type:'garrison-leave'});until(w,()=>w.atHome(b)&&!b.target);assert.equal(w.garrisons.length,0);assert.equal(a.troops,20);assert.equal(b.troops,20);
+ w.command(b,{type:'alliance-leave'});w.command(b,{type:'alliance-join',targetId:a.allianceId});ensureMarch(w,b);w.command(b,{type:'garrison-join',targetId:'gate-east'});until(w,()=>b.state==='Garrisoned');assert.equal(w.garrisons[0].armyIds.length,2);
+ w.command(a,{type:'garrison-leave'});until(w,()=>!a.deployed&&!a.target);assert.equal(w.garrisons[0].armyIds.length,1);
+ w.command(b,{type:'garrison-leave'});until(w,()=>!b.deployed&&!b.target);assert.equal(w.garrisons.length,0);assert.equal(a.troops,0);assert.equal(b.troops,0);assert.equal(a.reserveTroops,20);assert.equal(b.reserveTroops,20);
 });
 test('rally route preview ends at its accessible approach without claiming the target pass is owned',()=>{
- const {w,a}=encounterFixture();a.homeX=a.x=50;a.homeZ=a.z=20;w.flags[0].x=47;
+ const {w,a}=encounterFixture();a.homeX=a.x=50;a.homeZ=a.z=20;w.flags[0].x=47;ensureMarch(w,a);
  w.command(a,{type:'rally-create',targetId:'gate-east',count:10});until(w,()=>w.rallies[0]?.phase==='Marching');
  const preview=w.armySnapshot(a);assert.ok(preview.route.length);assert.deepEqual(preview.route.at(-1),{x:41,z:20});assert.equal(w.sites.find(s=>s.id==='gate-east').allianceId,'');
 });
