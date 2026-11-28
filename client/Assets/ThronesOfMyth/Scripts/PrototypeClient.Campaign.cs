@@ -39,6 +39,14 @@ namespace ThronesOfMyth
                     if (shrine != null) { interfacePage = InterfacePage.World; Select(shrine.id, "site"); FocusGameplay(shrine.x,shrine.z); }
                     break;
                 case "gather":
+                    var delivery=FirstSessionGuide.DeliveryMarch(task,OwnMarches());
+                    if(delivery!=null)
+                    {
+                        activeMarchId=delivery.id;ShowKingdomForTarget();
+                        if(delivery.state!="Returning")Send("return");
+                        else {status="Your cargo is returning. The objective advances on delivery.";toastUntil=Time.unscaledTime+6;}
+                        return;
+                    }
                     NodeData node = null; float closest = float.MaxValue;
                     foreach (var n in world.nodes) if (n.resource == task.targetId && n.remaining > 0)
                     { float d = Vector2.Distance(new Vector2(ActiveArmy.x, ActiveArmy.z), new Vector2(n.x, n.z)); if (d < closest) { closest = d; node = n; } }

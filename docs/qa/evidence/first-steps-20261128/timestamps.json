@@ -1,0 +1,34 @@
+{
+  "before-captain": {
+    "utc": "2026-11-28T11:36:38.749Z",
+    "original": "before/04-meet-captain.png"
+  },
+  "before-citadel": {
+    "utc": "2026-11-28T11:38:58.732Z",
+    "original": "before/22-citadel2-no-next-step.png"
+  },
+  "before-cargo": {
+    "utc": "2026-11-28T11:39:36.752Z",
+    "original": "before/27-gathering-objective-still-zero.png"
+  },
+  "after-captain": {
+    "utc": "2026-11-28T11:47:34.755Z",
+    "original": "after/02-captain-guidance.png"
+  },
+  "after-resume": {
+    "utc": "2026-11-28T11:50:33.028Z",
+    "original": "after/18-resumed-step-six.png"
+  },
+  "after-countdown": {
+    "utc": "2026-11-28T11:53:28.713Z",
+    "original": "after/24-upgrade-countdown.png"
+  },
+  "after-handoff": {
+    "utc": "2026-11-28T11:53:45.488Z",
+    "original": "after/26-campaign-handoff.png"
+  },
+  "after-gather-route": {
+    "utc": "2026-11-28T11:53:56.097Z",
+    "original": "after/28-gather-route.png"
+  }
+}

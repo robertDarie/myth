@@ -1,5 +1,18 @@
 # V1 functional backlog
 
+## First Steps guidance repair — 2026-11-28
+
+Native Windows baseline (10:09) and fresh replay verified three presentation gaps:
+modal pages lost the next action, gathering omitted delivery feedback, and Citadel 2
+lost the campaign handoff. The guide now stays in modal layouts, gathering explains
+delivered progress with a cargo-aware Recall action, and the city shows construction
+progress and completion/continuation. Step-6 guest reconnect resumed without a reset;
+kills, gold and claimed ids were unchanged. C# 17,016 and focused server 11/11 passed;
+Unity build and integration validator passed. Native loaded-cargo Recall is still
+unverified because Go chose a remembered resource across a sealed gate. Next: legal,
+currently actionable guided targets and busy-scout recovery. No balance/reward/schema
+change or new reference parity claim. See `docs/qa/FIRST_STEPS_2026-11-28.md`.
+
 ## Release-candidate package — partial
 
 The 2026-11-21 packages are stamped with `23f58ceb23fd3fa0da729e3face4445e2714305a`. Server checks and both Unity player compiles passed. Playing the new Windows executable, and playing the Linux ELF on a glibc machine, are still open. The handoff is `docs/qa/OVERNIGHT_HANDOFF_2026-11-21.md`. No reward, cost, or season-power value changed in that pass.

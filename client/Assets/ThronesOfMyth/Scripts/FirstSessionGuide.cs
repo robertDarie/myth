@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 namespace ThronesOfMyth
 {
     public sealed class OpeningCue
@@ -36,7 +37,7 @@ namespace ThronesOfMyth
         private static readonly OpeningCue City=new OpeningCue(1,"Discover your city","Meet your Captain and inspect a district.","city","citadel");
         private static readonly OpeningCue Meet=new OpeningCue(2,"Meet your Frontier Captain","Inspect Rallying Cry, then return to the city to train.","heroes","captain");
         private static readonly OpeningCue ReferenceMeet=new OpeningCue(2,"Meet your Frontier Captain","Inspect Rallying Cry, then prepare your starting army.","heroes","captain");
-        private static readonly OpeningCue ReferencePrepare=new OpeningCue(4,"Prepare the Captain's march","Keep900 ready infantry in the first march. Training extra troops is optional.","prepare");
+        private static readonly OpeningCue ReferencePrepare=new OpeningCue(4,"Prepare the Captain's march","Keep 900 ready infantry in the first march. Training extra troops is optional.","prepare");
         private static readonly OpeningCue ReferenceFight=new OpeningCue(5,"Challenge Forsaken Lv.1","Survey nearby ground and select a discovered level1 Forsaken. Suggested force:900 T1.","combat","opening-level-one");
         private static readonly OpeningCue Train=new OpeningCue(3,"Train five archers","One archer batch completes the starting patrol.","training");
         private static readonly OpeningCue Prepare=new OpeningCue(4,"Prepare a Scout patrol","Captain, 15 infantry, 5 archers; select the patrol preset.","prepare");
@@ -62,6 +63,29 @@ namespace ThronesOfMyth
             if(city?.journeyCampaign?.chapters==null)return 0;
             foreach(var chapter in city.journeyCampaign.chapters)foreach(var task in chapter.tasks)if(task.id==id)return task.progress;
             return 0;
+        }
+        public static bool ShowCampaignHandoff(ArmyData city) => city?.journeyCampaign!=null
+            &&!city.journeyCampaign.complete&&city.cityLevel>=2&&city.cityLevel<3&&city.kills>0;
+        public static int Carried(ArmyData army,string resource)
+        {
+            var cargo=army?.cargo;if(cargo==null)return 0;
+            switch(resource){case "food":return cargo.food;case "wood":return cargo.wood;case "stone":return cargo.stone;case "gold":return cargo.gold;default:return 0;}
+        }
+        public static ArmyData DeliveryMarch(JourneyTask task,IEnumerable<ArmyData> marches)
+        {
+            if(task==null||task.guide!="gather"||task.claimed||task.canClaim||task.progress>=task.goal||marches==null)return null;
+            foreach(var march in marches)
+                if(Carried(march,task.targetId)>=task.goal-task.progress)return march;
+            return null;
+        }
+        public static string GatheringHint(JourneyTask task,IEnumerable<ArmyData> marches)
+        {
+            if(task?.guide!="gather")return "";
+            var delivery=DeliveryMarch(task,marches);
+            if(delivery!=null)return delivery.state=="Returning"
+                ?"Returning with "+Carried(delivery,task.targetId)+" "+task.targetId+". Progress advances when cargo reaches home."
+                :"Deliver the "+Carried(delivery,task.targetId)+" "+task.targetId+" aboard your march. Only cargo brought home counts.";
+            return "Gather from a "+task.targetId+" site, then Recall to deliver it. Only delivered cargo counts.";
         }
         public OpeningCue Next(ArmyData city,ArmyData army)
         {

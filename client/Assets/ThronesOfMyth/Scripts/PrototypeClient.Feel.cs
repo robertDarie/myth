@@ -46,6 +46,40 @@ namespace ThronesOfMyth
                 default:GuideObjective(new JourneyTask{guide=cue.Guide,targetId=cue.Target});return;
             }
         }
+        private bool OpeningPanelGuide => openingEnabled&&(Opening!=null||FirstSessionGuide.ShowCampaignHandoff(me));
+        private string OpeningHint(OpeningCue cue)
+        {
+            if(cue==null)return "First Steps complete. Continue the Chronicles of the Fallen Gods; rewards are claimed once.";
+            if(cue.Guide=="prepare"&&interfacePage==InterfacePage.Formation)return "Your starting troops are ready. Confirm formation below, then choose the guided Forsaken on the map.";
+            var job=CityPresentationData.Construction(me,"citadel");
+            if(cue.Number==8&&job!=null)return "Citadel upgrade underway · "+Mathf.CeilToInt(job.remaining)+"s remaining. Your builders finish automatically.";
+            return cue.Hint;
+        }
+        private string OpeningAction(OpeningCue cue)
+        {
+            if(cue==null)return NextTask(CurrentChapter)?.canClaim==true?"Claim objective":"Continue campaign";
+            switch(cue.Guide){case "prepare":return interfacePage==InterfacePage.Formation?"Confirm below":"Prepare march";
+                case "heroes":return "Meet the Captain";case "combat":return "Find Forsaken";case "outcome":return "Review victory";
+                case "return":return "Recall march";default:return "Show next step";}
+        }
+        private void ContinueOpeningPanel()
+        {
+            var cue=Opening;
+            if(cue!=null){GuideOpening(cue);return;}
+            var chapter=CurrentChapter;var task=NextTask(chapter);
+            if(chapter?.canClaim==true)Send("chapter-claim",chapter.id);
+            else if(task?.canClaim==true)Send("journey-claim",task.id);
+            else if(task!=null)GuideObjective(task);
+            else GuidePage(InterfacePage.Campaign);
+        }
+        private void DrawOpeningPanelGuide(Rect r)
+        {
+            var cue=Opening;theme.Panel(r,false,true);
+            theme.OneLine(new Rect(r.x+12,r.y+3,r.width-210,22),cue!=null?"FIRST STEPS · "+cue.Number+" / 8 · "+cue.Title:"FIRST STEPS COMPLETE · "+(NextTask(CurrentChapter)?.title??"Continue your chronicle"),theme.Eyebrow);
+            theme.OneLine(new Rect(r.x+12,r.y+26,r.width-222,24),OpeningHint(cue),theme.Small);
+            bool local=cue?.Guide=="prepare"&&interfacePage==InterfacePage.Formation;
+            if(theme.Button(new Rect(r.xMax-198,r.y+10,186,36),OpeningAction(cue),true,!processing&&!local))ContinueOpeningPanel();
+        }
         private string ClaimRewardPreview(GameCommand command)
         {
             var activityReward=ActivityRewardPreview.Find(command,world?.activity);if(activityReward!=null)return JourneyRewardText(activityReward);

@@ -75,6 +75,7 @@ static class FeelContracts
         check(referenceGuide.Next(referenceCity,referenceArmy).Hint.Contains("900"),"Reference guide must state a real recommended army");referenceGuide.ArmyPrepared=true;
         check(referenceGuide.Next(referenceCity,referenceArmy).Guide=="combat"&&referenceGuide.Next(referenceCity,referenceArmy).Title.Contains("Forsaken Lv.1"),"Reference guide must use the ordinary enemy identity");
         OpeningMatrix(check);
+        DeliveryGuidance(check);
         var json="{\"id\":\"owner\",\"activeMarches\":0,\"homeFormations\":[{\"id\":\"march\",\"deployed\":false,\"carryCapacity\":320,\"cargo\":{\"wood\":12}}],\"reports\":[{\"type\":\"gathering\",\"outcome\":\"Delivered\",\"resources\":{\"wood\":12},\"sources\":[{\"nodeId\":\"grove\",\"amount\":12}]}]}";
         var dto=System.Text.Json.JsonSerializer.Deserialize<ArmyData>(json,new System.Text.Json.JsonSerializerOptions{IncludeFields=true});
         check(dto.homeFormations.Length==1&&!dto.homeFormations[0].deployed&&dto.activeMarches==0,"Protocol must distinguish home formations from active marches");
@@ -95,6 +96,31 @@ static class FeelContracts
     {
         var tasks=new[]{new JourneyTask{id="train-ten"},new JourneyTask{id="gather-wood"}};
         return new ArmyData{cityLevel=1,homeX=5,homeZ=5,kills=0,journeyCampaign=new JourneyCampaign{chapters=new[]{new JourneyChapter{tasks=tasks}}}};
+    }
+    static void DeliveryGuidance(Action<bool,string> check)
+    {
+        var task=new JourneyTask{id="gather-wood",guide="gather",targetId="wood",goal=40,progress=0};
+        var active=new ArmyData{id="selected",cargo=new ResourceAmounts{food=100},state="Gathering"};
+        var other=new ArmyData{id="wood-march",cargo=new ResourceAmounts{wood=39},state="Gathering"};
+        var marches=new[]{active,other};
+        check(FirstSessionGuide.DeliveryMarch(task,marches)==null,"39 carried wood cannot satisfy a 40-wood delivery objective");
+        other.cargo.wood=40;
+        check(FirstSessionGuide.DeliveryMarch(task,marches)==other,"Recall guidance finds the owning wood march, not the selected food march");
+        check(FirstSessionGuide.GatheringHint(task,marches).Contains("Deliver")&&task.progress==0,"Cargo advice explains delivery without fabricating campaign progress");
+        other.state="Returning";
+        check(FirstSessionGuide.GatheringHint(task,marches).Contains("Returning"),"Returning cargo explains pending delivery rather than selecting another node");
+        task.progress=40;task.canClaim=true;
+        check(FirstSessionGuide.DeliveryMarch(task,marches)==null,"Delivered objective retains its existing claim path");
+        task.progress=0;task.claimed=true;
+        check(FirstSessionGuide.DeliveryMarch(task,marches)==null,"Claimed objective cannot repeat a return action");
+        task.claimed=false;task.guide="combat";
+        check(FirstSessionGuide.DeliveryMarch(task,marches)==null,"Non-gathering objective cannot recall a march");
+        var city=OpeningCity();city.numericVersion=1;city.kills=1;city.cityLevel=2;
+        check(FirstSessionGuide.ShowCampaignHandoff(city),"First age completion supplies a campaign handoff");
+        city.journeyCampaign.complete=true;
+        check(!FirstSessionGuide.ShowCampaignHandoff(city),"Completed campaign does not resurrect First Steps");
+        city.journeyCampaign.complete=false;city.kills=0;
+        check(!FirstSessionGuide.ShowCampaignHandoff(city),"Citadel first alone does not falsely complete the battle opening");
     }
     static ArmyData OpeningArmy()=>new ArmyData{x=5,z=5,health=100,maxHealth=100,recovery=0,units=new UnitCounts()};
     static FirstSessionGuide Stored(Dictionary<string,bool> memory,string profile)

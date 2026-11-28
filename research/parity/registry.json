@@ -29,6 +29,17 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Campaign.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs"
+      ],
+      "reason": "2026-11-28 First Steps presentation repairs verified in native fresh-guest play: retain existing guidance in modal screens; explain that gathering objectives count delivered cargo and offer the existing Recall action on the qualifying owned march; hand off from completed First Steps to the existing campaign inside the city. No new objective, server command, reward, numerical rule, prerequisite, schema, reference value or save migration. Server remains the sole progress/reward authority. Plan and evidence: research/parity/features/first-steps-guidance-repair.md. No invented RoK numeric research for UI bug fixes."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/InterfaceLayout.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythInterfaceTheme.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Activity.cs",

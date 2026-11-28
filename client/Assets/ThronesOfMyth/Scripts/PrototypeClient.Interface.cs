@@ -30,7 +30,7 @@ namespace ThronesOfMyth
             selection=new Rect(card.X,card.Y,card.W,card.H);orders=new Rect(bar.X,bar.Y,bar.W,bar.H);
         }
         private Rect ContextRect { get { SelectionChrome(out var selection,out _); return selection; } }
-        private Rect QuestRect => new Rect(18,150,242,Opening==null?142:200);
+        private Rect QuestRect => new Rect(18,150,242,Opening!=null||NextTask(CurrentChapter)?.guide=="gather"?200:142);
         private Rect ActivityRect => new Rect(18,112,242,28);
         private Rect CityShortcutRect => new Rect(18,ViewHeight-148,124,44);
         private Rect ZoomControlsRect => new Rect(CityShortcutRect.xMax+8,CityShortcutRect.y,92,44);
@@ -333,14 +333,17 @@ namespace ThronesOfMyth
             theme.Text(new Rect(r.x+12,r.y+36,r.width-24,44),intro!=null?intro.Title:task==null?chapter==null?"Write the next legend.":"Your chapter reward awaits.":task.title,new GUIStyle(theme.Heading){fontSize=Mathf.Max(17,Mathf.CeilToInt(14/InterfaceScale))});
             theme.OneLine(new Rect(r.x+12,r.yMax-54,126,20),intro!=null?"Suggested next step":task==null?"Open campaign":task.progress+" / "+task.goal+(task.canClaim?" · READY":""),theme.Small);
             if(intro==null)theme.Bar(new Rect(r.x+12,r.yMax-23,126,5),task==null?1:(float)task.progress/Mathf.Max(1,task.goal),MythInterfaceTheme.Gold);
-            if(intro!=null)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),intro.Hint,theme.Small);
-            if(theme.Button(new Rect(r.xMax-90,r.yMax-51,78,34),ready?"Claim":intro!=null?"Show":task==null?"View":"Go",ready))
+            if(intro!=null)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),OpeningHint(intro),theme.Small);
+            else if(task?.guide=="gather"&&!ready)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),FirstSessionGuide.GatheringHint(task,OwnMarches()),theme.Small);
+            var delivery=intro==null?FirstSessionGuide.DeliveryMarch(task,OwnMarches()):null;
+            string action=ready?"Claim":intro!=null?"Show":delivery!=null?(delivery.state=="Returning"?"Returning":"Recall"):task==null?"View":"Go";
+            if(theme.Button(new Rect(r.xMax-90,r.yMax-51,78,34),action,ready))
             {
                 if(chapter!=null&&chapter.canClaim)Send("chapter-claim",chapter.id);
                 else if(task!=null&&task.canClaim)Send("journey-claim",task.id);
                 else if(intro!=null)GuideOpening(intro);else if(task!=null)GuideObjective(task);else GuidePage(InterfacePage.Campaign);
             }
-            if(GUI.Button(new Rect(r.x,r.y,r.width,80),GUIContent.none,GUIStyle.none))GuidePage(InterfacePage.Campaign);
+            if(GUI.Button(new Rect(r.x,r.y,r.width,80),GUIContent.none,GUIStyle.none)){if(intro!=null)GuideOpening(intro);else GuidePage(InterfacePage.Campaign);}
             float y=r.yMax+10;
             foreach(var job in new[]{me.construction,me.secondConstruction,me.research})
             {
@@ -502,6 +505,11 @@ namespace ThronesOfMyth
             if(cityExperience.TargetCity){if(theme.Button(new Rect(r.x+350,r.y+16,100,34),"Kingdom")){ExitCity();return;}theme.OneLine(new Rect(r.x+465,r.y+21,280,25),"× / Esc returns to your city",theme.Small);}
             if (theme.Button(new Rect(r.xMax - 57, r.y + 14, 38, 38), "×")) { CloseInterface(); return; }
             var inner = new Rect(r.x + 20, r.y + 70, r.width - 40, r.height - 90);
+            if(OpeningPanelGuide&&interfacePage!=InterfacePage.City)
+            {
+                DrawOpeningPanelGuide(new Rect(inner.x,inner.y,inner.width,56));
+                inner.y+=64;inner.height-=64;
+            }
             var before=GUI.color;
             if(!reducedMotion){float alpha=Mathf.Clamp01((Time.unscaledTime-pageOpenedAt)/.13f);GUI.color=new Color(before.r,before.g,before.b,before.a*(.70f+.30f*alpha));}
             if(interfacePage==InterfacePage.City)opening.CityViewed=true;
