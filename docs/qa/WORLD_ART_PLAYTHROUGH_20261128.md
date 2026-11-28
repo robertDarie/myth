@@ -50,4 +50,4 @@ Route notes: same WorldArtPass20261128 package, primary-display capture, WASD pa
 
 | Field | Value |
 |-------|-------|
-| Published SHA | _(set after confirmed origin/main)_ |
+| Published SHA | `1d68f44f9120a09eb3fb98f7c87f0f6f79b3210a` |
