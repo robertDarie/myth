@@ -139,6 +139,14 @@
         "client/Assets/ThronesOfMyth/Scripts/OakSceneryPlayerCompare.cs"
       ],
       "reason": "2026-11-27 native visual polish and existing Meshy art integration only: candidate materials, attachment-space scale/planting, roof-height construction cues, troop-art fallback for existing mobile Forsaken, render-only camp interpolation, label anchors, overview title visibility, and removal of duplicate baked supply rings. QA-only native renderer audits do not activate in the normal product. No server rules, patrol coordinates/speed, troop counts, costs, timers, unlocks, supply radius, fog authority, save formats or reference numerical values change. No RoK numeric research is invented for these presentation bug fixes. Existing dirty Cursor assets and editor import/review helpers are preserved."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs"
+      ],
+      "reason": "2026-11-28 world-art Prompt 1 look pass: painted grass/earth variation, MeadowDetail tiling and terrain gloss, sun/ambient/shadow retune, cooler BorderRock tint. Presentation only. Zero Meshy spend. No server rules, fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_ART_LOOK_PASS_20261128.md and docs/qa/evidence/world-art-pass-20261128/."
     }
   ]
 }

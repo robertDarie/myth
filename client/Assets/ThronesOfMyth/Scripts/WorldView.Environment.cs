@@ -33,28 +33,36 @@ namespace ThronesOfMyth
             for (int y = 0; y < 512; y++) for (int x = 0; x < 512; x++)
             {
                 var p = new Vector2(x / 511f * ReleaseVersion.WorldSize, y / 511f * ReleaseVersion.WorldSize); float patch = Mathf.PerlinNoise(p.x * 0.12f + 43, p.y * 0.12f + 17), grain = Mathf.PerlinNoise(p.x * 2.1f, p.y * 2.1f);
-                var south = Color.Lerp(new Color(.35f,.48f,.26f),new Color(.69f,.57f,.32f), Mathf.SmoothStep(0,1,(p.x-34)/30));
-                var north = Color.Lerp(new Color(.25f,.39f,.35f),new Color(.47f,.55f,.37f), p.x/ReleaseVersion.WorldSize);
-                var meadow = Color.Lerp(south, north, Mathf.SmoothStep(0,1,(p.y-34)/22)); float brush=Mathf.PerlinNoise(p.x*.57f+patch*3,p.y*.63f)*.07f;
-                meadow *= 0.84f + patch * 0.26f + grain * 0.055f+brush;
-                meadow=Color.Lerp(meadow,new Color(.53f,.55f,.31f),Mathf.Clamp01((patch-.62f)*2)*.22f);
+                // Broader south/north meadow range so pan/zoom reads as fields, not one midtone carpet.
+                var south = Color.Lerp(new Color(.30f,.52f,.24f),new Color(.74f,.60f,.28f), Mathf.SmoothStep(0,1,(p.x-34)/30));
+                var north = Color.Lerp(new Color(.20f,.42f,.34f),new Color(.42f,.58f,.33f), p.x/ReleaseVersion.WorldSize);
+                var meadow = Color.Lerp(south, north, Mathf.SmoothStep(0,1,(p.y-34)/22)); float brush=Mathf.PerlinNoise(p.x*.57f+patch*3,p.y*.63f)*.10f;
+                meadow *= 0.80f + patch * 0.32f + grain * 0.07f+brush;
+                meadow=Color.Lerp(meadow,new Color(.58f,.60f,.28f),Mathf.Clamp01((patch-.58f)*2.2f)*.28f);
                 float vein=Mathf.Abs(Mathf.PerlinNoise(p.x*.05f+12,p.y*.08f+21)-.5f);
-                meadow=Color.Lerp(meadow,new Color(.34f,.37f,.27f),Mathf.Clamp01((.07f-vein)*5)*.30f);
+                meadow=Color.Lerp(meadow,new Color(.32f,.36f,.24f),Mathf.Clamp01((.07f-vein)*5)*.34f);
                 float woods=SceneryClearing(p)?0:Woodland(p);
-                meadow=Color.Lerp(meadow,new Color(.22f,.32f,.21f),woods*.48f);
-                float roadDistance=RoadDistance(p);float road = 1 - Mathf.SmoothStep(0.65f, 1.9f, roadDistance); var earth = Color.Lerp(new Color(0.65f,0.56f,0.36f), new Color(0.81f,0.72f,0.49f), patch);
-                float shoulder=Mathf.Clamp01(1-Mathf.Abs(roadDistance-1.45f)*2)*.22f;
-                meadow=Color.Lerp(meadow,new Color(.36f,.37f,.25f),shoulder);
-                earth*=.96f+Mathf.Sin(roadDistance*6)*.035f;
-                pixels[y * 512 + x] = Color.Lerp(meadow, earth, road * 0.86f);
+                meadow=Color.Lerp(meadow,new Color(.18f,.30f,.18f),woods*.55f);
+                // Stronger traveled earth: roads, shoulders, and occupation beds under clearings.
+                float roadDistance=RoadDistance(p);float road = 1 - Mathf.SmoothStep(0.55f, 1.75f, roadDistance); var earth = Color.Lerp(new Color(0.58f,0.48f,0.30f), new Color(0.84f,0.70f,0.44f), patch);
+                float shoulder=Mathf.Clamp01(1-Mathf.Abs(roadDistance-1.35f)*1.8f)*.34f;
+                meadow=Color.Lerp(meadow,new Color(.40f,.38f,.24f),shoulder);
+                float bed=0;foreach(var at in Clearings)bed=Mathf.Max(bed,1-Mathf.SmoothStep(1.6f,3.2f,Vector2.Distance(p,at)));
+                meadow=Color.Lerp(meadow,new Color(.50f,.44f,.30f),bed*.38f);
+                earth*=.94f+Mathf.Sin(roadDistance*6)*.05f;
+                pixels[y * 512 + x] = Color.Lerp(meadow, earth, Mathf.Clamp01(road * 0.92f + bed * 0.22f));
             }
-            groundTexture.SetPixels(pixels); groundTexture.Apply(true, true); material.mainTexture = groundTexture; material.SetTexture("_DetailAlbedoMap",Resources.Load<Texture2D>("Art/MeadowDetail"));material.SetTextureScale("_DetailAlbedoMap",new Vector2(34,34));material.EnableKeyword("_DETAIL_MULX2"); ground.GetComponent<Renderer>().enabled=false;BuildRelief(material);
+            groundTexture.SetPixels(pixels); groundTexture.Apply(true, true); material.mainTexture = groundTexture; material.SetTexture("_DetailAlbedoMap",Resources.Load<Texture2D>("Art/MeadowDetail"));
+            // Lower detail tiling reduces obvious MeadowDetail repeats at gameplay zoom while Clamp atlas stays pan-stable.
+            material.SetTextureScale("_DetailAlbedoMap",new Vector2(22,22));material.EnableKeyword("_DETAIL_MULX2");
+            material.SetFloat("_Glossiness",0.03f);material.SetFloat("_Metallic",0f);
+            ground.GetComponent<Renderer>().enabled=false;BuildRelief(material);
             RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor=new Color(.51f,.60f,.66f);
-            RenderSettings.ambientEquatorColor=new Color(.37f,.43f,.38f);
-            RenderSettings.ambientGroundColor=new Color(.22f,.23f,.17f); RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.32f,.43f,.44f); RenderSettings.fogStartDistance = 105; RenderSettings.fogEndDistance = 185;
-            var sun = GameObject.Find("Sun"); if (sun != null) { var light = sun.GetComponent<Light>(); if (light != null) { light.cullingMask &= ~((1 << 30) | (1 << 31)); light.color = new Color(1,0.94f,0.79f); light.intensity = 1.12f; light.shadows = LightShadows.Soft; light.shadowStrength = 0.58f; } }
-            QualitySettings.shadowDistance = 110;
+            RenderSettings.ambientSkyColor=new Color(.56f,.64f,.70f);
+            RenderSettings.ambientEquatorColor=new Color(.40f,.46f,.40f);
+            RenderSettings.ambientGroundColor=new Color(.24f,.22f,.16f); RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.34f,.44f,.45f); RenderSettings.fogStartDistance = 105; RenderSettings.fogEndDistance = 185;
+            var sun = GameObject.Find("Sun"); if (sun != null) { var light = sun.GetComponent<Light>(); if (light != null) { light.cullingMask &= ~((1 << 30) | (1 << 31)); light.color = new Color(1f,0.93f,0.76f); light.intensity = 1.22f; light.shadows = LightShadows.Soft; light.shadowStrength = 0.64f; sun.transform.rotation = Quaternion.Euler(48f,-38f,0f); } }
+            QualitySettings.shadowDistance = 120;
             // Opt-in diagnostic only: compare the same view with shadows disabled.
             if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--thrones-no-shadows")>=0)
             {QualitySettings.shadows=ShadowQuality.Disable;Debug.Log("Shadow diagnostic active · "+SystemInfo.graphicsDeviceName+" · "+SystemInfo.graphicsDeviceVersion);}

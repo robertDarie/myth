@@ -1,5 +1,9 @@
 # Development report — 2026-11-21
 
+## World art look pass (Prompt 1) — 2026-11-28
+
+Presentation-only kingdom terrain look: broader grass color range, stronger road and clearing earth beds, cooler limestone BorderRock tint, sun/ambient/shadow retune, MeadowDetail scale 22, terrain gloss 0.03. Zero Meshy credits (live balance still 520). Evidence: `docs/qa/WORLD_ART_LOOK_PASS_20261128.md`, ledger `docs/qa/evidence/world-art-pass-20261128/MESHY_LEDGER.md`.
+
 ## March lifecycle dissolve — 2026-11-28
 
 Owner-directed form-at-deploy: join leaves an empty founding shell with starter

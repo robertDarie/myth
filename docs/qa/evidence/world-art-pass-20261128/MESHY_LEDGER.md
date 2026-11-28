@@ -29,7 +29,8 @@ Before every paid generation: re-check live balance; charge at most `min(live, r
 | Prompt | task_id | Tool / model | Credits | Asset shipped | Remaining authorized |
 |--------|---------|--------------|---------|---------------|----------------------|
 | — | — | — | 0 | Opening balance | 520 |
+| 1 | — | none | 0 | Paint/light/detail only (no generation) | 520 |
 
 ## Notes
 
-Prompt 1 prefers zero Meshy spend (paint/light/detail). Spend only when a site stays hard to identify at gameplay zoom after reviewing staged kits.
+Prompt 1 spent zero Meshy credits (paint/light/detail + rock tint). Live balance re-checked 2026-11-28: 520. Spend only when a later prompt needs a form that staged kits cannot read at gameplay zoom.

@@ -50,7 +50,8 @@ namespace ThronesOfMyth
             {
                 var p=new Vector2(2+(float)random.NextDouble()*(ReleaseVersion.WorldSize-4),2+(float)random.NextDouble()*(ReleaseVersion.WorldSize-4));
                 if(SceneryClearing(p))continue;
-                art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x,TerrainHeight(p),p.y),.18f+(float)random.NextDouble()*.35f,new Color(.50f,.53f,.40f),(float)random.NextDouble()*360);
+                // Cooler limestone reading so rocks separate from meadow greens under the tuned sun.
+                art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x,TerrainHeight(p),p.y),.18f+(float)random.NextDouble()*.35f,new Color(.58f,.56f,.48f),(float)random.NextDouble()*360);
             }
         }
     }
