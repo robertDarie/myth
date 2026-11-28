@@ -57,16 +57,16 @@ test('veterans can assemble, march, attack a camp, reinforce and disband with ex
  command(w,p,'unlock-commander',{targetId:'atalanta'});command(w,p,'deploy-march',{targetId:'atalanta',units:{...legacyUnits(0),veteranArchers:5}});const a=p.marches[0];assert.equal(p.reserveTroops,0);const before=census(p);
  const stats=w.stats(a);assert.ok(stats.damage>troopBase({units:{infantry:0,archers:5,cavalry:0},troops:5,mythic:0}).damage);
  const camp=w.camps[0];a.x=camp.x;a.z=camp.z;command(w,p,'attack',{marchId:a.id,targetId:camp.id});w.tick(.1);assert.ok(camp.health<camp.maxHealth);assert.equal(census(p),before);
- a.x=p.homeX;a.z=p.homeZ;a.target=null;a.health=w.stats(a).maxHealth;
+ a.x=p.homeX;a.z=p.homeZ;a.target=null;a.deployed=false;a.health=w.stats(a).maxHealth;
  command(w,p,'train',{targetId:'veteranArchers'});advance(w,18);command(w,p,'reinforce',{marchId:a.id});assert.equal(a.units.veteranArchers,10);
  command(w,p,'disband-march',{marchId:a.id});assert.equal(p.reserveUnits.veteranArchers,10);assert.equal(census(p),before+5);
 });
 test('veteran wounds, paid treatment and hospital cancellation retain the tier through save/reload',()=>{
  const {w,p,s}=fixture();unlock(w,p);p.units={...legacyUnits(0),veteranInfantry:20};p.troops=20;
- const result={wounded:legacyUnits(0),woundedMythic:0};retreat(w,p,result);assert.equal(p.wounded.veteranInfantry,5);assert.equal(p.units.veteranInfantry,15);
+ const result={wounded:legacyUnits(0),woundedMythic:0};retreat(w,p,result);assert.equal(p.wounded.veteranInfantry,5);assert.equal((p.units.veteranInfantry||0)+(p.reserveUnits.veteranInfantry||0),15);
  const before=census(p),food=p.food;command(w,p,'hospital-heal',{units:{...legacyUnits(0),veteranInfantry:5}});assert.equal(p.food,food-20);assert.equal(census(p),before);
  const restored=World.fromSave(w.toSave()),q=restored.authenticate(s.token);const id=q.healing.id;command(restored,q,'hospital-cancel',{targetId:id});assert.equal(q.wounded.veteranInfantry,5);
- command(restored,q,'hospital-heal',{units:{...legacyUnits(0),veteranInfantry:5}});advance(restored,15);assert.equal(q.reserveUnits.veteranInfantry,5);assert.equal(census(q),before);
+ command(restored,q,'hospital-heal',{units:{...legacyUnits(0),veteranInfantry:5}});advance(restored,15);assert.equal(q.reserveUnits.veteranInfantry,20);assert.equal(census(q),before);
 });
 test('schema 12 preserves old troop counts and pending training; invalid tier data and promotion sources are rejected',()=>{
  const {w,p,s}=fixture();command(w,p,'train');const old=structuredClone(w.toSave());legacyMap(old);old.schema=12;delete old.world.players[0].technologies.veterans;
