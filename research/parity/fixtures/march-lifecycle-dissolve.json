@@ -1,0 +1,6 @@
+{
+  "classification": "Local deterministic acceptance; Age slot counts unchanged; not a RoK numerical table",
+  "ageSlots": [1, 2, 3, 4, 5],
+  "schema": 29,
+  "dissolveClears": ["commanderId", "troops", "units", "cargo", "deployed"]
+}

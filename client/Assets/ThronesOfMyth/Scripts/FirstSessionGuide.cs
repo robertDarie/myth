@@ -37,10 +37,10 @@ namespace ThronesOfMyth
         private static readonly OpeningCue City=new OpeningCue(1,"Discover your city","Open your city and inspect the Citadel of Mortals. That is the only click for this step.","city","citadel");
         private static readonly OpeningCue Meet=new OpeningCue(2,"Meet your Frontier Captain","Open the Hall of Commanders and inspect Rallying Cry. Training comes next.","heroes","captain");
         private static readonly OpeningCue ReferenceMeet=new OpeningCue(2,"Meet your Frontier Captain","Open the Hall of Commanders and inspect Rallying Cry. Then prepare the starting march.","heroes","captain");
-        private static readonly OpeningCue ReferencePrepare=new OpeningCue(4,"Prepare the Captain's march","Keep 900 ready infantry in the first march. Training extra troops is optional.","prepare");
+        private static readonly OpeningCue ReferencePrepare=new OpeningCue(4,"Form the Captain's march","Form march with 900 ready infantry, then choose a destination. Training extra troops is optional.","prepare");
         private static readonly OpeningCue ReferenceFight=new OpeningCue(5,"Challenge Forsaken Lv.1","Find an authorized level-1 Forsaken, then March & attack. Suggested force:900 T1.","combat","opening-level-one");
         private static readonly OpeningCue Train=new OpeningCue(3,"Train five archers","Open the Hall of Spears and train one archer batch for the starting patrol.","training");
-        private static readonly OpeningCue Prepare=new OpeningCue(4,"Prepare a Scout patrol","Captain, 15 infantry, 5 archers; select the patrol preset, then confirm below.","prepare");
+        private static readonly OpeningCue Prepare=new OpeningCue(4,"Form a Scout patrol","Form march: Captain, 15 infantry, 5 archers; select the patrol preset, confirm, then pick a destination.","prepare");
         private static readonly OpeningCue Fight=new OpeningCue(5,"Challenge Forsaken Scouts","Find an authorized level-1 Forsaken, then March & attack.","combat","opening-level-one");
         private static readonly OpeningCue Outcome=new OpeningCue(6,"Review your victory","Open the victory report to see the reward and commander progress.","outcome");
         private static readonly OpeningCue Home=new OpeningCue(7,"Return to your civilization","Recall the patrol; its deployment slot clears on arrival.","return");
@@ -53,7 +53,7 @@ namespace ThronesOfMyth
                 case "city":return cue.Number==8?(compact?"Citadel":"Upgrade Citadel"):(compact?"Citadel":"Inspect Citadel");
                 case "heroes":return compact?"Captain":"Meet the Captain";
                 case "training":return compact?"Train":"Train archers";
-                case "prepare":return compact?"Prepare":"Prepare march";
+                case "prepare":return compact?"Form":"Form march";
                 case "combat":return compact?"Fight":"Find Forsaken";
                 case "outcome":return compact?"Report":"Review victory";
                 case "return":return compact?"Recall":"Recall march";

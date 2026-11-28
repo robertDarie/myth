@@ -38,11 +38,11 @@ test('a PvP round is simultaneous, runs once per second and reconciles reports i
 test('defeat conserves typed units through wounded, paid healing and ready reserves without duplicating rewards', () => {
   const {w,a,b}=setup();b.health=1;const before=census(b), gold=a.gold;
   command(w,a,'attack-player',{targetId:b.id});w.tick(0.1);
-  assert.equal(w.battles.size,0);assert.equal(b.recovery,7.9);assert.equal(b.wounded.infantry,5);assert.equal(b.troops,15);assert.equal(census(b),before);
+  assert.equal(w.battles.size,0);assert.equal(b.recovery,0);assert.equal(b.commanderId,'');assert.equal(b.wounded.infantry,5);assert.equal(b.troops,0);assert.equal(b.reserveTroops,15);assert.equal(census(b),before);
   assert.equal(a.gold,gold);assert.equal(b.battleReports.length,1);const report=b.battleReports[0];assert.equal(report.outcome,'Attacker victory');assert.equal(report.sides[1].wounded.infantry,5);
   command(w,b,'hospital-heal',{units:{...emptyUnits(),infantry:5},mythic:0});assert.equal(b.wounded.infantry,0);assert.equal(census(b),before);
-  advance(w,7);assert.equal(b.healing,null);assert.equal(b.reserveUnits.infantry,5);assert.equal(census(b),before);
-  advance(w,10);assert.equal(b.reserveUnits.infantry,5);assert.equal(b.battleReports.length,1);
+  advance(w,7);assert.equal(b.healing,null);assert.equal(b.reserveUnits.infantry,20);assert.equal(census(b),before);
+  advance(w,10);assert.equal(b.reserveUnits.infantry,20);assert.equal(b.battleReports.length,1);
 });
 
 test('hospital cancellation is exact, stale cancellation cannot refund twice and batch limits are atomic', () => {
@@ -91,7 +91,7 @@ test('active combats are sealed on restore, treatment persists and malformed hos
 test('schema-4 migrates an empty hospital and troop counters are a bounded mixed-composition modifier', () => {
   const {w,a}=setup(),old=structuredClone(w.toSave());legacyMap(old);old.schema=4;delete old.world.battles;
   for(const p of old.world.players)for(const k of['wounded','woundedMythic','healing','battleReports'])delete p[k];
-  const restored=World.fromSave(old);assert.equal(restored.players.get(a.id).wounded.infantry,0);assert.equal(restored.toSave().schema,28);
+  const restored=World.fromSave(old);assert.equal(restored.players.get(a.id).wounded.infantry,0);assert.equal(restored.toSave().schema,29);
   const infantry={troops:10,units:{infantry:10,archers:0,cavalry:0}},cavalry={troops:10,units:{infantry:0,archers:0,cavalry:10}};
   assert.equal(counterMultiplier(infantry,cavalry),1.15);assert.equal(counterMultiplier(cavalry,infantry),0.85);
 });

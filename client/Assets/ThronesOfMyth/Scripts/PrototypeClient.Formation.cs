@@ -11,7 +11,30 @@ namespace ThronesOfMyth
         private int formationMythic;
         private bool formationEditing;
         private string formationMarchId, formationHeroId, pendingFormationHero;
+        private UnitCounts pendingFormationUnits;
+        private int pendingFormationMythic;
+        private bool pendingFormationReady;
         private Vector2 formationHeroScroll, formationTroopScroll;
+        private bool TrySendPendingFormation(string orderType, string destinationId = "", float x = 0, float z = 0)
+        {
+            if (!pendingFormationReady || string.IsNullOrEmpty(pendingFormationHero) || pendingFormationUnits == null) return false;
+            Send(new GameCommand
+            {
+                type = "form-and-send",
+                targetId = pendingFormationHero,
+                orderType = orderType,
+                jobId = destinationId,
+                units = pendingFormationUnits.Copy(),
+                troops = pendingFormationUnits.Total,
+                mythic = pendingFormationMythic,
+                x = x,
+                z = z
+            });
+            pendingFormationReady = false;
+            pendingFormationUnits = null;
+            pendingFormationMythic = 0;
+            return true;
+        }
         private string TroopName(string id) => Array.Find(world.troopTypes, t => t.id == id)?.name ?? "Oathguard";
         private static string UnitSummary(UnitCounts units) => units == null ? "" : units.Summary();
         private static int UnitsOf(UnitCounts units,string id) => units==null?0:units.Get(id);
@@ -125,16 +148,26 @@ namespace ThronesOfMyth
                 formationEntries.Clear(); GUIUtility.keyboardControl = 0;
             }
             bool home = current != null && Vector2.Distance(new Vector2(current.x, current.z), new Vector2(me.homeX, me.homeZ)) < 2 && !current.hasOrder && current.recovery <= 0 && current.health >= current.maxHealth;
-            bool room = formationEditing ? home : OwnMarches().Count < 5;
+            bool room = formationEditing ? home : me.activeMarches < me.marchSlots;
             bool commanderAvailable = hero != null && !OwnMarches().Exists(a => a.id != formationMarchId && a.commanderId == formationHeroId);
             bool overShare = marchShare > 0 && formationUnits.Total > marchShare;
-            string reason = overShare ? "This march can hold " + marchShare + " mortal troops. Leave the rest in the city." : formationEditing && !home ? "Return and recover fully before changing this formation." : !room ? "Five home formations already prepared. Edit or disband one." : !commanderAvailable ? "Choose a recruited, unassigned commander first." : formationUnits.Total + formationMythic == 0 ? "Choose at least one unit." : "";
-            if (theme.Button(new Rect(footer.x, footer.y + 37, footer.width * 0.48f, 42), formationEditing ? "CONFIRM FORMATION" : "ASSEMBLE MARCH", true, room && commanderAvailable && formationUnits.Total + formationMythic > 0 && !overShare && !processing))
+            string reason = overShare ? "This march can hold " + marchShare + " mortal troops. Leave the rest in the city." : formationEditing && !home ? "Return home before changing this formation." : !room ? "All march slots are in the field. Recall one first." : !commanderAvailable ? "Choose a recruited, unassigned commander first." : formationUnits.Total + formationMythic == 0 ? "Choose at least one unit." : "";
+            if (theme.Button(new Rect(footer.x, footer.y + 37, footer.width * 0.48f, 42), formationEditing ? "CONFIRM FORMATION" : "FORM MARCH", true, room && commanderAvailable && formationUnits.Total + formationMythic > 0 && !overShare && !processing))
             {
                 if (formationEditing) activeMarchId = formationMarchId;
-                Send(new GameCommand { type = formationEditing ? "configure-march" : "deploy-march", targetId = formationHeroId, units = formationUnits.Copy(), troops = formationUnits.Total, mythic = formationMythic });
+                if (formationEditing) Send(new GameCommand { type = "configure-march", targetId = formationHeroId, units = formationUnits.Copy(), troops = formationUnits.Total, mythic = formationMythic, marchId = formationMarchId });
+                else
+                {
+                    pendingFormationHero = formationHeroId;
+                    pendingFormationUnits = formationUnits.Copy();
+                    pendingFormationMythic = formationMythic;
+                    pendingFormationReady = true;
+                    interfacePage = InterfacePage.World;
+                    status = "Formation ready. Choose a destination on the map to depart.";
+                    toastUntil = Time.unscaledTime + 5f;
+                }
             }
-            theme.Text(new Rect(footer.x + footer.width * 0.51f, footer.y + 36, footer.width * 0.49f, 46), string.IsNullOrEmpty(reason) ? "Deployed slots " + me.activeMarches + " / " + me.marchSlots + " · Choose a map destination after assembling." : reason, theme.Small);
+            theme.Text(new Rect(footer.x + footer.width * 0.51f, footer.y + 36, footer.width * 0.49f, 46), string.IsNullOrEmpty(reason) ? (formationEditing ? "Update the standing field march." : "Slots " + me.activeMarches + " / " + me.marchSlots + " · Confirm, then pick a map destination.") : reason, theme.Small);
         }
         private string FormationPreview(UnitCounts units)
         {

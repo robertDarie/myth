@@ -7,7 +7,7 @@ namespace ThronesOfMyth
     [Serializable] public sealed class KingdomCard { public string id; public string name; public string description; public int players; public int capacity; public string join; public string status; }
     [Serializable] public sealed class KingdomList { public KingdomCard[] kingdoms; }
     [Serializable] public sealed class ErrorResponse { public string error; }
-    [Serializable] public sealed class GameCommand { public string type; public float x; public float z; public string targetId; public string name, marchId, period, allianceId, jobId, requestId; public int count, troops, mythic, skillIndex, day; public bool enabled; public UnitCounts units; }
+    [Serializable] public sealed class GameCommand { public string type; public float x; public float z; public string targetId; public string name, marchId, period, allianceId, jobId, requestId, orderType; public int count, troops, mythic, skillIndex, day; public bool enabled; public UnitCounts units; }
     [Serializable] public sealed class InventoryItem { public string id,name,kind,resource,scope,description,category; public int amount,seconds,count; }
     [Serializable] public sealed class InventoryJob { public string id,lane,type,targetId; public float remaining; }
     [Serializable] public sealed class InventoryData { public bool suppliesAvailable; public InventoryItem[] items; public InventoryJob[] jobs; }

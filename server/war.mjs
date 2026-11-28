@@ -1,5 +1,5 @@
 import { referenceScale, defenseFactor } from './numerics.mjs';
-import { loseCargo } from './field-logistics.mjs';
+import { loseCargo, dissolveMarch } from './field-logistics.mjs';
 import { protectionReason } from './diplomacy.mjs';
 import { route } from './navigation.mjs';
 import { randomUUID } from 'node:crypto';
@@ -38,7 +38,12 @@ export function finishBattle(w, battle, outcome) {
   if (!w.battles.has(battle.id)) return;
   battle.outcome = outcome; battle.ended = w.time;
   for (const s of battle.sides) {
-    const a = w.army(s.armyId); if (a) { s.unitsAfter = { ...a.units }; s.mythicAfter = a.mythic; if (a.target?.type === 'pvp') { a.target = null; a.state = 'Idle'; } }
+    const a = w.army(s.armyId); if (a) {
+      // Retreat already recorded light survivors before dissolve emptied the march.
+      if (s.light) { s.unitsAfter = { ...s.light }; s.mythicAfter = s.lightMythic ?? 0; }
+      else { s.unitsAfter = { ...a.units }; s.mythicAfter = a.mythic; }
+      if (a.target?.type === 'pvp') { a.target = null; a.state = 'Idle'; }
+    }
   }
   for (const s of battle.sides) {
     const p = w.players.get(s.playerId); if (!p) continue;
@@ -66,8 +71,9 @@ export function retreat(w, a, result) {
   // The troops who remain are light wounds: they recover with the commander. They are not a second pile.
   // Dead stays empty because no verified fatality or overflow-death rule exists.
   result.light = { ...a.units }; result.lightMythic = a.mythic; result.dead = emptyUnits(); result.deadMythic = 0; result.fatalityPolicy = 'BLOCKED';
-  loseCargo(w,a);a.deployed=false;
-  a.troops = unitTotal(a.units); a.health = 1; a.recovery = 8; a.x = p.homeX; a.z = p.homeZ; a.target = null; a.state = 'Recovering'; a.rage = 0; a.shield = 0; a.shieldTime = 0;
+  loseCargo(w,a);a.deployed=true;
+  a.troops = unitTotal(a.units); a.health = 1; a.recovery = 0; a.x = p.homeX; a.z = p.homeZ; a.target = null; a.state = 'Home'; a.rage = 0; a.shield = 0; a.shieldTime = 0;
+  dissolveMarch(w,a);
 }
 export function applyDamage(a, incoming, result) {
   const absorbed = Math.min(a.shield, incoming); a.shield -= absorbed; result.absorbed += absorbed;

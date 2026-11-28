@@ -63,7 +63,7 @@ namespace ThronesOfMyth
         private bool MarchClickReady()
         {
             if (me == null || string.IsNullOrEmpty(token)) { status = "Join the kingdom before ordering a march."; return false; }
-            if (ActiveArmy == null) { status = "Select your own march before ordering a route."; return false; }
+            if (ActiveArmy == null && !pendingFormationReady) { status = "Form a march before ordering a route."; return false; }
             if (pendingOrder != null) { status = "Confirm your previous order before sending another march."; return false; }
             if (processing || commands.Count > 0) { status = "Waiting for the kingdom server…"; return false; }
             return true;
@@ -95,7 +95,7 @@ namespace ThronesOfMyth
         private void ConfirmGroundMarch(float x, float z)
         {
             if (!MarchClickReady()) return;
-            if (PreviewMatches("move", "", x, z)) { if (MarchClick.IssuesOrder(marchPreviewBusy, marchPreview.authorized, true)) { marchPreview = null; marchPreviewKey = ""; Send(new GameCommand { type = "move", x = x, z = z }); } else status = marchPreview.message; return; }
+            if (PreviewMatches("move", "", x, z)) { if (MarchClick.IssuesOrder(marchPreviewBusy, marchPreview.authorized, true)) { marchPreview = null; marchPreviewKey = ""; if (!TrySendPendingFormation("move", "", x, z)) Send(new GameCommand { type = "move", x = x, z = z }); } else status = marchPreview.message; return; }
             if (marchPreviewBusy) { status = "Checking the authorized route…"; return; }
             QueueMarchPreview("move", "", x, z);
         }

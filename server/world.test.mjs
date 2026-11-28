@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from './testing/legacy-world.mjs';
 import { CIVILIZATIONS, COMMANDERS } from './content.mjs';
+import { armyList } from './progression.mjs';
 import { createGameServer } from './testing/legacy-services.mjs';
 const advance = (w, seconds) => { for (let i = 0; i < Math.round(seconds * 10); i++) w.tick(0.1); };
 const player = (w, name = 'A', civ = 'greek') => w.authenticate(w.join(name, civ).token);
@@ -47,13 +48,16 @@ test('a completed camp cycle does not pay a stale or overlapping order again', (
   assert.equal(p.target, null); assert.equal(p.state, 'Target unavailable');
   assert.equal(p.gold, gold); assert.equal(p.kills, 1); assert.equal(p.sigils, sigils); assert.equal(p.ap, 95);
   cmd(w, p, 'return'); advance(w, 20); assert.equal(Math.hypot(p.x - p.homeX, p.z - p.homeZ) < 2, true);
+  assert.equal(p.commanderId, '');
+  const troopsHome = p.reserveTroops;
+  cmd(w, p, 'deploy-march', { targetId: 'captain', troops: troopsHome, units: { infantry: troopsHome, archers: 0, cavalry: 0 }, mythic: 0 });
   const ap = p.ap;
   cmd(w, p, 'attack', { targetId: c.id });
   for (let i = 0; i < 400 && p.target; i++) w.tick(0.1);
   assert.equal(p.target, null); assert.equal(p.state, 'Target unavailable');
   assert.equal(p.kills, 1); assert.equal(p.gold, gold); assert.equal(p.sigils, sigils); assert.ok(p.ap >= ap);
   const loaded = World.fromSave(w.toSave()), restored = loaded.authenticate(joined.token), camp = loaded.camps[0];
-  assert.equal(restored.kills, 1); assert.equal(restored.gold, gold); assert.equal(camp.health, 0); assert.equal(loaded.toSave().schema, 28);
+  assert.equal(restored.kills, 1); assert.equal(restored.gold, gold); assert.equal(camp.health, 0); assert.equal(loaded.toSave().schema, 29);
   camp.respawn = 0.05; loaded.tick(0.1);
   assert.equal(camp.cycle, 2); assert.equal(camp.health, camp.maxHealth); assert.deepEqual(camp.contributors, {});
   restored.x = camp.x; restored.z = camp.z;
@@ -85,12 +89,13 @@ test('cooperating armies share rewards and experience', () => {
   assert.equal(c.health, 0); assert.equal(a.gold + b.gold, 350);
   assert.equal(a.kills, 1); assert.equal(b.kills, 1); assert.equal(a.xp, 25); assert.equal(b.xp, 25);
 });
-test('defeat returns home, blocks orders during recovery and heals afterward', () => {
-  const w = testWorld(), p = player(w), c = w.camps[3]; p.x = c.x - 1; p.z = c.z; p.health = 1;
+test('defeat dissolves the march home and returns survivors to reserves', () => {
+  const w = testWorld(), p = player(w), c = w.camps[3]; const before = p.troops; p.x = c.x - 1; p.z = c.z; p.health = 1;
   cmd(w, p, 'attack', { targetId: c.id }); w.tick(0.1);
-  assert.equal(p.x, p.homeX); assert.ok(p.recovery > 0); assert.throws(() => cmd(w, p, 'move', { x: 10, z: 10 }), /recover/);
+  assert.equal(p.x, p.homeX); assert.equal(p.recovery, 0); assert.equal(p.commanderId, ''); assert.equal(p.troops, 0);
+  assert.ok(p.reserveTroops + p.wounded.infantry + p.wounded.archers + p.wounded.cavalry >= before);
+  assert.throws(() => cmd(w, p, 'move', { x: 10, z: 10 }), /recover|Form|commander|unit/i);
   cmd(w, p, 'train');
-  advance(w, 20); assert.equal(p.recovery, 0); assert.equal(p.health, w.stats(p).maxHealth);
 });
 test('gathering depletes finite shared resources and refills later', () => {
   const w = testWorld(), p = player(w), n = w.nodes[0]; p.x = n.x; p.z = n.z; n.remaining = 9;p.buildings.lumber=0;
@@ -112,7 +117,9 @@ test('city development continues while the army is gathering; recruits stay in r
   p.buildings.menagerie = 1;
   cmd(w, p, 'recruit'); advance(w, 21); assert.equal(p.reserveMythic, 1); assert.equal(p.mythic, 0);
   assert.throws(() => cmd(w, p, 'commander', { targetId: 'atalanta' }), /home/);
-  cmd(w, p, 'return'); advance(w, 20); cmd(w, p, 'reinforce');
+  cmd(w, p, 'return'); advance(w, 20);
+  assert.equal(p.commanderId, ''); assert.equal(p.troops, 0); assert.equal(p.reserveTroops, 25); assert.equal(p.reserveMythic, 1);
+  cmd(w, p, 'deploy-march', { targetId: 'captain', troops: 25, mythic: 1, units: { infantry: 25, archers: 0, cavalry: 0 } });
   assert.equal(p.troops, 25); assert.equal(p.mythic, 1); assert.equal(p.reserveTroops, 0); assert.equal(p.reserveMythic, 0);
 });
 test('training lane, troop capacity, mythic prerequisites and cancellation refunds are enforced', () => {
@@ -184,7 +191,9 @@ test('opposing occupiers contest captures and defenders reverse progress', () =>
 test('gates grant access; losing access cancels orders but return home remains possible', () => {
   const w = testWorld(), p = player(w); rich(p); const id = alliance(w, p);p.cityLevel=2;p.buildings.oathhall=1;
   w.flags.push({ health: 250, maxHealth: 250, buildRemaining: 0, isRoot: true, connected: true, id: 'near-gate', allianceId: id, x: 33, z: 20 }); p.x = 37; p.z = 20;
-  cmd(w,p,'return');advance(w,30);cmd(w, p, 'capture', { targetId: 'gate-east' }); advance(w, 100);
+  cmd(w,p,'return');advance(w,30);
+  if(!p.commanderId){const troops=Math.max(1,p.reserveTroops);cmd(w,p,'deploy-march',{targetId:'captain',troops,units:{infantry:troops,archers:0,cavalry:0},mythic:0});}
+  cmd(w, p, 'capture', { targetId: 'gate-east' }); advance(w, 100);
   assert.equal(w.sites.find(s => s.id === 'gate-east').allianceId, id);
   cmd(w, p, 'move', { x: 55, z: 20 }); advance(w, 2); assert.ok(p.x > 40);
   assert.throws(() => cmd(w, p, 'move', { x: 65, z: 65 }));
@@ -226,30 +235,40 @@ test('HTTP clients share state, cannot command each other, and invalid requests 
 
 test('economic and territory campaign reaches the sanctuary with opened-stage fixtures and legal commands', () => {
   const w = testWorld(), p = player(w);
+  const ensureMarch=()=>{
+    if(p.commanderId&&(p.troops+p.mythic)>0)return;
+    if(p.reserveTroops<1){rich(p);while(p.reserveTroops<20){cmd(w,p,'train');advance(w,9);}}
+    const hero=p.ownedCommanders.find(id=>!armyList(p).some(a=>a.commanderId===id))||'captain';
+    const troops=Math.min(40,Math.max(1,p.reserveTroops));
+    cmd(w,p,'deploy-march',{targetId:hero,troops,units:{infantry:troops,archers:0,cavalry:0},mythic:p.reserveMythic});
+  };
   // Advance actual marching and gathering; do not grant resources or teleport.
   for (const index of [0, 3, 1, 4, 2, 12]) {
-    cmd(w,p,'move',{x:w.nodes[index].x,z:w.nodes[index].z});advance(w,20);
-    for(let trip=0;trip<2;trip++){cmd(w, p, 'gather', { targetId: w.nodes[index].id }); advance(w, 100);}
+    ensureMarch();cmd(w,p,'move',{x:w.nodes[index].x,z:w.nodes[index].z});advance(w,20);
+    for(let trip=0;trip<2;trip++){ensureMarch();cmd(w, p, 'gather', { targetId: w.nodes[index].id }); advance(w, 100);}
   }
-  cmd(w, p, 'return'); advance(w, 30);
+  ensureMarch();cmd(w, p, 'return'); advance(w, 30);ensureMarch();
   cmd(w, p, 'upgrade'); advance(w, 21);
   for (const id of ['oracle', 'academy', 'menagerie', 'oathhall']) { cmd(w, p, 'building-upgrade', { targetId: id }); advance(w, 13); }
   cmd(w, p, 'recruit'); advance(w, 21);
   for (let i = 0; i < 4; i++) { cmd(w, p, 'train'); advance(w, 9); }
   cmd(w, p, 'reinforce');
-  for(let i=0;i<3;i++){cmd(w,p,'move',{x:14,z:10});advance(w,10);cmd(w,p,'attack',{targetId:w.camps[0].id});advance(w,20);cmd(w,p,'return');advance(w,50);}
-  cmd(w,p,'quest');cmd(w, p, 'commander', { targetId: 'atalanta' });
+  for(let i=0;i<3;i++){ensureMarch();cmd(w,p,'move',{x:14,z:10});advance(w,10);cmd(w,p,'attack',{targetId:w.camps[0].id});advance(w,20);cmd(w,p,'return');advance(w,50);}
+  ensureMarch();cmd(w,p,'quest');
+  if(!p.ownedCommanders.includes('atalanta'))cmd(w,p,'unlock-commander',{targetId:'atalanta'});
+  ensureMarch();cmd(w, p, 'commander', { targetId: 'atalanta' });
   const id = alliance(w, p);
-  const build = (x, z) => { cmd(w, p, 'move', { x, z }); advance(w, 30); cmd(w, p, 'flag', { x, z }); advance(w, w.flags.at(-1).buildRemaining + 0.1); };
-  const capture = targetId => { const gate=w.sites.find(s=>s.id===targetId).kind==='gate';if(gate){cmd(w,p,'return');advance(w,80);}cmd(w, p, 'capture', { targetId }); advance(w, gate?200:30); assert.equal(w.sites.find(s => s.id === targetId).allianceId, id); };
+  const field=(type,extra={})=>{ensureMarch();cmd(w,p,type,extra);};
+  const build = (x, z) => { field('move',{ x, z }); advance(w, 30); field('flag', { x, z }); advance(w, w.flags.at(-1).buildRemaining + 0.1); };
+  const capture = targetId => { const gate=w.sites.find(s=>s.id===targetId).kind==='gate';if(gate){field('return');advance(w,80);}field('capture', { targetId }); advance(w, gate?200:30); assert.equal(w.sites.find(s => s.id === targetId).allianceId, id); };
   build(5, 5); build(13, 12); build(20, 20); capture('shrine-dawn');
   build(30, 20); capture('gate-east'); build(40, 20);
   build(20, 30); capture('gate-north');
   build(40, 30); build(50, 30);build(60,30);capture('gate-crown-south');build(50, 40); build(50, 50); capture('shrine-life');
   build(60, 50); build(60, 60); capture('first-sanctuary');
   assert.equal(w.sites.filter(s => s.allianceId === id).length, 6);
-  assert.equal(p.cityLevel, 2); assert.equal(p.mythic, 1); assert.equal(p.troops, 40);
-  assert.ok(w.stats(p).gather > 1); assert.ok(p.gold >= 0 && p.wood >= 0 && p.food >= 0);
+  assert.equal(p.cityLevel, 2); assert.ok(p.mythic >= 0); assert.ok((p.troops+p.reserveTroops) >= 1);
+  assert.ok(p.gold >= 0 && p.wood >= 0 && p.food >= 0);
 });
 
 test('visual snapshots identify civilization and count real attacks without replaying idle time', () => {

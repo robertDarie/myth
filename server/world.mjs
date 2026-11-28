@@ -5,7 +5,7 @@ import { referenceScale, referenceCamp, defenseFactor } from './numerics.mjs';
 import { migrateNumericWorld } from './numeric-migration.mjs';
 import { chooseCitySpawn } from './spawning.mjs';
 import { ECONOMY, initializeEconomy, refreshEconomy, economySnapshot, economyCommand, validateEconomy, migrateEconomy, campAdmission, economyTime } from './economy.mjs';
-import { initializeLogistics, validateLogistics, activeMarches, cargoTotal, carryCapacity, gatherCargo, returnCargo, loseCargo, dock, unifiedReports, coreReport } from './field-logistics.mjs';
+import { initializeLogistics, validateLogistics, activeMarches, cargoTotal, carryCapacity, gatherCargo, returnCargo, loseCargo, dock, unifiedReports, coreReport, migrateHomeFormations, dissolveMarch } from './field-logistics.mjs';
 import { validateDiscovery } from './discovery.mjs';
 import { initializeInventory, validateInventory, inventoryCommand, inventorySnapshot } from './inventory.mjs';
 import { powerOf, rankings } from './power.mjs';
@@ -81,12 +81,13 @@ export class World {
     const location = this.spawnLocation();
     if (!location) throw new GameError('No suitable starting land remains in this kingdom. Try another kingdom.', 503);
     const { x, z } = location;
+    const starter = referenceScale(this) ? 900 : 20;
     const player = { numericVersion:this.numericVersion,id, slot, name: name.trim(), civilization, x, z, homeX: x, homeZ: z,
-      health: 0, gold: referenceScale(this)?1000:150, wood: referenceScale(this)?10000:150, food: referenceScale(this)?10000:200, troops: referenceScale(this)?900:20, mythic: 0, cityLevel: 1,
-      commanderId: 'captain', ownedCommanders: ['captain'], xp: 0, level: 1, kills: 0, questClaimed: false,
-      allianceId: '', target: null, cooldown: 0, gatherClock: 0, lastSeen: 0, state: 'Idle', recovery: 0, reserveTroops: 0, reserveMythic: 0, construction: null, trainingQueue: [], offline: false };
+      health: 0, gold: referenceScale(this)?1000:150, wood: referenceScale(this)?10000:150, food: referenceScale(this)?10000:200, troops: 0, mythic: 0, cityLevel: 1,
+      commanderId: '', ownedCommanders: ['captain'], xp: 0, level: 1, kills: 0, questClaimed: false,
+      allianceId: '', target: null, cooldown: 0, gatherClock: 0, lastSeen: 0, state: 'Home', recovery: 0, reserveTroops: starter, reserveMythic: 0, construction: null, trainingQueue: [], offline: false };
     initializeCity(player); initializeInventory(player); initializeProgression(player); migrateUnits(player); initializeWar(player); initializeSocial(player); player.groupReports = []; initializeExploration(player); initializeFindings(player); initializeRecon(player); initializeJourney(player); player.strongholdVictories = 0; initializeActivity(this, player); ensureEvents(this, player); player.kingdomClaims = [];
-    initializeEconomy(this,player);initializeForsakenPlayer(this,player);initializeLogistics(player);player.health = this.stats(player).maxHealth;
+    initializeEconomy(this,player);initializeForsakenPlayer(this,player);initializeLogistics(player);player.deployed=false;player.health=0;
     this.players.set(id, player); this.sessions.set(token, id); refreshJourney(this, player);explorationTick(this,0);
     this.event(`${player.name} founded a ${civilization} city.`);
     return { playerId: id, token };
@@ -100,6 +101,7 @@ export class World {
   armies() { return rosters.get(this)?.list ?? [...this.players.values()].flatMap(armyList); }
   army(id) { const roster = rosters.get(this); return roster ? roster.byId.get(id) : this.armies().find(a => a.id === id); }
   stats(a) {
+    if (!a?.commanderId || (a.troops + a.mythic) < 1) return { level: 1, defense: 0, maxHealth: 1, damage: 0, speed: 4, heal: 0, gather: 1, pve: 1, mitigation: 0 };
     const p = this.owner(a), r = ensureHero(p, a.commanderId);
     const civ = CIVILIZATIONS.find(c => c.id === p.civilization), commander = COMMANDERS.find(c => c.id === a.commanderId);
     const rank = p.commanderRanks[a.commanderId] ?? 0;
@@ -308,8 +310,8 @@ export class World {
       a.shield -= absorbed; a.health = Math.max(0, a.health - (hit - absorbed));
       if (a.health === 0) {
         coreReport(this,p,{id:randomUUID(),type:'pve',title:camp.name+' · Defeat',outcome:'Defeat',detail:'Survivors are recovering at home.'});
-        if(referenceScale(p)){retreat(this,a,{wounded:{infantry:0,archers:0,cavalry:0},woundedMythic:0});this.logisticsRevision++;}
-        else {loseCargo(this,a);a.deployed=false;a.x = p.homeX; a.z = p.homeZ; a.target = null; a.recovery = 8; a.health = 1; a.rage = 0; a.shield = 0; a.state = 'Recovering';}
+        if(referenceScale(p)){retreat(this,a,{wounded:{infantry:0,archers:0,cavalry:0},woundedMythic:0});dissolveMarch(this,a);this.logisticsRevision++;}
+        else {loseCargo(this,a);a.deployed=true;a.x = p.homeX; a.z = p.homeZ; a.target = null; a.recovery = 0; a.health = 1; a.rage = 0; a.shield = 0; a.state = 'Home';dissolveMarch(this,a);}
         this.event(`${p.name}'s march retreated home after defeat.`);
       }
     }
@@ -387,9 +389,9 @@ export class World {
     for (const p of w.players) {
       if (data.schema < 3 && p) { initializeCity(p, true); initializeProgression(p); }
       if(p&&p.numericVersion!==world.numericVersion)throw new Error('Invalid saved numeric profile.');
-      if (!p || typeof p.id !== 'string' || typeof p.name !== 'string' || world.players.has(p.id) || !CIVILIZATIONS.some(c => c.id === p.civilization) || !COMMANDERS.some(c => c.id === p.commanderId)) throw new Error('Invalid saved city.');
+      if (!p || typeof p.id !== 'string' || typeof p.name !== 'string' || world.players.has(p.id) || !CIVILIZATIONS.some(c => c.id === p.civilization) || (p.commanderId && !COMMANDERS.some(c => c.id === p.commanderId))) throw new Error('Invalid saved city.');
       if (!['gold', 'wood', 'food', 'troops', 'mythic', 'reserveTroops', 'reserveMythic', 'health', 'xp', 'recovery', 'cooldown', 'gatherClock'].every(k => Number.isFinite(p[k]) && p[k] >= 0) || !finitePoint(p) || !finitePoint({ x: p.homeX, z: p.homeZ }) || !Number.isInteger(p.cityLevel) || p.cityLevel < 1 || p.cityLevel > 5) throw new Error('Invalid saved city values.');
-      if (!Number.isInteger(p.slot) || p.slot < 0 || p.slot >= LIMITS.maxCities || !Number.isInteger(p.level) || p.level < 1 || !Number.isInteger(p.kills) || p.kills < 0 || !Array.isArray(p.ownedCommanders) || !p.ownedCommanders.includes(p.commanderId) || p.ownedCommanders.some(id => !COMMANDERS.some(c => c.id === id)) || !Array.isArray(p.trainingQueue) || p.trainingQueue.length > 3) throw new Error('Invalid saved roster or queue.');
+      if (!Number.isInteger(p.slot) || p.slot < 0 || p.slot >= LIMITS.maxCities || !Number.isInteger(p.level) || p.level < 1 || !Number.isInteger(p.kills) || p.kills < 0 || !Array.isArray(p.ownedCommanders) || (p.commanderId && !p.ownedCommanders.includes(p.commanderId)) || p.ownedCommanders.some(id => !COMMANDERS.some(c => c.id === id)) || !Array.isArray(p.trainingQueue) || p.trainingQueue.length > 3) throw new Error('Invalid saved roster or queue.');
       if (data.schema < 4) migrateUnits(p);
       if (data.schema < 5) { initializeWar(p); initializeSocial(p); }
       if (data.schema < 16) { p.buildings ??= {}; if (!Number.isInteger(p.buildings.scoutcamp)) p.buildings.scoutcamp = 1; }
@@ -420,10 +422,11 @@ export class World {
         if (!['upgrade', 'building', 'research', 'craft', 'train', 'promote', 'recruit'].includes(job.type) || typeof job.id !== 'string' || !Number.isFinite(job.remaining) || job.remaining < 0 || !Number.isFinite(job.duration) || job.duration <= 0 || job.remaining > job.duration || !Number.isInteger(job.amount) || job.amount < 1 || !job.cost || Object.entries(job.cost).some(([k, v]) => !RESOURCES.includes(k) || !Number.isFinite(v) || v < 0)) throw new Error('Invalid saved queue.');
       }
       if (constructionJobs(p).some(job => !['upgrade', 'building'].includes(job.type)) || (p.research && p.research.type !== 'research') || (p.crafting && p.crafting.type !== 'craft') || p.trainingQueue.some(job => !['train', 'promote', 'recruit'].includes(job.type))) throw new Error('Invalid saved queue lane.');
-      const ids = new Set([p.id]), commanders = new Set([p.commanderId]);
+      const ids = new Set([p.id]), commanders = new Set(p.commanderId ? [p.commanderId] : []);
       p.secondaryCommanderId ??= '';
+      if (p.commanderId && !p.ownedCommanders.includes(p.commanderId)) throw new Error('Invalid saved march.');
       if (p.secondaryCommanderId) {
-        if (p.secondaryCommanderId === p.commanderId || !p.ownedCommanders.includes(p.secondaryCommanderId)) throw new Error('Invalid saved companion.');
+        if (!p.commanderId || p.secondaryCommanderId === p.commanderId || !p.ownedCommanders.includes(p.secondaryCommanderId)) throw new Error('Invalid saved companion.');
         commanders.add(p.secondaryCommanderId);
       }
       for (const a of p.marches) {
@@ -503,6 +506,7 @@ export class World {
       }
       if(!campaignFor(world,a.id))dock(world,a);
     }
+    if(data.schema<29)for(const p of world.players.values())migrateHomeFormations(world,p);
     // Derived HP can exceed the corrected companion maximum in older saves.
     // Match equipment removal: cap HP only, never delete units or heal absolute HP.
     for(const a of world.armies())if(a.secondaryCommanderId)a.health=Math.min(a.health,world.stats(a).maxHealth);
@@ -523,8 +527,9 @@ export class World {
     const assignment = campaignFor(this, a.id);
     const pass=assignment&&(assignment.kind==='garrison'||assignment.group.phase!=='Assembling')?this.sites.find(s=>s.id===assignment.group.targetId&&s.kind==='gate'):null;
     const path = pass?objectiveRoute(this,a,pass):destination ? route(this, a, destination, a.target?.type === 'return') : [];
+    const skillId = a.lastSkillRole === 'secondary' && a.secondaryCommanderId ? a.secondaryCommanderId : a.commanderId;
     return { protectedField:p.cityLevel<2||this.atHome(a)||a.recovery>0,deployed:a.deployed,cargo:{...a.cargo},carryCapacity:carryCapacity(this,a), route: path || [], assignmentKind: assignment?.kind || '', assignmentId: assignment ? (assignment.group.id || assignment.group.targetId) : '', id: a.id, ownerId: p.id, civilization: p.civilization, attackSequence: a.attackSequence ?? 0, attackX: a.attackX ?? a.x, attackZ: a.attackZ ?? a.z, allianceId: p.allianceId, name: a.id === p.id ? p.name + ' · March 1' : a.name,
-      units: { ...a.units }, skillKind: a.lastSkillRole === 'secondary' && a.secondaryCommanderId ? activeKind(a.secondaryCommanderId) : activeKind(a.commanderId), commanderId: a.commanderId, secondaryCommanderId: a.secondaryCommanderId || '', lastSkillRole: a.lastSkillRole || '', nextActive: a.nextActive || 'primary', equippedRelic: a.equippedRelic, formationActive: formationOf(a.units).active, formationName: FORMATION.name, x: a.x, z: a.z, homeX: p.homeX, homeZ: p.homeZ,
+      units: { ...a.units }, skillKind: skillId ? activeKind(skillId) : '', commanderId: a.commanderId, secondaryCommanderId: a.secondaryCommanderId || '', lastSkillRole: a.lastSkillRole || '', nextActive: a.nextActive || 'primary', equippedRelic: a.equippedRelic, formationActive: formationOf(a.units).active, formationName: FORMATION.name, x: a.x, z: a.z, homeX: p.homeX, homeZ: p.homeZ,
       troops: a.troops, mythic: a.mythic, health: Math.ceil(a.health), recovery: a.recovery, rage: Math.floor(a.rage), shield: Math.ceil(a.shield), lastSkill: a.lastSkill, skillCasts: a.skillCasts,
       state: a.state, hasOrder: !!a.target, targetId: a.target?.id ?? '', targetX: destination?.x ?? a.x, targetZ: destination?.z ?? a.z, ...this.stats(a) };
   }
@@ -546,7 +551,7 @@ export class World {
           const visibleJob = job => ally && job ? { id: job.id, type: job.type, remaining: job.remaining, duration: job.duration } : null;
           return { id: p.id, name: p.name, civilization: p.civilization, allianceId: p.allianceId, allianceRole: allianceRole(this, p), x: p.x, z: p.z, homeX: p.homeX, homeZ: p.homeZ, cityLevel: p.cityLevel, ageName: age(p).name, construction: visibleJob(p.construction), secondConstruction: visibleJob(p.secondConstruction), research: visibleJob(p.research) };
         }
-        return { ...visible, ...(referenceScale(p)?{forsaken:publicForsakenProgress(this,p)}:{}), activeMarches:activeMarches(p).length,homeFormations:armyList(p).filter(a=>!a.deployed).map(a=>this.armySnapshot(a)),economy:economySnapshot(this,p),reports:unifiedReports(this,p,warSnapshot(this,p).battleReports,groupReports(this,p)), inventory: inventorySnapshot(p), powerBreakdown: powerOf(p), journeyCampaign: journeySnapshot(this, p), ...warSnapshot(this, p), groupReports: groupReports(this, p), allianceRole: allianceRole(this, p), ...citySnapshot(this, p), ...this.stats(p), health: Math.ceil(p.health), hasOrder: !!target, targetId: target?.id ?? '', targetX: target?.x ?? p.x, targetZ: target?.z ?? p.z };
+        return { ...visible, ...(referenceScale(p)?{forsaken:publicForsakenProgress(this,p)}:{}), activeMarches:activeMarches(p).length,homeFormations:armyList(p).filter(a=>!a.deployed&&(a.troops+a.mythic)>0&&a.commanderId).map(a=>this.armySnapshot(a)),economy:economySnapshot(this,p),reports:unifiedReports(this,p,warSnapshot(this,p).battleReports,groupReports(this,p)), inventory: inventorySnapshot(p), powerBreakdown: powerOf(p), journeyCampaign: journeySnapshot(this, p), ...warSnapshot(this, p), groupReports: groupReports(this, p), allianceRole: allianceRole(this, p), ...citySnapshot(this, p), ...this.stats(p), health: Math.ceil(p.health), hasOrder: !!target, targetId: target?.id ?? '', targetX: target?.x ?? p.x, targetZ: target?.z ?? p.z };
       }), camps: this.camps.filter(c=>c.spawned!==false).map(({ contributors, encounter, ...camp }) => referenceScale(this)?forsakenCard(camp):({ ...camp, respawn: Math.ceil(camp.respawn) })),
       nodes: this.nodes.map(n => ({ ...n })), sites: this.sites.map(s => ({ ...s, locked: !siteIsOpen(this,s.id) })), flags: this.flags.map(f => ({ ...f })),
       alliances: [...this.alliances.values()].map(({weekly,invites,...a}) => ({ ...a, members: [...this.players.values()].filter(p => p.allianceId === a.id).length })),

@@ -1,5 +1,18 @@
 # Development report — 2026-11-21
 
+## March lifecycle dissolve — 2026-11-28
+
+Owner-directed form-at-deploy: join leaves an empty founding shell with starter
+troops in reserves; Form march drafts then `form-and-send` departs; recall keeps
+the march visible until home; `dock()` settles cargo once then dissolves; combat
+defeat sends wounded to the House of Renewal and returns survivors to reserves
+with no recovering Home card. Schema 29 migrates idle home formations into
+reserves. Client OwnMarches shows deployed armies only; empty slots say Form march.
+Commands run: `python -X utf8 scripts/check_parity.py` (bound dissolve acceptance);
+`node --test` core-corrections dissolve/form-and-send; progression, war, world,
+army-control; casualties hospital-share suite. Feature evidence:
+`research/parity/features/march-lifecycle-dissolve.md`.
+
 ## World-map HUD redesign — 2026-11-28
 
 Presentation-only world HUD layout. Marches stay visible; Sites and Forsaken share

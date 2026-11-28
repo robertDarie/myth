@@ -67,7 +67,7 @@ export function heroLevel(record) {
 export function initializeProgression(p) {
   p.marches ??= []; p.nextMarchNumber ??= 2; p.secondConstruction ??= null;
   p.heroRecords ??= {};
-  const missingPrimary = !p.heroRecords[p.commanderId];
+  const missingPrimary = !!p.commanderId && !p.heroRecords[p.commanderId];
   for (const id of p.ownedCommanders) ensureHero(p, id);
   if (missingPrimary) {
     const record = ensureHero(p, p.commanderId);

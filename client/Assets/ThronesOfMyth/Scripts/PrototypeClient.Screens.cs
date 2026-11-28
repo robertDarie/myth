@@ -573,8 +573,8 @@ namespace ThronesOfMyth
             if(remembered){subtitle=LandmarkCopy.Inspection(terrainExplored);health=-1;float sx=boss!=null?boss.x:camp!=null?camp.x:node!=null?node.x:site!=null?site.x:beacon!=null?beacon.x:city.homeX;float sz=boss!=null?boss.z:camp!=null?camp.z:node!=null?node.z:site!=null?site.z:beacon!=null?beacon.z:city.homeZ;
                 if(!keepCityReading){action="Scout to refresh";enabled=!processing;perform=()=>ScoutAt(sx,sz);}
                 // Server already authorizes gather/attack to last-survey landmarks; keep scout as the fallback when no army is ready.
-                if(node!=null){action="March & gather";enabled=!processing&&ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0;perform=()=>TrySelectedMarch("gather",node.id);}
-                if(camp!=null){action="March & attack";enabled=!processing&&ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0;perform=()=>TrySelectedMarch("attack",camp.id);}}
+                if(node!=null){action="March & gather";enabled=!processing&&((ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0)||pendingFormationReady);perform=()=>TrySelectedMarch("gather",node.id);}
+                if(camp!=null){action="March & attack";enabled=!processing&&((ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0)||pendingFormationReady);perform=()=>TrySelectedMarch("attack",camp.id);}}
             if(camp!=null&&!string.IsNullOrEmpty(camp.lockedReason)){enabled=false;action="Level locked";subtitle=camp.lockedReason;}
             bool passContext=site?.kind=="gate";
             var actionSlot=InterfaceLayout.ActionButton(new UiRect(r.x,r.y,r.width,r.height),passContext,SelectionCollapsed);

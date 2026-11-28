@@ -712,6 +712,27 @@
     },
 
     {
+      "name": "march dissolve on home arrival and form-and-send cargo settle once",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "field marches dissolve|form-and-send deploys|recalled secondary march dissolves",
+        "server/core-corrections.test.mjs"
+      ]
+    },
+    {
+      "name": "march dissolve progression and world regressions",
+      "command": [
+        "node",
+        "--test",
+        "server/progression.test.mjs",
+        "server/war.test.mjs",
+        "server/world.test.mjs",
+        "server/army-control.test.mjs"
+      ]
+    },
+    {
       "name": "combined multiplayer and stale preview authority",
       "command": [
         "node",

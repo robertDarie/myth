@@ -120,7 +120,14 @@ export function validateUnits(p) {
   const ledgers=[p.reserveUnits,p.wounded,p.healing?.units,...[p,...p.marches].map(a=>a.units)].filter(Boolean);
   for(const type of TROOP_TYPES.filter(t=>t.tier>=2))if((ledgers.some(units=>countOf(units,type.id)>0)||p.trainingQueue.some(job=>job.targetId===type.id))&&tierLock(p,type))throw new Error('Invalid saved troop unlock.');
   if (!validUnits(p.reserveUnits) || unitTotal(p.reserveUnits) !== p.reserveTroops || !Number.isSafeInteger(p.reserveMythic) || p.reserveMythic < 0) throw new Error('Invalid saved troop reserves.');
-  for (const army of [p, ...p.marches]) if (!validUnits(army.units) || unitTotal(army.units) !== army.troops || !Number.isSafeInteger(army.mythic) || army.mythic < 0 || army.troops + army.mythic < 1) throw new Error('Invalid saved march composition.');
+  for (const army of [p, ...p.marches]) {
+    const emptyShell = army.id === p.id && !army.deployed && !army.commanderId && army.troops + army.mythic === 0 && !army.target && !(army.recovery > 0);
+    if (emptyShell) {
+      if (!validUnits(army.units) || unitTotal(army.units) !== 0 || army.mythic !== 0) throw new Error('Invalid saved march composition.');
+      continue;
+    }
+    if (!validUnits(army.units) || unitTotal(army.units) !== army.troops || !Number.isSafeInteger(army.mythic) || army.mythic < 0 || army.troops + army.mythic < 1) throw new Error('Invalid saved march composition.');
+  }
   if (p.trainingQueue.some(job => {
     if (!['train','promote'].includes(job.type)) return false;
     const type = TROOP_TYPES.find(t => t.id === job.targetId);

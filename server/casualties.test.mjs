@@ -33,12 +33,14 @@ test('a defeat keeps the existing hospital share and records the remaining march
   assert.equal(side.deadMythic, 0);
   assert.equal(side.fatalityPolicy, 'BLOCKED');
   assert.equal(conserved(side), true);
-  assert.equal(b.troops, 15);
+  assert.equal(b.commanderId, '');
+  assert.equal(b.troops, 0);
+  assert.equal(b.reserveTroops, 15);
   assert.equal(census(b), before);
   advance(w, 12);
   assert.equal(b.recovery, 0);
-  assert.equal(b.troops, 15);
-  assert.equal(b.reserveUnits.infantry, 0);
+  assert.equal(b.troops, 0);
+  assert.equal(b.reserveUnits.infantry, 9);
   assert.equal(census(b), before);
   const view = w.snapshot(b.id).players.find(row => row.id === b.id);
   assert.equal(view.casualtyPolicy.fatalities, 'BLOCKED');
@@ -123,7 +125,7 @@ test('a field defeat conserves every class, and one treatment survives restart, 
   assert.equal(b.healing.remaining, remaining);
   assert.throws(() => w.command(b, { type: 'hospital-heal', units: { ...emptyUnits(), infantry: 1 }, mythic: 0, requestId: 'treat-cavalry-01' }), /different/);
   const fresh = structuredClone(w.toSave());
-  assert.equal(fresh.schema, 28);
+  assert.equal(fresh.schema, 29);
   const loaded = World.fromSave(structuredClone(fresh));
   const q = loaded.authenticate(session.token);
   loaded.command(q, { type: 'hospital-heal', units: { ...emptyUnits(), cavalry: 2 }, mythic: 0, requestId: 'treat-cavalry-01' });
@@ -132,7 +134,7 @@ test('a field defeat conserves every class, and one treatment survives restart, 
   assert.throws(() => loaded.command(q, { type: 'hospital-heal', units: { ...emptyUnits(), infantry: 1 }, mythic: 0, requestId: 'treat-cavalry-01' }), /different/);
   advance(loaded, remaining + 0.2);
   assert.equal(q.healing, null);
-  assert.equal(q.reserveUnits.cavalry, 2);
+  assert.equal(q.reserveUnits.cavalry, 8);
   assert.equal(q.wounded.infantry, 3);
   assert.equal(census(q), mortals);
   assert.equal(mythicCensus(q), mythic);
@@ -146,7 +148,7 @@ test('a field defeat conserves every class, and one treatment survives restart, 
   assert.equal(restored.gold, refundGold + (gold - paid.gold));
   assert.throws(() => again.command(restored, { type: 'hospital-cancel', targetId: jobId }));
   assert.equal(restored.food, refundFood + (food - paid.food));
-  assert.equal(restored.reserveUnits.cavalry, 0);
+  assert.equal(restored.reserveUnits.cavalry, 6);
   const oldCopy = structuredClone(fresh);
   for (const player of oldCopy.world.players) {
     delete player.healingReceipts;

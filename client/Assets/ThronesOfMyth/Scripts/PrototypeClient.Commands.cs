@@ -67,7 +67,7 @@ namespace ThronesOfMyth
                         if(!string.IsNullOrEmpty(claimReward)&&claimedFeedback.Add(command.type+":"+command.targetId+":"+command.period))
                         {status="Reward claimed · "+claimReward;BattlefieldAudio.UiCue("reward");}
                     }
-                    if(success&&(command.type=="deploy-march"||command.type=="configure-march")){pendingFormationHero=command.targetId;interfacePage=InterfacePage.World;}
+                    if(success&&(command.type=="deploy-march"||command.type=="configure-march"||command.type=="form-and-send")){pendingFormationHero=command.targetId;interfacePage=InterfacePage.World;}
                     if(success&&command.type=="chat-send"&&chatDraft==command.name)chatDraft="";
                     retry=retained!=null&&!success&&(request.result==UnityWebRequest.Result.ConnectionError||request.responseCode>=500)&&attempt+1<attempts&&!string.IsNullOrEmpty(token);
                     if(!success&&rejected&&(command.type=="gather"||command.type=="attack"))OfferFindReachable(command.type,status);

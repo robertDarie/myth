@@ -1,5 +1,5 @@
 export const WORLD_SIZE=256, CELL_SIZE=4, FOG_WIDTH=WORLD_SIZE/CELL_SIZE;
-export const WORLD_SCHEMA=28, PROTOCOL=17;
+export const WORLD_SCHEMA=29, PROTOCOL=17;
 export const LIMITS=Object.freeze({defaultCities:32,maxCities:256,allianceMembers:100});
 export function cityLimit(value=LIMITS.defaultCities){if(!Number.isInteger(value)||value<1||value>LIMITS.maxCities)throw new Error('City capacity must be an integer from 1 to 256.');return value;}
 // The legacy four provinces keep their exact boundaries and Divine Gates.

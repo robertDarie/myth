@@ -60,7 +60,6 @@ namespace ThronesOfMyth
         {
             var list = new List<ArmyData>();
             if (world != null) foreach (var march in world.armies) if (march.ownerId == playerId) list.Add(march);
-            if (me?.homeFormations != null) list.AddRange(me.homeFormations);
             return list;
         }
         private void InitializeInterface()
@@ -156,7 +155,8 @@ namespace ThronesOfMyth
                 case "cancel-job": return "Work canceled. Resources returned to your treasury.";
                 case "reinforce": return "Your march has received its reinforcements.";
                 case "configure-march": return "Your formation is ready. Select a destination on the map.";
-                case "deploy-march": return "Home formation prepared. Select a deposit or destination to deploy.";
+                case "deploy-march": return "March assembled. Select a deposit or destination to depart.";
+                case "form-and-send": return "March formed and departing.";
                 case "disband-march": return "Your troops have returned to city reserves.";
                 case "research": return "The Athenaeum has begun its studies.";
                 case "summon": return "The Oracle has heard your invocation.";
@@ -391,8 +391,8 @@ namespace ThronesOfMyth
                 {
                     theme.Panel(r,false,true);
                     theme.Icon(new Rect(r.x+10,r.y+12,18,20),"army",MythInterfaceTheme.Gold);
-                    theme.OneLine(new Rect(r.x+38,r.y+8,r.width-46,16),"+ Prepare formation",theme.Small);
-                    theme.OneLine(new Rect(r.x+38,r.y+26,r.width-46,14),"Ready reserves",theme.Small);
+                    theme.OneLine(new Rect(r.x+38,r.y+8,r.width-46,16),"+ Form march",theme.Small);
+                    theme.OneLine(new Rect(r.x+38,r.y+26,r.width-46,14),"Fresh formation",theme.Small);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none))BeginFormation(false);
                 }
             }

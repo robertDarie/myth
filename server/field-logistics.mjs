@@ -2,13 +2,34 @@ import { referenceScale } from './numerics.mjs';
 import { WORLD_SIZE } from './world-map.mjs';
 import { randomUUID } from 'node:crypto';
 import { armyList, age } from './progression.mjs';
-import { classCounts, troopTypes, countOf } from './troops.mjs';
+import { classCounts, troopTypes, countOf, changeUnits, unitTotal, emptyUnits, TROOP_TYPES } from './troops.mjs';
 import { RESOURCES } from './city-content.mjs';
 import { journeyMetric } from './chapters.mjs';
 import { recordActivity } from './activity.mjs';
 export const cargoTotal = a => Object.values(a.cargo).reduce((n,v)=>n+v,0);
 export const activeMarches = p => armyList(p).filter(a=>a.deployed);
 export const emptyCargo = () => Object.fromEntries(RESOURCES.map(k=>[k,0]));
+export const standingMarch = a => a.deployed || !!a.target || cargoTotal(a)>0 || a.recovery>0 || (a.troops+a.mythic)>0;
+export function dissolveMarch(w,a){
+ const p=w.owner(a);
+ if(a.target||Math.hypot(a.x-a.homeX,a.z-a.homeZ)>.05)return false;
+ if(cargoTotal(a))return false;
+ for(const t of TROOP_TYPES)changeUnits(p.reserveUnits,t.id,countOf(a.units,t.id));
+ p.reserveTroops=unitTotal(p.reserveUnits);p.reserveMythic+=a.mythic||0;
+ a.units=emptyUnits();a.troops=0;a.mythic=0;a.secondaryCommanderId='';a.equippedRelic='';
+ a.commanderId='';a.deployed=false;a.gatherClock=0;a.recovery=0;a.health=0;a.rage=0;a.shield=0;a.shieldTime=0;
+ a.state='Home';a.returnReason='';a.x=p.homeX;a.z=p.homeZ;
+ if(a.id!==p.id)p.marches=p.marches.filter(other=>other.id!==a.id);
+ w.logisticsRevision=(w.logisticsRevision||0)+1;return true;
+}
+export function migrateHomeFormations(w,p){
+ for(const a of [...armyList(p)]){
+  if(a.deployed||a.target||cargoTotal(a)>0)continue;
+  if(a.recovery>0){a.recovery=0;a.health=0;}
+  if((a.troops+a.mythic)>0||a.commanderId||a.id!==p.id)dissolveMarch(w,a);
+  else{a.x=p.homeX;a.z=p.homeZ;a.deployed=false;a.state='Home';}
+ }
+}
 export function initializeLogistics(p,legacy=false){
  p.coreReports??=[];p.discovery??=[];
  for(const a of armyList(p)){
@@ -50,6 +71,7 @@ export function loseCargo(w,a){
 export function dock(w,a){
  if(a.target||Math.hypot(a.x-a.homeX,a.z-a.homeZ)>.05)return;
  const p=w.owner(a);
+ const wasDeployed=!!a.deployed;
  if(cargoTotal(a)){
   if(p.coreReports.some(r=>r.id===a.cargoTripId))throw new Error('Cargo trip has already settled.');
   if(RESOURCES.some(k=>!Number.isSafeInteger(p[k]+a.cargo[k])))throw new Error('Resource balance overflow.');
@@ -60,6 +82,8 @@ export function dock(w,a){
   a.cargo=emptyCargo();a.cargoTripId='';a.cargoSources=[];a.cargoStarted=0;a.returnReason='';
  }
  a.deployed=false;a.gatherClock=0;if(a.recovery<=0)a.state='Home';
+ // Only field returns dissolve. Idle compose-at-home drafts are migrated separately.
+ if(wasDeployed&&a.recovery<=0)dissolveMarch(w,a);
 }
 export function validateLogistics(p){
  if(!Array.isArray(p.coreReports)||p.coreReports.length>100||new Set(p.coreReports.map(r=>r.id)).size!==p.coreReports.length)throw new Error('Invalid saved delivery reports.');

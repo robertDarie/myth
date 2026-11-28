@@ -211,7 +211,11 @@ namespace ThronesOfMyth
             {
                 yield return FetchMarchPreview(type,id,0,0);
                 if(owner!=playerId||origin!=serverUrl||march!=ActiveArmy?.id||selectedId!=id)yield break;
-                if(PreviewMatches(type,id,0,0)&&marchPreview?.authorized==true)Send(type,id);
+                if(PreviewMatches(type,id,0,0)&&marchPreview?.authorized==true)
+                {
+                    if(TrySendPendingFormation(type,id))yield break;
+                    Send(type,id);
+                }
                 else
                 {
                     var node=type=="gather"?Array.Find(world.nodes,n=>n.id==id):null;
