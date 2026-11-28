@@ -9,6 +9,7 @@ import { refreshEconomy, campAdmission } from './economy.mjs';
 import { heroLevel, ensureHero, xpAtLevel } from './progression.mjs';
 import { hospitalCapacity, retreat, tickHospital, tickBattle } from './war.mjs';
 import { campaignLimits } from './campaign.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const count=p=>[p,...p.marches].reduce((n,a)=>n+a.troops,0)+p.reserveTroops+unitTotal(p.wounded)+(p.healing?unitTotal(p.healing.units):0)+p.trainingQueue.filter(j=>['train','promote'].includes(j.type)).reduce((n,j)=>n+j.amount,0);
 test('reference columns retain all 25 independently supplied levels and their different meanings',()=>{
   assert.deepEqual(reference.ordinary.map(r=>r.enemyPower),[550,650,750,800,1100,1800,3600,6500,14000,38000,88000,130000,190000,300000,380000,800000,1750000,2153000,2538000,2854000,4433000,4538000,7241000,9866000,16301000]);
@@ -18,7 +19,7 @@ test('reference columns retain all 25 independently supplied levels and their di
 });
 test('production armies, march capacity, training debit/completion and power use real reference units',()=>{
   const w=new World(),p=w.authenticate(w.join('Reference').token);
-  assert.equal(p.numericVersion,1);assert.equal(p.troops,900);assert.equal(p.units.infantry,900);assert.equal(unitPower(p.units,p),900);assert.equal(marchTroopCap(p),2500);assert.equal(capacity(p),10000000);
+  assert.equal(p.numericVersion,1);assert.equal(p.troops+p.reserveTroops,900);assert.equal((p.units.infantry||0)+(p.reserveUnits?.infantry||0),900);formMarch(w,p);assert.equal(unitPower(p.units,p),900);assert.equal(marchTroopCap(p),2500);assert.equal(capacity(p),10000000);
   assert.equal(w.stats(p).defense,120);assert.equal(w.stats(p).maxHealth,Math.round(900*120*1.05));
   const q=trainingOptions(p).find(t=>t.id==='infantry');assert.equal(q.orderAmount,100);assert.equal(q.orderSeconds,1500);assert.deepEqual(q.orderCost,{food:5000,wood:5000});
   p.food=p.wood=10000;const before=count(p);w.command(p,{type:'train',targetId:'infantry'});assert.equal(count(p),before+100);assert.equal(p.food,5000);assert.equal(p.wood,5000);w.cityTick(p,1499);assert.equal(p.reserveTroops,0);w.cityTick(p,1);assert.equal(p.reserveUnits.infantry,100);assert.equal(count(p),before+100);
@@ -42,30 +43,30 @@ test('legacy schema26 migrates typed armies, paid jobs, hospital and AP exactly 
   p.health=old.stats(p).maxHealth*.4;p.ap=33;p.apRemainder=30000;p.heroRecords.captain.xp=250;
   const legacyCount=count(p),data=structuredClone(old.toSave());data.schema=26;delete data.world.numericVersion;for(const q of data.world.players)delete q.numericVersion;
   const original=structuredClone(data),r=World.fromSave(data),q=r.authenticate(s.token);
-  assert.deepEqual(data,original);assert.equal(count(q),legacyCount*50);assert.equal(q.units.infantry,1000);assert.equal(q.wounded.infantry,100);assert.equal(q.healing.units.infantry,50);assert.equal(q.trainingQueue[0].amount,250);assert.equal(q.trainingQueue[0].duration,p.trainingQueue[0].duration);assert.deepEqual(q.trainingQueue[0].cost,p.trainingQueue[0].cost);
-  assert.equal(q.ap,495);assert.equal(q.apRemainder,18000);assert.equal(q.health/r.stats(q).maxHealth,.4);assert.equal(heroLevel(q.heroRecords.captain),3);assert.deepEqual(q.battleReports,p.battleReports);
+  assert.deepEqual(data,original);assert.equal(count(q),legacyCount*50);assert.equal(q.units.infantry+(q.reserveUnits?.infantry||0),1000);assert.equal(q.wounded.infantry,100);assert.equal(q.healing.units.infantry,50);assert.equal(q.trainingQueue[0].amount,250);assert.equal(q.trainingQueue[0].duration,p.trainingQueue[0].duration);assert.deepEqual(q.trainingQueue[0].cost,p.trainingQueue[0].cost);
+  assert.equal(q.ap,495);assert.equal(q.apRemainder,18000);assert.equal(q.commanderId,'');assert.equal(q.health,0);assert.equal(q.reserveTroops>0,true);assert.equal(heroLevel(q.heroRecords.captain),3);assert.deepEqual(q.battleReports,p.battleReports);
   const again=World.fromSave(r.toSave()),a=again.authenticate(s.token);assert.equal(count(a),count(q));assert.equal(a.ap,q.ap);assert.deepEqual(again.numericMigration,r.numericMigration);
   tickHospital(again,a,2);assert.equal(count(a),count(q));again.cityTick(a,8);assert.equal(count(a),count(q));
   const bank=structuredClone(original);bank.world.players[0].heroRecords.captain.xp=2500;const banked=World.fromSave(bank).authenticate(s.token).heroRecords.captain;assert.equal(heroLevel(banked),10);assert.ok(banked.xp>xpAtLevel(banked,10));
   const corrupt=structuredClone(original);corrupt.world.players[0].units.infantry=-1;assert.throws(()=>World.fromSave(corrupt));
 });
 test('production wounds and paid treatment conserve real soldiers, and XP rarity changes level thresholds',()=>{
-  const w=new World(),p=w.authenticate(w.join('Hospital').token),before=count(p),report={wounded:{infantry:0,archers:0,cavalry:0},woundedMythic:0};
-  retreat(w,p,report);assert.equal(p.troops,675);assert.equal(p.wounded.infantry,225);assert.equal(count(p),before);assert.equal(hospitalCapacity(p),2000);
-  p.buildings.infirmary=1;p.food=p.gold=10000;w.command(p,{type:'hospital-heal',units:{infantry:225,archers:0,cavalry:0}});assert.equal(count(p),before);tickHospital(w,p,1000);assert.equal(p.reserveTroops,225);assert.equal(count(p),before);assert.doesNotThrow(()=>World.fromSave(w.toSave()));
+  const w=new World(),p=w.authenticate(w.join('Hospital').token);formMarch(w,p);const before=count(p),report={wounded:{infantry:0,archers:0,cavalry:0},woundedMythic:0};
+  retreat(w,p,report);assert.equal(p.troops,0);assert.equal(p.reserveTroops,675);assert.equal(p.wounded.infantry,225);assert.equal(count(p),before);assert.equal(hospitalCapacity(p),2000);
+  p.buildings.infirmary=1;p.food=p.gold=10000;w.command(p,{type:'hospital-heal',units:{infantry:225,archers:0,cavalry:0}});assert.equal(count(p),before);tickHospital(w,p,1000);assert.equal(p.reserveTroops,900);assert.equal(count(p),before);assert.doesNotThrow(()=>World.fromSave(w.toSave()));
   const captain=ensureHero(p,'captain');assert.equal(xpAtLevel(captain,2),60);assert.equal(xpAtLevel(captain,3),240);captain.xp=239;assert.equal(heroLevel(captain),2);captain.xp++;assert.equal(heroLevel(captain),3);
 });
 test('production engine settles ordinary combat and PvP with actual large armies and conserved wounded',()=>{
-  const w=new World(),p=w.authenticate(w.join('First').token),c=w.camps[0];
+  const w=new World(),p=w.authenticate(w.join('First').token);formMarch(w,p);const c=w.camps[0];
   p.x=c.x;p.z=c.z;p.target={type:'attack',id:c.id};p.deployed=true;
   for(let i=0;i<300&&c.health>0&&p.recovery===0;i++){p.cooldown=0;w.battle(p,c,w.stats(p));}
-  assert.equal(c.health,0);assert.equal(p.ap,1450);assert.equal(p.heroRecords.captain.xp,100);assert.ok(p.health>0);assert.equal(p.troops,900);
+  assert.equal(c.health,0);assert.equal(p.ap,1450);assert.equal(p.heroRecords.captain.xp,100);assert.ok(p.health>0);assert.equal(p.troops+p.reserveTroops,900);
   const resources=p.food,revision=w.logisticsRevision;w.tick(.1);assert.equal(p.food,resources);assert.ok(w.logisticsRevision>=revision);
-  const q=w.authenticate(w.join('Second').token);p.target=null;p.cityLevel=q.cityLevel=2;p.homeX=q.homeX=10;p.homeZ=q.homeZ=10;p.x=q.x=20;p.z=20;q.z=21;p.deployed=q.deployed=true;
+  const q=w.authenticate(w.join('Second').token);formMarch(w,q);p.target=null;p.cityLevel=q.cityLevel=2;p.homeX=q.homeX=10;p.homeZ=q.homeZ=10;p.x=q.x=20;p.z=20;q.z=21;p.deployed=q.deployed=true;
   q.units.infantry=q.troops=450;p.health=w.stats(p).maxHealth;q.health=w.stats(q).maxHealth;p.target={type:'pvp',id:q.id};
   const total=count(p)+count(q);
   for(let i=0;i<500&&(p.target?.type==='pvp'||w.battles.size);i++){w.time++;p.cooldown=q.cooldown=0;tickBattle(w,p,q);}
-  assert.equal(w.battles.size,0);assert.equal(count(p)+count(q),total);assert.equal(q.wounded.infantry,112);assert.equal(q.troops,338);assert.ok(p.battleReports.length);assert.doesNotThrow(()=>World.fromSave(w.toSave()));
+  assert.equal(w.battles.size,0);assert.equal(count(p)+count(q),total);assert.equal(q.wounded.infantry,112);assert.equal(q.troops+q.reserveTroops,338);assert.ok(p.battleReports.length);assert.doesNotThrow(()=>World.fromSave(w.toSave()));
 });
 
 test('production promotion quotes match the charged full batch and preserve troop count',()=>{

@@ -27,7 +27,7 @@ test('rally timers, commander commitment and exact ownership prevent double depl
  cmd(w,b,'rally-join',r.id);assert.equal(r.armyIds.length,2);assert.equal(census(a),20);assert.equal(census(b),20);
  for(const type of['move','reinforce','configure-march','disband-march','capture'])assert.throws(()=>cmd(w,a,type,gate.id,{x:10,z:10}),/assignment/);
  assert.throws(()=>cmd(w,b,'rally-join',r.id),/assignment/);advance(w,9);assert.equal(r.phase,'Assembling');advance(w,1.2);assert.equal(r.phase,'Marching');
- assert.equal(a.troops,20);assert.equal(b.troops,20);assert.ok(a.x>a.homeX);assert.ok(b.x>b.homeX-3);
+ assert.equal(a.troops+a.reserveTroops,20);assert.equal(b.troops+b.reserveTroops,20);assert.ok(a.x>a.homeX);assert.ok(b.x>b.homeX-3);
 });
 
 test('creation, garrison and recall enforce rank, building, health, access and contribution capacity',()=>{

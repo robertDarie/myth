@@ -11,7 +11,7 @@ test('real opening patrol trains, scouts, attacks remembered Scouts, casts Rally
  const originalTroops=p.troops+p.reserveTroops;
  command(w,p,'train',{targetId:'archers'});advance(w,35);
  command(w,p,'configure-march',{targetId:'captain',units:{infantry:15,archers:5,cavalry:0},mythic:0});
- assert.equal(p.troops,20);assert.equal(p.troops+p.reserveTroops,originalTroops+5);
+ assert.equal(p.troops+p.reserveTroops,20);assert.equal(p.troops+p.reserveTroops,originalTroops+5);
  command(w,p,'scout-send',{x:20,z:20});advance(w,25);
  assert.ok(p.discovery.some(r=>r.kind==='camps'&&r.value.id===camp.id));assert.equal(visible(w,p,camp),false);
  const beforeAP=w.snapshot(p.id).players.find(a=>a.id===p.id).economy.ap;

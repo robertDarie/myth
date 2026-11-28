@@ -179,7 +179,7 @@ test('a local JSON restart accrues capped field production once and leaves the a
   assert.equal(q.wood, q.food);
   assert.equal(q.stone, 100000);
   assert.equal(q.x, x); assert.equal(q.z, z); assert.equal(q.kills, 0); assert.equal(q.cityLevel, 1);
-  assert.equal(loaded.toSave().schema, 28);
+  assert.equal(loaded.toSave().schema, 29);
   const again = new WorldStore(path).load().authenticate(session.token);
   assert.equal(again.food, q.food); assert.equal(again.wood, q.wood); assert.equal(again.stone, 100000);
 });
@@ -189,7 +189,7 @@ test('a JSON save without a downtime timestamp does not grant retroactive produc
   p.food = 10; p.wood = 10;
   writeFileSync(path, JSON.stringify(w.toSave()));
   const loaded = new WorldStore(path).load(), q = loaded.authenticate(session.token);
-  assert.equal(q.food, 10); assert.equal(q.wood, 10); assert.equal(loaded.toSave().schema, 28);
+  assert.equal(q.food, 10); assert.equal(q.wood, 10); assert.equal(loaded.toSave().schema, 29);
 });
 
 test('a JSON restart finishes one paid Citadel timer and a second restart does not pay it again', t => {
@@ -206,7 +206,7 @@ test('a JSON restart finishes one paid Citadel timer and a second restart does n
   const loaded = store.load(), q = loaded.authenticate(session.token);
   assert.equal(q.cityLevel, 2); assert.equal(q.construction, null);
   assert.equal(q.kills, kills); assert.equal(q.x, x); assert.equal(q.gold, spent);
-  assert.equal(loaded.toSave().schema, 28);
+  assert.equal(loaded.toSave().schema, 29);
   const twice = new WorldStore(path).load().authenticate(session.token);
   assert.equal(twice.cityLevel, 2); assert.equal(twice.construction, null); assert.equal(twice.gold, spent);
 });

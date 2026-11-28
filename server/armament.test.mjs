@@ -5,12 +5,14 @@ import { World } from './testing/legacy-world.mjs';
 import { testWorld } from './testing/kingdom-fixture.mjs';
 import { ownCommander } from './testing/roster-fixture.mjs';
 import { armyList, ensureHero } from './progression.mjs';
+import { formMarch } from './testing/form-march.mjs';
 
 const advance = (w, seconds) => { for (let i = 0; i < Math.ceil(seconds * 10); i++) w.tick(0.1); };
 const setup = () => {
   const w = testWorld(), s = w.join('A'), p = w.authenticate(s.token);
   for (const id of ['wood', 'food', 'gold', 'stone', 'mana']) p[id] = 10000;
   p.cityLevel = 3; p.buildings.quarry = 2; p.buildings.forge = 1;
+  formMarch(w, p);
   return { w, p, s };
 };
 const cmd = (w, p, type, targetId, extra = {}) => w.command(p, { type, targetId, ...extra });
@@ -24,7 +26,7 @@ test('a schema 18 city gains empty armaments and no companion', () => {
   delete old.world.players[0].secondaryCommanderId;
   for (const march of old.world.players[0].marches) delete march.secondaryCommanderId;
   const loaded = World.fromSave(old), q = loaded.authenticate(s.token);
-  assert.equal(loaded.toSave().schema, 28);
+  assert.equal(loaded.toSave().schema, 29);
   assert.deepEqual(q.ownedArmaments, []);
   assert.equal(q.secondaryCommanderId, '');
   assert.deepEqual(q.commanderArmaments.captain, { weapon: '', armor: '', banner: '' });
@@ -65,6 +67,7 @@ test('armaments cannot change while the commander is deployed and cannot be worn
   assert.throws(() => cmd(w, p, 'equip-armament', 'frontier-spearhead', { name: 'captain' }), /home/);
   cmd(w, p, 'return');
   advance(w, 30);
+  formMarch(w, p);
   cmd(w, p, 'equip-armament', 'frontier-spearhead', { name: 'captain' });
   cmd(w, p, 'equip-armament', 'frontier-cuirass', { name: 'captain' });
   const two = w.stats(p).pve;
@@ -105,7 +108,7 @@ test('an unskilled companion adds no level stats and cannot serve twice or repla
   const saved = World.fromSave(w.toSave());
   const restored = [...saved.players.values()][0];
   assert.equal(restored.marches[0].secondaryCommanderId, 'scout');
-  assert.equal(saved.toSave().schema, 28);
+  assert.equal(saved.toSave().schema, 29);
 });
 
 test('a camp victory keeps the primary experience and grants the companion half', () => {

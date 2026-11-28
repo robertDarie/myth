@@ -118,5 +118,5 @@ test('JSON schema-12 migration archives the untouched source and preserves reser
 test('splitting a class between tiers cannot evade severe wounds through rounding',()=>{
  const {w,p}=fixture();unlock(w,p);p.units={infantry:3,archers:0,cavalry:0,veteranInfantry:3};p.troops=6;
  const result={wounded:legacyUnits(0),woundedMythic:0};retreat(w,p,result);
- assert.equal(unitTotal(result.wounded),1);assert.equal(p.troops+unitTotal(p.wounded),6);
+ assert.equal(unitTotal(result.wounded),1);assert.equal(p.troops+p.reserveTroops+unitTotal(p.wounded),6);
 });
