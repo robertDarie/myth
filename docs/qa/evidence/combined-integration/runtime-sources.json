@@ -9,7 +9,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
-    "sha256": "411388bcd40b0a9d219b39d7f8804c5d79d4148d604d69083dcdb3646ac5068b"
+    "sha256": "a2c377ddb69bf6d469fc44eecd1525a7b949b25146682fc7f96954a137f8a8bf"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Kingdom.cs",
@@ -17,7 +17,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
-    "sha256": "e19e1a6e18c2ccaa577c53d23b97880bd2a1058690b3ca92c14142abd087cc35"
+    "sha256": "de5bcd2c5243cbd27c843326acc871ef61214b5f74c55bdbe1644d130caad158"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceCityQa.cs",
@@ -25,7 +25,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
-    "sha256": "84552bf527eb671c11222dc5baba7e244f7418dbd5a415c06ade2fae607e8f2e"
+    "sha256": "1b5d9755792f8e45f0a93276a05c88e63aa1812632f28882f9e25117dd145879"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
@@ -33,7 +33,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
-    "sha256": "2478a2450781cda077b1b2559b310ce1650ceb9a49e2b9764946d15c5dcdf4f9"
+    "sha256": "0812fa318caffd2f445a83f9e0038236f99f74a5fadd97cab9daddeccdbdb57a"
   },
   {
     "path": "server/campaign.mjs",
@@ -61,11 +61,11 @@
   },
   {
     "path": "server/marches.mjs",
-    "sha256": "b3c4fb3aafd507bb5f29f09b08f54eca8da52a480f23066645e3bd3b81d1102e"
+    "sha256": "7188fb17282d6afaedd8afef1b1400c0d8537c10d29b3bbcc3a6e026729565ed"
   },
   {
     "path": "server/progression.mjs",
-    "sha256": "69c48fc9f5a8455bdc192b5128528adc821ef540338040862699142d12858566"
+    "sha256": "eb8fd5763b019f8f975843543abb73e70a703ac655348793927f59bd936fd757"
   },
   {
     "path": "server/qa-reference-world.mjs",
@@ -85,10 +85,10 @@
   },
   {
     "path": "server/war.mjs",
-    "sha256": "7a63242fe92cb7906a7f9333fce5cb330f809b439e7e4248b990e6e73625edb1"
+    "sha256": "8f9f16f40fb8224dcb3163b1287d71713ed49834aab9d9cd25e7cdacc6044742"
   },
   {
     "path": "server/world.mjs",
-    "sha256": "9412f166c4d7dfcbd43b5975073bb70f2c9dec3fdc8f513bef4a0e48a7cdc4a8"
+    "sha256": "27a5f0250d8c29b83040a743cf99605358cf71fdddc4bfa247748fd0a66df87c"
   }
 ]

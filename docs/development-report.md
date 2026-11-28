@@ -10,8 +10,11 @@ with no recovering Home card. Schema 29 migrates idle home formations into
 reserves. Client OwnMarches shows deployed armies only; empty slots say Form march.
 Commands run: `python -X utf8 scripts/check_parity.py` (bound dissolve acceptance);
 `node --test` core-corrections dissolve/form-and-send; progression, war, world,
-army-control; casualties hospital-share suite. Feature evidence:
-`research/parity/features/march-lifecycle-dissolve.md`.
+army-control; casualties hospital-share suite; full `scripts/publish-tests.json`
+path including forsaken recalibration (`node scripts/forsaken-calibration.mjs`)
+and Unity `CombinedIntegrationReview.Validate` (fingerprint
+`f2fc383014e43c3160ae782f207b96b6a62e444054251625a02cbdf4d6ff1ecb`). Feature
+evidence: `research/parity/features/march-lifecycle-dissolve.md`.
 
 ## World-map HUD redesign — 2026-11-28
 
