@@ -23,7 +23,9 @@ export function marchCommand(world, p, c, fail) {
     withinMarchShare(p, troops, fail,c.targetId);
     if (!readyFor(p, null, chosen)) fail('Not enough ready reserves of that troop type. Train units first.');
     if (!p.ownedCommanders.includes(c.targetId) || armyList(p).some(a => a.commanderId === c.targetId || a.secondaryCommanderId === c.targetId)) fail('Choose a recruited commander who is not leading another march.');
-    const shellEmpty = p.troops + p.mythic === 0 && !p.deployed && !p.target && !p.recovery;
+    // Fill the founding shell whenever it has no troops. A stuck deployed flag after
+    // dissolve must not force a secondary march while move still addresses the primary.
+    const shellEmpty = p.troops + p.mythic === 0 && !p.target && !p.recovery;
     let a;
     if (shellEmpty) {
       transfer(p, null, chosen); ensureHero(p, c.targetId);

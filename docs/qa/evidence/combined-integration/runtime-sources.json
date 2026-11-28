@@ -61,7 +61,7 @@
   },
   {
     "path": "server/marches.mjs",
-    "sha256": "7188fb17282d6afaedd8afef1b1400c0d8537c10d29b3bbcc3a6e026729565ed"
+    "sha256": "59587d377c92a96746404bf54c426d908b9fd4bd107cd88fed0dad568ccb1803"
   },
   {
     "path": "server/progression.mjs",
