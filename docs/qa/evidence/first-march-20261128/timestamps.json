@@ -1,0 +1,46 @@
+[
+  {
+    "at": "2026-11-28T12:43:15.812Z",
+    "name": "a02-first-march-click"
+  },
+  {
+    "at": "2026-11-28T12:44:50.198Z",
+    "name": "a05-resumed-step6"
+  },
+  {
+    "at": "2026-11-28T12:46:10.602Z",
+    "name": "a08-loaded-cargo"
+  },
+  {
+    "at": "2026-11-28T12:46:19.860Z",
+    "name": "a09-hud-recall"
+  },
+  {
+    "at": "2026-11-28T12:46:35.251Z",
+    "name": "a10-delivery-arrived"
+  },
+  {
+    "at": "2026-11-28T12:47:02.617Z",
+    "name": "a12-no-known-food"
+  },
+  {
+    "at": "2026-11-28T12:48:40.743Z",
+    "name": "b02-first-march-accepted"
+  },
+  {
+    "at": "2026-11-28T12:50:00.274Z",
+    "name": "a14-reward-stays-claimed"
+  },
+  {
+    "at": "2026-11-28T12:52:19.432Z",
+    "name": "f01-primary-button-recovery"
+  },
+  {
+    "at": "2026-11-28T12:52:25.252Z",
+    "name": "f02-farther-reachable-selected"
+  },
+  {
+    "at": "2026-11-28T12:52:34.616Z",
+    "name": "f03-recovered-march-accepted"
+  }
+]

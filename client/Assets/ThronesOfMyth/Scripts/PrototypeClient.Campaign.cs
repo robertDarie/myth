@@ -1,10 +1,14 @@
 using System;
+using System.Collections;
 using UnityEngine;
 namespace ThronesOfMyth
 {
     public sealed partial class PrototypeClient
     {
         private string selectedChapterId, lastActiveChapter;
+        private JourneyTask pendingFindReachable;
+        private int guideReachableSerial;
+        private bool guideReachableBusy;
         private JourneyChapter CurrentChapter => me.journeyCampaign == null ? null : Array.Find(me.journeyCampaign.chapters, c => c.id == me.journeyCampaign.activeId);
         private JourneyTask NextTask(JourneyChapter c) => c == null ? null : Array.Find(c.tasks, t => t.canClaim) ?? Array.Find(c.tasks, t => !t.claimed);
         private string JourneyRewardText(JourneyRewards r)
@@ -20,6 +24,7 @@ namespace ThronesOfMyth
         private void GuidePage(InterfacePage page) { if (interfacePage != page) OpenInterface(page); }
         private void GuideObjective(JourneyTask task)
         {
+            if (task == null) return;
             switch (task.guide)
             {
                 case "city": selectedBuilding = Mathf.Max(0, Array.FindIndex(me.cityBuildings, b => b.id == task.targetId)); GuidePage(InterfacePage.City); break;
@@ -47,21 +52,174 @@ namespace ThronesOfMyth
                         else {status="Your cargo is returning. The objective advances on delivery.";toastUntil=Time.unscaledTime+6;}
                         return;
                     }
-                    NodeData node = null; float closest = float.MaxValue;
-                    foreach (var n in world.nodes) if (n.resource == task.targetId && n.remaining > 0)
-                    { float d = Vector2.Distance(new Vector2(ActiveArmy.x, ActiveArmy.z), new Vector2(n.x, n.z)); if (d < closest) { closest = d; node = n; } }
-                    if (node != null) { interfacePage = InterfacePage.World; Select(node.id, "node"); FocusGameplay(node.x,node.z); }
-                    else { GuidePage(InterfacePage.Exploration); status = "Scout nearby land to reveal a " + task.targetId + " gathering site."; }
+                    pendingFindReachable = task;
+                    StartCoroutine(GuideReachableGather(task));
                     break;
                 case "patrol": interfacePage = InterfacePage.World; FocusGameplay(ActiveArmy.x,ActiveArmy.z); status = "Right-click accessible ground to march. Scout travel and forced retreats do not count as army patrol distance."; break;
                 case "combat":
-                    CampData camp = null; float distance = float.MaxValue;
-                    foreach (var c in world.camps) if (c.health > 0 && (me.numericVersion==1||c.x <= 40 && c.z <= 40) && string.IsNullOrEmpty(c.lockedReason) && (task.targetId!="opening-level-one"||c.level==1))
-                    { float d = c.level * 100 + Vector2.Distance(new Vector2(ActiveArmy.x, ActiveArmy.z), new Vector2(c.x, c.z)); if (d < distance) { distance = d; camp = c; } }
-                    if (camp != null) { interfacePage = InterfacePage.World; Select(camp.id, "camp"); FocusGameplay(camp.x,camp.z); status = "Camp selected · choose March & attack. Recall after battle to recover and free the march slot."; }
-                    else { GuidePage(InterfacePage.Exploration); status = "Send a scout toward the frontier to reveal a Forsaken camp."; }
+                    pendingFindReachable = task;
+                    StartCoroutine(GuideReachableCombat(task));
                     break;
             }
+        }
+        private IEnumerator GuideReachableGather(JourneyTask task)
+        {
+            int serial = ++guideReachableSerial;
+            guideReachableBusy = true;
+            string owner = playerId, origin = serverUrl, march = ActiveArmy?.id;
+            try
+            {
+            if (ActiveArmy == null) { status = "Select your own march before gathering."; ClearGuideReachable(serial); yield break; }
+            if (world?.nodes == null) { GuidePage(InterfacePage.Exploration); status = "Scout nearby land to reveal a " + task.targetId + " gathering site."; ClearGuideReachable(serial); yield break; }
+            status = "Finding an authorized " + task.targetId + " site…";
+            interfacePage = InterfacePage.World;
+            string denial = null;
+            var candidates = GuidedTargetRecovery.RankGatherNodes(world.nodes, task.targetId, ActiveArmy.x, ActiveArmy.z);
+            foreach (var node in candidates)
+            {
+                if (serial != guideReachableSerial || owner != playerId || origin != serverUrl || march != ActiveArmy?.id || ActiveArmy == null) { ClearGuideReachable(serial); yield break; }
+                yield return FetchMarchPreview("gather", node.id, 0, 0);
+                if (serial != guideReachableSerial || owner != playerId || origin != serverUrl || march != ActiveArmy?.id) { ClearGuideReachable(serial); yield break; }
+                if (marchPreview != null && marchPreview.authorized && PreviewMatches("gather", node.id, 0, 0))
+                {
+                    Select(node.id, "node");
+                    FocusGameplay(node.x, node.z);
+                    status = GuidedTargetRecovery.SelectedGatherStatus(node);
+                    toastUntil = Time.unscaledTime + 6f;
+                    ClearGuideReachable(serial);
+                    yield break;
+                }
+                if (marchPreview != null && !string.IsNullOrEmpty(marchPreview.message)) denial = marchPreview.message;
+            }
+            if (serial != guideReachableSerial) { ClearGuideReachable(serial); yield break; }
+            GuidePage(InterfacePage.Exploration);
+            status = GuidedTargetRecovery.BlockedGatherAdvice(task.targetId, denial);
+            toastUntil = Time.unscaledTime + 8f;
+            ClearGuideReachable(serial);
+            }
+            finally { ClearGuideReachable(serial); }
+        }
+        private void ClearGuideReachable(int serial)
+        {
+            if (serial == guideReachableSerial) guideReachableBusy = false;
+        }
+        private IEnumerator GuideReachableCombat(JourneyTask task)
+        {
+            int serial = ++guideReachableSerial;
+            guideReachableBusy = true;
+            string owner = playerId, origin = serverUrl, march = ActiveArmy?.id;
+            try
+            {
+            if (ActiveArmy == null) { status = "Select your own march before attacking."; ClearGuideReachable(serial); yield break; }
+            status = "Finding an authorized Forsaken…";
+            interfacePage = InterfacePage.World;
+            string denial = null;
+            var camps = GuidedTargetRecovery.RankCombatCamps(world?.camps, task.targetId, ActiveArmy.x, ActiveArmy.z, me != null && me.numericVersion == 1);
+            foreach (var camp in camps)
+            {
+                if (serial != guideReachableSerial || owner != playerId || origin != serverUrl || march != ActiveArmy?.id || ActiveArmy == null) { ClearGuideReachable(serial); yield break; }
+                yield return FetchMarchPreview("attack", camp.id, 0, 0);
+                if (serial != guideReachableSerial || owner != playerId || origin != serverUrl || march != ActiveArmy?.id) { ClearGuideReachable(serial); yield break; }
+                if (marchPreview != null && marchPreview.authorized && PreviewMatches("attack", camp.id, 0, 0))
+                {
+                    Select(camp.id, "camp");
+                    FocusGameplay(camp.x, camp.z);
+                    status = GuidedTargetRecovery.SelectedCombatStatus(camp);
+                    toastUntil = Time.unscaledTime + 6f;
+                    ClearGuideReachable(serial);
+                    yield break;
+                }
+                if (marchPreview != null && !string.IsNullOrEmpty(marchPreview.message)) denial = marchPreview.message;
+            }
+            if (serial != guideReachableSerial || owner != playerId || origin != serverUrl || march != ActiveArmy?.id) { ClearGuideReachable(serial); yield break; }
+            // Existing Forsaken Search when no known camp is authorized (opening level-one).
+            if (task.targetId == "opening-level-one" && me?.forsaken != null && me.forsaken.searchReadySeconds <= 0)
+            {
+                int seen = me.forsaken.searchResult?.sequence ?? -1;
+                Send(new GameCommand { type = "forsaken-search", count = 1 });
+                float deadline = Time.unscaledTime + 8f;
+                while (Time.unscaledTime < deadline)
+                {
+                    if (serial != guideReachableSerial || owner != playerId || origin != serverUrl || march != ActiveArmy?.id) { ClearGuideReachable(serial); yield break; }
+                    var result = me?.forsaken?.searchResult;
+                    if (result != null && result.sequence != seen)
+                    {
+                        if (result.status == "found" && !string.IsNullOrEmpty(result.id))
+                        {
+                            yield return FetchMarchPreview("attack", result.id, 0, 0);
+                            if (serial != guideReachableSerial || owner != playerId || origin != serverUrl || march != ActiveArmy?.id) { ClearGuideReachable(serial); yield break; }
+                            if (marchPreview != null && marchPreview.authorized)
+                            {
+                                var found = world?.camps == null ? null : Array.Find(world.camps, item => item.id == result.id);
+                                Select(result.id, "camp");
+                                FocusGameplay(found != null ? found.x : result.x, found != null ? found.z : result.z);
+                                status = GuidedTargetRecovery.SelectedCombatStatus(found);
+                                toastUntil = Time.unscaledTime + 6f;
+                                ClearGuideReachable(serial);
+                                yield break;
+                            }
+                            if (marchPreview != null) denial = marchPreview.message;
+                        }
+                        else if (!string.IsNullOrEmpty(result.message)) denial = result.message;
+                        break;
+                    }
+                    yield return null;
+                }
+            }
+            if (serial != guideReachableSerial) { ClearGuideReachable(serial); yield break; }
+            GuidePage(InterfacePage.Exploration);
+            status = GuidedTargetRecovery.BlockedCombatAdvice(denial);
+            toastUntil = Time.unscaledTime + 8f;
+            ClearGuideReachable(serial);
+            }
+            finally { ClearGuideReachable(serial); }
+        }
+        private void OfferFindReachable(string kind, string denial)
+        {
+            if (pendingFindReachable == null)
+            {
+                var cue = Opening;
+                if (cue != null && (cue.Guide == "combat" || cue.Guide == "gather"))
+                    pendingFindReachable = new JourneyTask { guide = cue.Guide, targetId = cue.Target };
+                else
+                {
+                    var task = NextTask(CurrentChapter);
+                    if (task != null && (task.guide == "gather" || task.guide == "combat")) pendingFindReachable = task;
+                }
+            }
+            if (kind == "gather")
+                status = GuidedTargetRecovery.BlockedGatherAdvice(pendingFindReachable?.targetId, denial);
+            else if (kind == "attack" || kind == "combat")
+                status = GuidedTargetRecovery.BlockedCombatAdvice(denial);
+            else
+                status = denial;
+            toastUntil = Time.unscaledTime + 8f;
+        }
+        private bool targetMarchBusy;
+        private void ResetGuidedTargets()
+        {
+            guideReachableSerial++;guideReachableBusy=false;pendingFindReachable=null;
+            marchPreviewSerial++;marchPreviewBusy=false;marchPreview=null;marchPreviewKey="";
+            targetMarchBusy=false;
+        }
+        private void TrySelectedMarch(string type,string id)
+        {if(!targetMarchBusy&&!guideReachableBusy&&MarchClickReady())StartCoroutine(ValidateSelectedMarch(type,id));}
+        private IEnumerator ValidateSelectedMarch(string type,string id)
+        {
+            targetMarchBusy=true;string owner=playerId,origin=serverUrl,march=ActiveArmy?.id;
+            try
+            {
+                yield return FetchMarchPreview(type,id,0,0);
+                if(owner!=playerId||origin!=serverUrl||march!=ActiveArmy?.id||selectedId!=id)yield break;
+                if(PreviewMatches(type,id,0,0)&&marchPreview?.authorized==true)Send(type,id);
+                else
+                {
+                    var node=type=="gather"?Array.Find(world.nodes,n=>n.id==id):null;
+                    pendingFindReachable=new JourneyTask{guide=type=="gather"?"gather":"combat",targetId=node?.resource??"opening-level-one"};
+                    OfferFindReachable(type,marchPreview?.message??"That sighting is unavailable.");
+                }
+            }
+            finally {targetMarchBusy=false;}
         }
         private void DrawCampaign()
         {

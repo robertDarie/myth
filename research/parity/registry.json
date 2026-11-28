@@ -40,6 +40,26 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Commands.cs",
+        "client/Assets/ThronesOfMyth/Scripts/GuidedTargetRecovery.cs",
+        "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Campaign.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
+        "tests/PresentationContracts/GuidedTargetContracts.cs",
+        "tests/PresentationContracts/FeelContracts.cs",
+        "tests/PresentationContracts/PresentationContracts.csproj",
+        "tests/PresentationContracts/Program.cs",
+        "server/kingdom-play.test.mjs",
+        "research/parity/features/first-march-target-recovery.md"
+      ],
+      "reason": "2026-11-28 First-march targeting recovery: First Steps/campaign Go ranks snapshot-known gather and combat candidates, validates each with existing read-only /march-preview, selects the first authorized option, explains sealed-gate and unavailable denials, and offers Find reachable. Opening combat may reuse existing forsaken-search. Remembered nodes may offer authorized March and gather. No new objective, reward, fog permission, route rule, schema or migration. Plan and evidence: research/parity/features/first-march-target-recovery.md."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/InterfaceLayout.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythInterfaceTheme.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Activity.cs",

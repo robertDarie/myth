@@ -701,6 +701,17 @@
       ]
     },
     {
+      "name": "nearest known wood beyond a sealed gate is denied while a farther reachable node stays authorized",
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "nearest known wood beyond a sealed gate",
+        "server/kingdom-play.test.mjs"
+      ]
+    },
+
+    {
       "name": "combined multiplayer and stale preview authority",
       "command": [
         "node",

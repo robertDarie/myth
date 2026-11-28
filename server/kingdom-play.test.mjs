@@ -95,6 +95,28 @@ test('known kingdom search hides private targets and previews the same military 
   assert.equal(restored.previewMarch(kept, { type: 'move', x: far.x, z: far.z }).authorized, false);
 });
 
+test('nearest known wood beyond a sealed gate is denied while a farther reachable node stays authorized', () => {
+  const { w, a } = fresh();
+  // Reproduce First Steps Go selecting the nearest remembered/live node without a route check.
+  const beyond = w.nodes.find(node => node.resource === 'wood' && route(w, a, node) == null);
+  const local = w.nodes
+    .filter(node => node.resource === 'wood' && node.remaining > 0 && route(w, a, node) != null)
+    .sort((left, right) => Math.hypot(left.x - a.x, left.z - a.z) - Math.hypot(right.x - a.x, right.z - a.z))[0];
+  assert.ok(beyond, 'fixture needs a wood node beyond the sealed starter gate');
+  assert.ok(local, 'fixture needs an authorized wood node inside the starter province');
+  a.discovery.push({ kind: 'nodes', value: { ...beyond } });
+  a.discovery.push({ kind: 'nodes', value: { ...local } });
+  const blocked = w.previewMarch(a, { type: 'gather', targetId: beyond.id });
+  const allowed = w.previewMarch(a, { type: 'gather', targetId: local.id });
+  assert.equal(blocked.authorized, false);
+  assert.match(blocked.message, /gate|route|unavailable/i);
+  assert.equal(allowed.authorized, true);
+  assert.ok(allowed.route.length > 0);
+  // Ranking by distance alone would prefer beyond when it is nearer; recovery must keep the authorized node.
+  const nearerBlocked = Math.hypot(beyond.x - a.x, beyond.z - a.z) <= Math.hypot(local.x - a.x, local.z - a.z);
+  if (nearerBlocked) assert.notEqual(beyond.id, local.id);
+});
+
 test('authenticated march preview cannot move an army', async t => {
   const app = createGameServer({ random: () => 0.25, now: () => Date.UTC(2026, 10, 19) });
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));

@@ -65,7 +65,7 @@ static class FeelContracts
         army.x=5;
         check(guide.Next(city,army).Number==8,"Victory should lead back to city progression");city.cityLevel=2;
         check(guide.Next(city,army)==null,"Optional showcase should finish after first age");
-        army.recovery=8;var recovering=guide.Next(city,army);check(recovering.Guide=="city"&&recovering.Title=="Recover at home","Recovery should guide city work rather than another attack");army.recovery=0;
+        army.recovery=8;var recovering=guide.Next(city,army);check(recovering==null,"A completed opening stays complete during later recovery; ordinary army recovery UI remains available");army.recovery=0;
         city.cityLevel=3;guide.Profile("another");check(guide.Next(city,army)==null,"Advanced cities must not be forced through intro");
         city.cityLevel=1;city.kills=0;check(guide.Next(city,army).Number==1,"Switching profiles should clear local introduction advice");
         var referenceGuide=new FirstSessionGuide();referenceGuide.Profile("reference");referenceGuide.CityViewed=referenceGuide.CommanderViewed=true;
@@ -76,6 +76,8 @@ static class FeelContracts
         check(referenceGuide.Next(referenceCity,referenceArmy).Guide=="combat"&&referenceGuide.Next(referenceCity,referenceArmy).Title.Contains("Forsaken Lv.1"),"Reference guide must use the ordinary enemy identity");
         OpeningMatrix(check);
         DeliveryGuidance(check);
+        var completedOpening=new FirstSessionGuide{OutcomeViewed=true};var completedCity=OpeningCity();completedCity.kills=1;completedCity.cityLevel=2;
+        check(completedOpening.Next(completedCity,new ArmyData{x=100,z=100,health=100,maxHealth=100})==null,"Completed First Steps must not replace cargo delivery guidance on later marches");
         var json="{\"id\":\"owner\",\"activeMarches\":0,\"homeFormations\":[{\"id\":\"march\",\"deployed\":false,\"carryCapacity\":320,\"cargo\":{\"wood\":12}}],\"reports\":[{\"type\":\"gathering\",\"outcome\":\"Delivered\",\"resources\":{\"wood\":12},\"sources\":[{\"nodeId\":\"grove\",\"amount\":12}]}]}";
         var dto=System.Text.Json.JsonSerializer.Deserialize<ArmyData>(json,new System.Text.Json.JsonSerializerOptions{IncludeFields=true});
         check(dto.homeFormations.Length==1&&!dto.homeFormations[0].deployed&&dto.activeMarches==0,"Protocol must distinguish home formations from active marches");

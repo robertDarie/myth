@@ -1,5 +1,21 @@
 # Development report — 2026-11-21
 
+## First-march target recovery — sole-owner native QA, 2026-11-28
+
+Combined pending guidance/preview work after Cursor paused. Normal March buttons now
+preflight and recover; disappearing selections explain the lost target; guidance
+cancellation uses owner/server/march guards and finally cleanup. No server production
+mechanics changed. Actual combined Unity 6000.3.0f1 player: two unmodified fresh Greek
+layouts accepted first attacks at 33.758s and 37.350s, zero rejected march orders.
+Native HUD Recall returned 1440 wood once, with one delivery report and an empty
+cargo hold. Partial step-6 resume and post-claim authority restart passed; the reward
+stayed Claimed and delivered metric stayed 1440. A separate memory-only fixture
+verified sealed-gate primary-button denial, Find reachable choosing a farther legal
+site, and an accepted gathering march. C#17031 and focused server15 passed. Natural
+moving-target disappearance and timed profile-switch races were not forced natively.
+See `docs/qa/FIRST_MARCH_TARGET_RECOVERY_2026-11-28.md` for retained captures, limits
+and exact evidence. Zero Meshy credits.
+
 ## First Steps Windows replay and presentation repairs — 2026-11-28
 
 Played the published Windows build from a fresh guest for 10:09 on an isolated

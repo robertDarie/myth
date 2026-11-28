@@ -496,12 +496,12 @@ namespace ThronesOfMyth
                 subtitle += " · "+(camp.apCost>0?camp.apCost:(me.economy?.rules.campAP??5))+" AP PER MARCH";
                 if(camp.recommendedTroops>0)subtitle="Suggested "+camp.recommendedTroops.ToString("N0")+" T"+camp.recommendedTier+" · "+camp.apCost+" AP · "+camp.commanderXP.ToString("N0")+" XP · Power "+camp.enemyPower.ToString("N0");
                 action = camp.health > 0 ? "March & attack" : "Returns in " + camp.respawn + "s"; enabled &= camp.health > 0;
-                perform = () => Send("attack", camp.id);
+                perform = () => TrySelectedMarch("attack", camp.id);
             }
             else if (node != null)
             {
                 title = node.name; subtitle = node.remaining.ToString("N0") + " " + node.resource.ToUpperInvariant() + " AVAILABLE · SELECT A MARCH, THEN GATHER"; emblem = node.resource;
-                action = node.remaining > 0 ? "March & gather" : "Replenishing"; enabled &= node.remaining > 0; perform = () => Send("gather", node.id);
+                action = node.remaining > 0 ? "March & gather" : "Replenishing"; enabled &= node.remaining > 0; perform = () => TrySelectedMarch("gather", node.id);
             }
             else if (site != null)
             {
@@ -566,13 +566,15 @@ namespace ThronesOfMyth
                 else if (finding.requiresInvestigation && finding.state == "known") { action = "Investigate"; perform = () => Send(new GameCommand { type = "finding-investigate", targetId = finding.id }); }
                 else { action = "Open the journal"; perform = () => OpenInterface(InterfacePage.Exploration); }
             }
-            else { selectedId = ""; return; }
+            else { if(selectedKind=="camp"||selectedKind=="node")OfferFindReachable(selectedKind=="camp"?"attack":"gather","That target moved or is no longer available.");selectedId = "";map.selectedId="";return; }
             bool remembered=boss?.lastKnown==true||camp?.lastKnown==true||node?.lastKnown==true||site?.lastKnown==true||beacon?.lastKnown==true||city?.lastKnown==true;
             bool terrainExplored=boss?.terrainExplored==true||camp?.terrainExplored==true||node?.terrainExplored==true||site?.terrainExplored==true||beacon?.terrainExplored==true||city?.terrainExplored==true;
             bool keepCityReading = city != null && city.id != playerId && (string.IsNullOrEmpty(me.allianceId) || city.allianceId != me.allianceId) && city.cityLevel >= 2;
             if(remembered){subtitle=LandmarkCopy.Inspection(terrainExplored);health=-1;float sx=boss!=null?boss.x:camp!=null?camp.x:node!=null?node.x:site!=null?site.x:beacon!=null?beacon.x:city.homeX;float sz=boss!=null?boss.z:camp!=null?camp.z:node!=null?node.z:site!=null?site.z:beacon!=null?beacon.z:city.homeZ;
                 if(!keepCityReading){action="Scout to refresh";enabled=!processing;perform=()=>ScoutAt(sx,sz);}
-                if(camp!=null){action="March & attack";enabled=!processing&&ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0;perform=()=>Send("attack",camp.id);}}
+                // Server already authorizes gather/attack to last-survey landmarks; keep scout as the fallback when no army is ready.
+                if(node!=null){action="March & gather";enabled=!processing&&ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0;perform=()=>TrySelectedMarch("gather",node.id);}
+                if(camp!=null){action="March & attack";enabled=!processing&&ActiveArmy!=null&&ActiveArmy.health>0&&ActiveArmy.recovery<=0;perform=()=>TrySelectedMarch("attack",camp.id);}}
             if(camp!=null&&!string.IsNullOrEmpty(camp.lockedReason)){enabled=false;action="Level locked";subtitle=camp.lockedReason;}
             bool passContext=site?.kind=="gate";
             var actionSlot=InterfaceLayout.ActionButton(new UiRect(r.x,r.y,r.width,r.height),passContext,SelectionCollapsed);

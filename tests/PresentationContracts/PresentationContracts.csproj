@@ -24,6 +24,8 @@
     <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/TooltipSession.cs" Link="TooltipSession.cs" />
     <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/RallyingCryTimeline.cs" Link="RallyingCryTimeline.cs" />
     <Compile Include="FeelContracts.cs" />
+    <Compile Include="GuidedTargetContracts.cs" />
+    <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/GuidedTargetRecovery.cs" Link="GuidedTargetRecovery.cs" />
     <Compile Include="CityExperienceContracts.cs" />
     <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/CityExperienceState.cs" Link="CityExperienceState.cs" />
     <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/ArmyPresentationState.cs" Link="ArmyPresentationState.cs" />

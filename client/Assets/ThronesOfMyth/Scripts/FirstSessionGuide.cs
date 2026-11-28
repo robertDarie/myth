@@ -89,7 +89,7 @@ namespace ThronesOfMyth
         }
         public OpeningCue Next(ArmyData city,ArmyData army)
         {
-            if(city?.journeyCampaign==null||city.journeyCampaign.complete||city.cityLevel>=3||city.kills>=3||army==null)return null;
+            if(city?.journeyCampaign==null||city.journeyCampaign.complete||city.cityLevel>=3||city.kills>=3||OutcomeViewed&&city.kills>0&&city.cityLevel>=2||army==null)return null;
             float dx=army.x-city.homeX,dz=army.z-city.homeZ;bool home=dx*dx+dz*dz<4;
             var step=Step(city,army,home);
             bool wounded=army.recovery>0||home&&army.maxHealth>0&&army.health<army.maxHealth;

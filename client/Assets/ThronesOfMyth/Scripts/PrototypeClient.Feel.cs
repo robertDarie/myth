@@ -25,7 +25,7 @@ namespace ThronesOfMyth
         {
             string identity=serverUrl.TrimEnd('/')+"/"+playerId;
             opening.Profile(identity);
-            if(feelProfile!=identity){feelProfile=identity;claimedFeedback.Clear();encounterShown=0;}
+            if(feelProfile!=identity){ResetGuidedTargets();feelProfile=identity;claimedFeedback.Clear();encounterShown=0;}
             if(!worldReady)encounterShown=0;
             if(map.EncounterSerial!=encounterShown)
             {

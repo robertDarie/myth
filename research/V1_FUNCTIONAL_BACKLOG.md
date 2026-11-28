@@ -1,5 +1,24 @@
 # V1 functional backlog
 
+## First-march target recovery — 2026-11-28
+
+First Steps / campaign Go no longer stops on the nearest snapshot node or camp when
+that target fails existing `/march-preview`. Guidance ranks known candidates, keeps
+the first authorized route, explains sealed-gate and unavailable denials, and offers
+Find reachable. Opening combat may reuse Forsaken Search. Remembered resources may
+March & gather under the same server rules. Fog, gates, rewards and schema are
+unchanged. See `research/parity/features/first-march-target-recovery.md` and the
+native QA note in `docs/development-report.md`.
+
+Sole-owner combined replay: two fresh unmodified Greek layouts accepted attacks at
+33.758s / 37.350s with no rejected march orders. The native quest Recall shortcut
+delivered 1440 wood once, retained one report/claim across server restart, and resumed
+the partially completed opening. A separate memory fixture verified blocked primary
+March preflight, explanation, Find reachable and a farther accepted gathering route.
+C#17031 / focused server15 passed. Natural moving-target disappearance and timed
+profile-switch races were not forced in native play. Evidence and remaining checks:
+`docs/qa/FIRST_MARCH_TARGET_RECOVERY_2026-11-28.md`.
+
 ## First Steps guidance repair — 2026-11-28
 
 Native Windows baseline (10:09) and fresh replay verified three presentation gaps:
@@ -8,10 +27,10 @@ lost the campaign handoff. The guide now stays in modal layouts, gathering expla
 delivered progress with a cargo-aware Recall action, and the city shows construction
 progress and completion/continuation. Step-6 guest reconnect resumed without a reset;
 kills, gold and claimed ids were unchanged. C# 17,016 and focused server 11/11 passed;
-Unity build and integration validator passed. Native loaded-cargo Recall is still
-unverified because Go chose a remembered resource across a sealed gate. Next: legal,
-currently actionable guided targets and busy-scout recovery. No balance/reward/schema
-change or new reference parity claim. See `docs/qa/FIRST_STEPS_2026-11-28.md`.
+Unity build and integration validator passed. Native loaded-cargo Recall was blocked
+in that pass by a cross-gate remembered resource; first-march target recovery addresses
+that guidance gap. No balance/reward/schema change or new reference parity claim. See
+`docs/qa/FIRST_STEPS_2026-11-28.md`.
 
 ## Release-candidate package — partial
 

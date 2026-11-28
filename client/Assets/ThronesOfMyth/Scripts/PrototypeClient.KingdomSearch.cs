@@ -37,8 +37,11 @@ namespace ThronesOfMyth
                 }
             }
             GUI.EndScrollView();
-            string sentence = marchPreviewBusy ? "Checking the authorized route…" : marchPreview != null ? marchPreview.message : "Select a target, then right-click again to march.";
-            theme.Text(new Rect(r.x + 8, r.y + 214, r.width - 16, 46), sentence ?? "", theme.Small);
+            bool offerReachable = pendingFindReachable != null && (pendingFindReachable.guide == "gather" || pendingFindReachable.guide == "combat");
+            string sentence = marchPreviewBusy || guideReachableBusy ? "Checking the authorized route…" : marchPreview != null ? marchPreview.message : "Select a target, then right-click again to march.";
+            theme.Text(new Rect(r.x + 8, r.y + 214, r.width - 16, offerReachable ? 28 : 46), sentence ?? "", theme.Small);
+            if (offerReachable && theme.Button(new Rect(r.x + 8, r.y + 242, r.width - 16, 22), "Find reachable", true, !processing && !marchPreviewBusy && !guideReachableBusy))
+                GuideObjective(pendingFindReachable);
         }
         private void CollectKingdomSearch()
         {
@@ -71,7 +74,20 @@ namespace ThronesOfMyth
             if (ownArmy || marker.kind == "city" || marker.kind == "marker") { ActOnSelection(); return; }
             string type = marker.kind == "camp" ? "attack" : marker.kind == "node" ? "gather" : marker.kind == "site" ? "capture" : "";
             if (type.Length == 0) { ActOnSelection(); return; }
-            if (PreviewMatches(type, marker.id, 0, 0)) { if (MarchClick.IssuesOrder(marchPreviewBusy, marchPreview.authorized, true)) { marchPreview = null; marchPreviewKey = ""; ActOnSelection(); } else status = marchPreview.message; return; }
+            if (PreviewMatches(type, marker.id, 0, 0))
+            {
+                if (MarchClick.IssuesOrder(marchPreviewBusy, marchPreview.authorized, true))
+                {
+                    marchPreview = null; marchPreviewKey = ""; ActOnSelection();
+                }
+                else
+                {
+                    string denial = marchPreview != null ? marchPreview.message : "That march is not authorized.";
+                    if (type == "gather" || type == "attack") OfferFindReachable(type, denial);
+                    else status = denial;
+                }
+                return;
+            }
             if (marchPreviewBusy) { status = "Checking the authorized route…"; return; }
             QueueMarchPreview(type, marker.id, 0, 0);
         }
@@ -87,12 +103,12 @@ namespace ThronesOfMyth
         private void QueueMarchPreview(string type, string id, float x, float z) { if (!MarchClickReady()) return; StartCoroutine(FetchMarchPreview(type, id, x, z)); }
         private IEnumerator FetchMarchPreview(string type, string id, float x, float z)
         {
-            int serial = ++marchPreviewSerial; string key = PreviewKey(type, id, x, z); marchPreviewBusy = true; string owner = playerId, origin = serverUrl;
+            int serial = ++marchPreviewSerial; string key = PreviewKey(type, id, x, z); marchPreviewBusy = true; string owner = playerId, origin = serverUrl, army = ActiveArmy?.id;
             string path = "/march-preview?type=" + UnityWebRequest.EscapeURL(type) + "&marchId=" + UnityWebRequest.EscapeURL(ActiveArmy.id) + "&targetId=" + UnityWebRequest.EscapeURL(id ?? "") + "&x=" + x.ToString("0.###", CultureInfo.InvariantCulture) + "&z=" + z.ToString("0.###", CultureInfo.InvariantCulture);
             using (var request = Request(path, "GET"))
             {
                 yield return request.SendWebRequest();
-                if (serial != marchPreviewSerial || owner != playerId || origin != serverUrl) yield break;
+                if (serial != marchPreviewSerial || owner != playerId || origin != serverUrl || army != ActiveArmy?.id) { if(serial==marchPreviewSerial)marchPreviewBusy=false;yield break; }
                 if (request.result == UnityWebRequest.Result.Success) { marchPreview = JsonUtility.FromJson<MarchPreview>(request.downloadHandler.text); marchPreviewKey = key; status = marchPreview != null ? marchPreview.message : "Route preview unavailable."; }
                 else { marchPreview = new MarchPreview { authorized = false, message = DescribeError(request), route = new RoutePoint[0] }; marchPreviewKey = key; status = marchPreview.message; }
             }

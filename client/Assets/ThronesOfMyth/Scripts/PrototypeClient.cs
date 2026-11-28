@@ -527,8 +527,8 @@ namespace ThronesOfMyth
         {
             if (selectedKind == "army") { var enemy = Array.Find(world.armies, a => a.id == selectedId); if (enemy != null && enemy.ownerId != playerId) Send("attack-player", selectedId); }
             if (selectedKind == "stronghold") OpenWarfare(selectedId);
-            if (selectedKind == "camp") Send("attack", selectedId);
-            if (selectedKind == "node") Send("gather", selectedId);
+            if (selectedKind == "camp") TrySelectedMarch("attack", selectedId);
+            if (selectedKind == "node") TrySelectedMarch("gather", selectedId);
             if (selectedKind == "site") { var site = KnownSite(selectedId); if (site != null && site.locked) GuidePage(InterfacePage.Kingdom); else if (site != null && site.unknown) ScoutAt(site.x, site.z); else if(site!=null&&site.kind=="gate")OpenWarfare(site.id);else Send("capture", selectedId); }
             if (selectedId == "city-" + playerId) Send("return");
         }

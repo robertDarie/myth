@@ -1,0 +1,122 @@
+{
+  "timing-results": {
+    "startA": "2026-11-28T12:42:42.052Z",
+    "firstAcceptedMarchA": 33.758,
+    "startB": "2026-11-28T12:48:03.392Z",
+    "firstAcceptedMarchB": 37.35,
+    "rejectedOrdersA": 0,
+    "rejectedOrdersB": 0
+  },
+  "spawn-layouts": [
+    {
+      "run": "fresh-a",
+      "home": [
+        170.35772234992857,
+        220.4713924137046
+      ],
+      "troops": 900
+    },
+    {
+      "run": "fresh-b",
+      "home": [
+        36.712328,
+        205.90456
+      ],
+      "troops": 900
+    }
+  ],
+  "resume-result": {
+    "samePlayer": true,
+    "killsUnchanged": true,
+    "goldUnchanged": true,
+    "sameReportIds": true
+  },
+  "claim-restart-result": {
+    "goldUnchanged": true,
+    "gold": 1945,
+    "claimsUnchanged": true,
+    "woodDelivered": 1440,
+    "deliveryCount": 1,
+    "sameReportIds": true
+  },
+  "cargo-recalled": {
+    "cargo": {
+      "food": 0,
+      "wood": 1440,
+      "stone": 0,
+      "gold": 0,
+      "mana": 0
+    },
+    "trip": "9e08eb46-e312-4f27-890a-d4940d9374f2",
+    "wood": 9986,
+    "time": 246.81886530000025,
+    "state": "Returning",
+    "journeyWood": 0,
+    "reportCount": 1
+  },
+  "delivery-result": {
+    "creditedWood": 1440,
+    "cargoNow": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "gold": 0,
+      "mana": 0
+    },
+    "matchingDeliveryReports": 1,
+    "report": {
+      "time": 248.37492440000028,
+      "id": "9e08eb46-e312-4f27-890a-d4940d9374f2",
+      "type": "gathering",
+      "title": "Gathering delivered",
+      "outcome": "Delivered",
+      "armyId": "9250b0f1-c1f0-4ad0-ad73-d6c8ee4a00b9",
+      "commanderId": "captain",
+      "started": 229.00085030000028,
+      "resources": {
+        "food": 0,
+        "wood": 1440,
+        "stone": 0,
+        "gold": 0,
+        "mana": 0
+      },
+      "lost": {
+        "food": 0,
+        "wood": 0,
+        "stone": 0,
+        "gold": 0,
+        "mana": 0
+      },
+      "sources": [
+        {
+          "nodeId": "frontier-176-208-wood",
+          "name": "Suncrest Grove",
+          "resource": "wood",
+          "x": 171,
+          "z": 211,
+          "amount": 1440
+        }
+      ],
+      "reason": "Manual recall"
+    },
+    "woodNow": 11432,
+    "woodBefore": 9986,
+    "time": 262.87150750000006,
+    "state": "Home"
+  },
+  "sealed-fixture-description": {
+    "blocked": {
+      "id": "frontier-48-208-food",
+      "x": 53,
+      "z": 211,
+      "distance": 117.73929789758941
+    },
+    "allowed": {
+      "id": "frontier-112-112-food",
+      "x": 117,
+      "z": 115,
+      "distance": 118.20008947567565
+    },
+    "scope": "Copied QA world; added only two food memories, cleared scouts and disabled auto exploration; no progression grants or route changes"
+  }
+}
