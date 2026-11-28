@@ -1,5 +1,13 @@
 # V1 functional backlog
 
+## First Steps homecoming and campaign handoff — 2026-11-28
+
+After first-march return, cargo delivery and Citadel→campaign handoff, First Steps
+and the quest HUD name what Reports credited, what to do next, and how to open the
+next chronicle objective (GatheringHint / Claim / Continue campaign). Reuses the
+existing countdown and Reports ledger. Native fresh-guest evidence:
+`docs/qa/FIRST_STEPS_HOMECOMING_HANDOFF_20261128.md`. No balance/reward/schema change.
+
 ## First Steps clear next-action — 2026-11-28
 
 Discover your city no longer auto-completes on city entry. First Steps buttons name

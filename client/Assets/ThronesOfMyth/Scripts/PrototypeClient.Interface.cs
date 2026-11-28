@@ -30,7 +30,15 @@ namespace ThronesOfMyth
             selection=new Rect(card.X,card.Y,card.W,card.H);orders=new Rect(bar.X,bar.Y,bar.W,bar.H);
         }
         private Rect ContextRect { get { SelectionChrome(out var selection,out _); return selection; } }
-        private Rect QuestRect => new Rect(18,150,242,Opening!=null||NextTask(CurrentChapter)?.guide=="gather"?200:142);
+        private Rect QuestRect
+        {
+            get
+            {
+                var task=NextTask(CurrentChapter);
+                bool tall=Opening!=null||FirstSessionGuide.ShowCampaignHandoff(me)||task?.guide=="gather"||task?.canClaim==true;
+                return new Rect(18,150,242,tall?200:142);
+            }
+        }
         private Rect ActivityRect => new Rect(18,112,242,28);
         private Rect CityShortcutRect => new Rect(18,ViewHeight-148,124,44);
         private Rect ZoomControlsRect => new Rect(CityShortcutRect.xMax+8,CityShortcutRect.y,92,44);
@@ -334,7 +342,7 @@ namespace ThronesOfMyth
             theme.OneLine(new Rect(r.x+12,r.yMax-54,126,20),intro!=null?"Suggested next step":task==null?"Open campaign":task.progress+" / "+task.goal+(task.canClaim?" · READY":""),theme.Small);
             if(intro==null)theme.Bar(new Rect(r.x+12,r.yMax-23,126,5),task==null?1:(float)task.progress/Mathf.Max(1,task.goal),MythInterfaceTheme.Gold);
             if(intro!=null)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),OpeningHint(intro),theme.Small);
-            else if(task?.guide=="gather"&&!ready)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),FirstSessionGuide.GatheringHint(task,OwnMarches()),theme.Small);
+            else theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),FirstSessionGuide.CampaignContinueHint(task,OwnMarches(),me?.reports),theme.Small);
             var delivery=intro==null?FirstSessionGuide.DeliveryMarch(task,OwnMarches()):null;
             string action=ready?"Claim":intro!=null?OpeningQuestAction(intro):delivery!=null?(delivery.state=="Returning"?"Returning":"Recall"):task==null?"View":"Go";
             if(theme.Button(new Rect(r.xMax-90,r.yMax-51,78,34),action,ready))

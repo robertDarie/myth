@@ -108,6 +108,36 @@ namespace ThronesOfMyth
                 :"Deliver the "+Carried(delivery,task.targetId)+" "+task.targetId+" aboard your march. Only cargo brought home counts.";
             return "Gather from a "+task.targetId+" site, then Recall to deliver it. Only delivered cargo counts.";
         }
+        // Latest report credit for First Steps / handoff copy. Does not grant rewards; Reports stay the ledger.
+        public static string LatestCredit(IEnumerable<CoreReport> reports)
+        {
+            if(reports==null)return "";
+            CoreReport best=null;
+            foreach(var report in reports)
+            {
+                var amounts=report?.resources;if(amounts==null)continue;
+                if(amounts.gold+amounts.food+amounts.wood+amounts.stone+amounts.mana+amounts.aether<=0)continue;
+                if(best==null||report.time>=best.time)best=report;
+            }
+            return best==null?"":OutcomeSummary.Credited(best.resources);
+        }
+        public static string MarchHomeHint(OpeningCue cue,IEnumerable<CoreReport> reports)
+        {
+            if(cue==null)return "";
+            var credit=LatestCredit(reports);
+            if(cue.Guide=="outcome")return string.IsNullOrEmpty(credit)?cue.Hint:credit+". Open Reports to confirm, then recall home.";
+            if(cue.Guide=="return")return string.IsNullOrEmpty(credit)?cue.Hint:credit+". Recall the patrol; its slot clears on arrival.";
+            return cue.Hint??"";
+        }
+        public static string CampaignContinueHint(JourneyTask task,IEnumerable<ArmyData> marches,IEnumerable<CoreReport> reports)
+        {
+            var credit=LatestCredit(reports);
+            string lead=string.IsNullOrEmpty(credit)?"":credit+". ";
+            if(task==null)return lead+"First Steps complete. Open Campaign to choose your next chronicle.";
+            if(task.canClaim)return lead+"Objective ready · "+(string.IsNullOrEmpty(task.title)?"Claim your reward":task.title)+". Claim it once, then continue.";
+            if(task.guide=="gather")return lead+"Next · "+(string.IsNullOrEmpty(task.title)?"Gather":task.title)+". "+GatheringHint(task,marches);
+            return lead+"Next campaign objective · "+(string.IsNullOrEmpty(task.title)?"Continue":task.title)+". Press Continue campaign to open it.";
+        }
         public OpeningCue Next(ArmyData city,ArmyData army)
         {
             if(city?.journeyCampaign==null||city.journeyCampaign.complete||city.cityLevel>=3||city.kills>=3||OutcomeViewed&&city.kills>0&&city.cityLevel>=2||army==null)return null;

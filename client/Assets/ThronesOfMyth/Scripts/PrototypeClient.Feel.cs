@@ -62,20 +62,28 @@ namespace ThronesOfMyth
             if(!changed)return;
             var next=Opening;
             status=FirstSessionGuide.CompletionToast(completed, next);
+            if(completed.Guide=="outcome")
+            {
+                var credit=FirstSessionGuide.LatestCredit(me?.reports);
+                if(!string.IsNullOrEmpty(credit))status=credit+" · "+status;
+            }
             toastUntil=Time.unscaledTime+6f;
             BattlefieldAudio.UiCue("confirm");
         }
         private bool OpeningPanelGuide => openingEnabled&&(Opening!=null||FirstSessionGuide.ShowCampaignHandoff(me));
         private string OpeningHint(OpeningCue cue)
         {
-            if(cue==null)return "First Steps complete. Continue the Chronicles of the Fallen Gods; rewards are claimed once.";
+            var task=NextTask(CurrentChapter);
+            if(cue==null)return FirstSessionGuide.CampaignContinueHint(task,OwnMarches(),me?.reports);
             if(cue.Guide=="prepare"&&interfacePage==InterfacePage.Formation)return "Your starting troops are ready. Confirm formation below, then choose the guided Forsaken on the map.";
             if(cue.Guide=="city"&&cue.Number==1&&(interfacePage==InterfacePage.City||cityExperience.TargetCity))
                 return "Citadel of Mortals is selected. Press Inspect Citadel to finish this step.";
             if(cue.Guide=="heroes"&&interfacePage==InterfacePage.Heroes)
                 return "Frontier Captain is open. Inspect Rallying Cry, then press Meet the Captain to continue.";
+            if(cue.Guide=="outcome"||cue.Guide=="return")return FirstSessionGuide.MarchHomeHint(cue,me?.reports);
             var job=CityPresentationData.Construction(me,"citadel");
             if(cue.Number==8&&job!=null)return "Citadel upgrade underway · "+Mathf.CeilToInt(job.remaining)+"s remaining. Your builders finish automatically.";
+            if(cue.Number==8&&task!=null)return cue.Hint+" Next chronicle after the age rises: "+task.title+".";
             return cue.Hint;
         }
         private string OpeningAction(OpeningCue cue)
@@ -84,7 +92,7 @@ namespace ThronesOfMyth
             if(cue.Guide=="prepare"&&interfacePage==InterfacePage.Formation)return "Confirm below";
             return FirstSessionGuide.ActionLabel(cue);
         }
-        private string OpeningQuestAction(OpeningCue cue)=>cue==null?"Continue":FirstSessionGuide.ActionLabel(cue,true);
+        private string OpeningQuestAction(OpeningCue cue)=>cue==null?(NextTask(CurrentChapter)?.canClaim==true?"Claim":"Go"):FirstSessionGuide.ActionLabel(cue,true);
         private void ContinueOpeningPanel()
         {
             var cue=Opening;

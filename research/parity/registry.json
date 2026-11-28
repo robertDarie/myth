@@ -71,6 +71,17 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "tests/PresentationContracts/FeelContracts.cs",
+        "research/parity/features/first-steps-homecoming-handoff.md"
+      ],
+      "reason": "2026-11-28 First Steps homecoming/handoff feedback: persistent First Steps and quest-HUD copy names the latest report credit via existing OutcomeSummary, reuses GatheringHint/countdown/Reports, and points Continue campaign / Claim at the next chronicle objective after Citadel 2. No new objective, reward, fog, route, schema or migration. Plan and evidence: research/parity/features/first-steps-homecoming-handoff.md."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/InterfaceLayout.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythInterfaceTheme.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Activity.cs",

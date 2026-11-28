@@ -130,6 +130,28 @@ static class FeelContracts
         check(!FirstSessionGuide.ShowCampaignHandoff(city),"Completed campaign does not resurrect First Steps");
         city.journeyCampaign.complete=false;city.kills=0;
         check(!FirstSessionGuide.ShowCampaignHandoff(city),"Citadel first alone does not falsely complete the battle opening");
+        HomecomingGuidance(check);
+    }
+    static void HomecomingGuidance(Action<bool,string> check)
+    {
+        var reports=new[]{
+            new CoreReport{id="old",type="battle",time=10,resources=new ResourceAmounts{gold=5}},
+            new CoreReport{id="loot",type="gathering",time=20,resources=new ResourceAmounts{wood=40}},
+            new CoreReport{id="empty",type="system",time=30,resources=new ResourceAmounts()}
+        };
+        check(FirstSessionGuide.LatestCredit(reports).Contains("40 wood"),"Homecoming credit prefers the newest non-empty report");
+        check(!FirstSessionGuide.LatestCredit(reports).Contains("5 gold"),"Older battle credit does not override a newer delivery");
+        var outcome=new OpeningCue(6,"Review your victory","Open the victory report.","outcome");
+        check(FirstSessionGuide.MarchHomeHint(outcome,reports).Contains("40 wood")&&FirstSessionGuide.MarchHomeHint(outcome,reports).Contains("Reports"),"Victory guidance names what the march brought home");
+        var recall=new OpeningCue(7,"Return to your civilization","Recall the patrol.","return");
+        check(FirstSessionGuide.MarchHomeHint(recall,reports).Contains("Recall"),"Return guidance keeps the recall action after naming credit");
+        var wood=new JourneyTask{id="gather-wood",title="Gather 40 Wood",guide="gather",targetId="wood",goal=40,progress=0};
+        var cargo=new[]{new ArmyData{id="m",cargo=new ResourceAmounts{wood=40},state="Gathering"}};
+        check(FirstSessionGuide.CampaignContinueHint(wood,cargo,reports).Contains("Deliver")&&FirstSessionGuide.CampaignContinueHint(wood,cargo,reports).Contains("Gather 40 Wood"),"Handoff names the next gather objective and the loaded cargo");
+        wood.progress=40;wood.canClaim=true;
+        var claim=FirstSessionGuide.CampaignContinueHint(wood,cargo,reports);
+        check(claim.Contains("Objective ready")&&claim.Contains("40 wood"),"Returning with a finished objective keeps Claim and the delivered credit");
+        check(FirstSessionGuide.CampaignContinueHint(null,null,null).Contains("Open Campaign"),"Empty handoff still points at Campaign");
     }
     static ArmyData OpeningArmy()=>new ArmyData{x=5,z=5,health=100,maxHealth=100,recovery=0,units=new UnitCounts()};
     static FirstSessionGuide Stored(Dictionary<string,bool> memory,string profile)

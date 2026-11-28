@@ -1,5 +1,17 @@
 # Development report — 2026-11-21
 
+## First Steps homecoming and campaign handoff — 2026-11-28
+
+After first-march return, cargo delivery and Citadel→campaign handoff, First Steps
+and the quest HUD name the latest report credit (`OutcomeSummary.Credited`), the
+next action (Recall / Claim / Go) and the named chronicle objective (GatheringHint
+reuse). Countdown and Reports unchanged. No server mechanics or numbers changed.
+Native Homecoming Guest on port 61882: victory credit, panel-close Recall, mid-return
+restart to Citadel, countdown, handoff, gather delivery Claim, already-complete
+restart. Fresh Handoff on port 61883 through victory credit and Gather 40 wood
+handoff. Evidence: `docs/qa/FIRST_STEPS_HOMECOMING_HANDOFF_20261128.md`.
+Presentation contracts 17,043 passed (Gameplay-feel 127).
+
 ## First Steps clear next-action — 2026-11-28
 
 Fresh guest play showed step 1 auto-completing on city entry with no toast, so the
