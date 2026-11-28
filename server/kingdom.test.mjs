@@ -4,9 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from './testing/legacy-world.mjs';
 import { siteIsOpen, recordKingdomContribution, recordKingdomVictory, tickKingdom, kingdomSnapshot } from './kingdom.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const advance=(w,s)=>{for(let i=0;i<s*10;i++)w.tick(0.1);};
 function setup(){let now=Date.UTC(2026,10,7,12);const w=legacySpawns(new World({now:()=>now})),s=w.join('Founder'),p=w.authenticate(s.token);return {w,p,s,setAge:seconds=>{now=Date.UTC(2026,10,7,12)+seconds*1000;w.snapshot(p.id);}};}
-const cmd=(w,p,type,extra={})=>w.command(p,{type,...extra});
+const cmd=(w,p,type,extra={})=>{if(['move','attack','gather','capture','flag','garrison-join'].includes(type))formMarch(w,p);return w.command(p,{type,...extra});};
 function prepare(e){const {w,p}=e;recordKingdomContribution(w,p,'gather',400);recordKingdomContribution(w,p,'trained',10);p.cityLevel=2;for(let i=0;i<4;i++)recordKingdomVictory(w,'camps');recordKingdomContribution(w,p,'camps',4);tickKingdom(w);}
 
 test('new kingdoms seal military gates and sanctuary while scouts retain physical passage',()=>{
@@ -27,7 +28,7 @@ test('opening times alone or preparation alone cannot unlock gates; actual contr
 });
 
 test('a fresh city prepares kingdom gates through legal gathering, training, upgrade and camp commands',()=>{
- const e=setup(),{w,p}=e;cmd(w,p,'train');cmd(w,p,'train');cmd(w,p,'gather',{targetId:w.nodes[0].id});advance(w,60);cmd(w,p,'return');advance(w,20);cmd(w,p,'gather',{targetId:w.nodes[0].id});advance(w,25);cmd(w,p,'return');advance(w,20);cmd(w,p,'upgrade');advance(w,21);cmd(w,p,'reinforce');
+ const e=setup(),{w,p}=e;cmd(w,p,'train');cmd(w,p,'train');cmd(w,p,'gather',{targetId:w.nodes[0].id});advance(w,60);cmd(w,p,'return');advance(w,20);cmd(w,p,'gather',{targetId:w.nodes[0].id});advance(w,25);cmd(w,p,'return');advance(w,20);cmd(w,p,'upgrade');advance(w,21);formMarch(w,p);if(p.reserveTroops>0||p.reserveMythic>0)cmd(w,p,'reinforce');
  for(let i=0;i<4;i++){cmd(w,p,'move',{x:14,z:10});advance(w,10);cmd(w,p,'attack',{targetId:w.camps[0].id});advance(w,30);cmd(w,p,'return');advance(w,50);}
  assert.equal(w.kingdom.metrics.camps,4);assert.equal(w.kingdom.metrics.trained,10);assert.ok(w.kingdom.metrics.gather>=400);assert.equal(siteIsOpen(w,'gate-east'),false);
  e.setAge(600);assert.equal(siteIsOpen(w,'gate-east'),true);assert.ok(kingdomSnapshot(w,p).stages[1].canClaim);

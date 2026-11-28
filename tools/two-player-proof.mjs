@@ -16,7 +16,8 @@ export async function twoPlayerProof(output=null){
  const get=async p=>{const r=await fetch(url+'/world',{headers:{Authorization:'Bearer '+p.token}});assert.equal(r.status,200);return r.json();};
  const own=(view,p)=>view.players.find(q=>q.id===p.playerId);
  const raw=(p,c,key=randomUUID())=>fetch(url+'/command',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+p.token,'Idempotency-Key':key},body:JSON.stringify(c)});
- const command=async(p,type,extra={})=>{const r=await raw(p,{type,...extra});const data=await r.json();assert.equal(r.status,200,type+': '+JSON.stringify(data));return data;};
+ const ensureFormed=async p=>{const me=app.world.authenticate(p.token);if(me.commanderId&&(me.troops+me.mythic)>0&&me.health>0)return;const units={infantry:0,archers:0,cavalry:0,...(me.reserveUnits||{})};let troops=Object.values(units).reduce((n,v)=>n+v,0);if(troops+(me.reserveMythic||0)<1){units.infantry=1;troops=1;}const hero=me.ownedCommanders.includes('captain')?'captain':me.ownedCommanders[0];const r=await raw(p,{type:'deploy-march',targetId:hero,troops,units,mythic:me.reserveMythic||0});const data=await r.json();assert.equal(r.status,200,'deploy-march: '+JSON.stringify(data));};
+ const command=async(p,type,extra={})=>{if(['move','attack','gather','capture','flag','garrison-join','rally-create','rally-join'].includes(type))await ensureFormed(p);const r=await raw(p,{type,...extra});const data=await r.json();assert.equal(r.status,200,type+': '+JSON.stringify(data));return data;};
  const joinPlayer=async name=>{const r=await fetch(url+'/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,civilization:'greek'})});assert.equal(r.status,201);return r.json();};
  try{
   await start();const a=await joinPlayer('Proof A'),b=await joinPlayer('Proof B'),outsider=await joinPlayer('Privacy observer');

@@ -4,9 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from './testing/legacy-world.mjs';
 import { CHAPTERS, TASKS, refreshJourney, journeySnapshot } from './chapters.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const advance=(w,s)=>{for(let i=0;i<s*10;i++)w.tick(0.1);};
 const setup=()=>{const w=testWorld({random:()=>0}),session=w.join('Founder');return {w,p:w.authenticate(session.token),session};};
-const cmd=(w,p,type,extra={})=>w.command(p,{type,...extra});
+const cmd=(w,p,type,extra={})=>{if(['move','attack','gather','capture','flag','garrison-join'].includes(type))formMarch(w,p);return w.command(p,{type,...extra});};
 const claimReady=(w,p)=>{
  for(let i=0;i<100;i++){
   refreshJourney(w,p);const c=journeySnapshot(w,p).chapters.find(c=>c.id===journeySnapshot(w,p).activeId);if(!c)return;
@@ -53,13 +54,13 @@ test('a fresh city completes the entire opening campaign using legal economy, co
  cmd(w,p,'building-upgrade',{targetId:'farm'});advance(w,25);claimReady(w,p);
  cmd(w,p,'building-upgrade',{targetId:'builders'});advance(w,13);claimReady(w,p);assert.equal(journeySnapshot(w,p).activeId,'echoes');
  cmd(w,p,'building-upgrade',{targetId:'oracle'});advance(w,13);claimReady(w,p);cmd(w,p,'summon',{count:1});claimReady(w,p);
- cmd(w,p,'reinforce');
+ formMarch(w,p);if(p.reserveTroops>0||p.reserveMythic>0)cmd(w,p,'reinforce');
  for(let i=0;i<3;i++){cmd(w,p,'move',{x:14,z:10});advance(w,10);cmd(w,p,'attack',{targetId:w.camps[0].id});advance(w,30);cmd(w,p,'return');advance(w,60);claimReady(w,p);}
  assert.equal(p.questClaimed,true);assert.ok(p.ownedCommanders.includes('atalanta'));assert.equal(journeySnapshot(w,p).activeId,'veil');
  cmd(w,p,'scout-send',{x:30,z:30});advance(w,20);claimReady(w,p);
  cmd(w,p,'building-upgrade',{targetId:'academy'});advance(w,13);cmd(w,p,'research',{targetId:'logistics'});advance(w,13);claimReady(w,p);assert.equal(journeySnapshot(w,p).activeId,'banners');
  cmd(w,p,'mentor-commander',{targetId:'captain'});cmd(w,p,'research',{targetId:'drill'});advance(w,13);claimReady(w,p);
- cmd(w,p,'train');advance(w,9);cmd(w,p,'deploy-march',{targetId:'atalanta',units:{infantry:5,archers:0,cavalry:0},mythic:0});claimReady(w,p);assert.equal(journeySnapshot(w,p).activeId,'dawn');
+ formMarch(w,p);cmd(w,p,'train');advance(w,9);cmd(w,p,'deploy-march',{targetId:'atalanta',units:{infantry:5,archers:0,cavalry:0},mythic:0});claimReady(w,p);assert.equal(journeySnapshot(w,p).activeId,'dawn');
  cmd(w,p,'alliance-create',{name:'First Dawn'});cmd(w,p,'building-upgrade',{targetId:'oathhall'});advance(w,13);claimReady(w,p);
  const build=(x,z)=>{cmd(w,p,'move',{x,z});advance(w,20);cmd(w,p,'flag',{x,z});advance(w,w.flags.at(-1).buildRemaining+0.1);};
  build(5,5);build(12,12);build(20,20);cmd(w,p,'capture',{targetId:'shrine-dawn'});advance(w,30);claimReady(w,p);

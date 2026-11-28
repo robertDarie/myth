@@ -65,5 +65,7 @@ test('fresh-city first session legally builds, trains, assembles, gathers, defea
   const resumed = restored.authenticate(joined.token);
   assert.equal(resumed.cityLevel, 2);
   assert.equal(resumed.kills, 1);
-  assert.equal(resumed.troops, 30);
+  assert.equal(resumed.troops, 0);
+  assert.ok(resumed.reserveTroops >= 1);
+  assert.equal(resumed.commanderId, '');
 });

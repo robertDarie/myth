@@ -76,9 +76,10 @@ test('downtime completes paid jobs and healing, and restarting twice never pays 
   first.save(w); first.close(); now += 60000;
   const next = new KingdomDatabase(path, { now: () => now }), q = next.load().authenticate(s.token);
   assert.equal(q.cityLevel, 2); assert.equal(q.trainingQueue.length, 0); assert.equal(q.healing, null);
-  assert.equal(q.reserveUnits.infantry, 7); assert.equal(q.reserveUnits.archers, 5); const food = q.food; next.close();
+  // Empty founding shells keep starter infantry in reserves; downtime adds the trained batch and healed wounds there.
+  assert.equal(q.reserveUnits.infantry, 27); assert.equal(q.reserveUnits.archers, 5); const food = q.food; next.close();
   const third = new KingdomDatabase(path, { now: () => now }); track(t, () => third.close()); const r = third.load().authenticate(s.token);
-  assert.equal(r.food, food); assert.equal(r.reserveUnits.infantry, 7); assert.equal(third.recovery.elapsedSeconds, 0);
+  assert.equal(r.food, food); assert.equal(r.reserveUnits.infantry, 27); assert.equal(third.recovery.elapsedSeconds, 0);
 });
 test('passive catch-up caps at eight hours, respects ceilings and never pays for a backward clock', () => {
   const at = Date.UTC(2026, 10, 8, 12), w = testWorld({ now: () => at }), s = w.join('Capped'), data = w.toSave();
@@ -139,5 +140,5 @@ test('a hard-killed process retains the committed WAL state and receipt', async 
   const committed = JSON.parse(recovered.db.prepare('SELECT payload FROM kingdom').get().payload);
   assert.equal(committed.world.players[0].food, 150);
   const p = recovered.load().authenticate(session.token);
-  assert.ok(p.food >= 150); assert.equal(p.reserveTroops, 5); assert.equal(p.trainingQueue.length, 0); assert.equal(recovered.receipt('crash-key').digest, 'train');
+  assert.ok(p.food >= 150); assert.equal(p.reserveTroops, 25); assert.equal(p.trainingQueue.length, 0); assert.equal(recovered.receipt('crash-key').digest, 'train');
 });

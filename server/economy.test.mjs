@@ -12,9 +12,10 @@ import {activitySnapshot,recordActivity} from './activity.mjs';
 import {advanceDowntime} from './downtime.mjs';
 import {KingdomDatabase} from './testing/legacy-services.mjs';
 import {closeHttpServer,tempDirectory} from './testing/cleanup.mjs';
+import {formMarch} from './testing/form-march.mjs';
 const date=Date.UTC(2026,10,8,12);
 const setup=()=>{let now=date;const w=legacySpawns(new World({now:()=>now})),session=w.join('Economy');return {w,p:w.authenticate(session.token),session,setNow:n=>now=n};};
-const command=(w,p,type,extra={})=>w.command(p,{type,...extra});
+const command=(w,p,type,extra={})=>{if(['move','attack','gather','capture','flag','garrison-join'].includes(type))formMarch(w,p);return w.command(p,{type,...extra});};
 const advance=(w,s)=>{for(let i=0;i<s*10;i++)w.tick(.1);};
 const reload=(w,session,now=date)=>{const next=World.fromSave(w.toSave(),{now:()=>now});return {w:next,p:next.authenticate(session.token)};};
 const oldSave=()=>JSON.parse(readFileSync(new URL('./testing/fixtures/economy-schema14.json',import.meta.url),'utf8'));
@@ -140,8 +141,12 @@ test('a legal new city earns its first premium and shard commander, deploys it, 
  command(w,p,'upgrade');command(w,p,'train');command(w,p,'train');until(()=>p.cityLevel===2&&!p.trainingQueue.length);command(w,p,'configure-march',{targetId:'captain',units:{infantry:30,archers:0,cavalry:0},mythic:0});
  for(const resource of['wood','food']){const node=w.nodes.find(n=>n.resource===resource&&n.x<20&&n.z<20);command(w,p,'gather',{targetId:node.id});until(()=>p.cargo[resource]>=40);command(w,p,'return');until(()=>!p.deployed);}
  for(const id of['gather-wood','gather-food','train-ten'])command(w,p,'journey-claim',{targetId:id});command(w,p,'chapter-claim',{targetId:'embers'});assert.equal(p.aether,5);assert.equal(p.inventory['warden-echoes-10'],1);
- const preview=w.snapshot(p.id).players[0].journeyCampaign.chapters[0].reward;assert.equal(preview.itemRewards[0].id,'warden-echoes-10');command(w,p,'inventory-use',{targetId:'warden-echoes-10'});command(w,p,'recruit-shards',{targetId:'warden'});command(w,p,'train');until(()=>!p.trainingQueue.length);command(w,p,'deploy-march',{targetId:'warden',troops:5});
- const march=p.marches[0];command(w,p,'move',{marchId:march.id,x:14,z:10});until(()=>!march.target);command(w,p,'return',{marchId:march.id});until(()=>!march.deployed);command(w,p,'move',{x:14,z:10});until(()=>!p.target);command(w,p,'attack',{targetId:w.camps[0].id});until(()=>p.kills>0);assert.equal(p.ap,95);command(w,p,'return');until(()=>!p.deployed);const saved=reload(w,session);assert.equal(saved.p.aether,5);assert.equal(saved.p.ap,95);assert.ok(saved.p.ownedCommanders.includes('warden'));assert.equal(saved.p.inventory['warden-echoes-10'],0);assert.ok(w.time<900);console.log('Automated new-player economy journey: '+w.time.toFixed(1)+' simulated seconds, 5 AP spent, 5 premium Aether earned.');
+ const preview=w.snapshot(p.id).players[0].journeyCampaign.chapters[0].reward;assert.equal(preview.itemRewards[0].id,'warden-echoes-10');command(w,p,'inventory-use',{targetId:'warden-echoes-10'});command(w,p,'recruit-shards',{targetId:'warden'}); command(w,p,'train');until(()=>!p.trainingQueue.length);
+ // After home delivery the primary shell is empty, so the next deploy fills primary rather than creating a secondary.
+ command(w,p,'deploy-march',{targetId:'warden',troops:5});
+ assert.equal(p.commanderId,'warden');assert.equal(p.troops,5);
+ command(w,p,'move',{x:14,z:10});until(()=>!p.target);command(w,p,'return');until(()=>!p.deployed);
+ formMarch(w,p);command(w,p,'move',{x:14,z:10});until(()=>!p.target);command(w,p,'attack',{targetId:w.camps[0].id});until(()=>p.kills>0);assert.equal(p.ap,95);command(w,p,'return');until(()=>!p.deployed);const saved=reload(w,session);assert.equal(saved.p.aether,5);assert.equal(saved.p.ap,95);assert.ok(saved.p.ownedCommanders.includes('warden'));assert.equal(saved.p.inventory['warden-echoes-10'],0);assert.ok(w.time<900);console.log('Automated new-player economy journey: '+w.time.toFixed(1)+' simulated seconds, 5 AP spent, 5 premium Aether earned.');
 });
 test('concurrent premium chest claims grant the authored amount and stored items once',async t=>{
  const app=await http(t),s=await(await app.post('/join',{name:'Premium claimant'})).json(),p=app.world.authenticate(s.token);for(const [key,n]of[['gather',200],['food',120],['trained',10],['scouts',1]])recordActivity(app.world,p,key,n);

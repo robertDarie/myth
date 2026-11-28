@@ -3,15 +3,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from './testing/legacy-world.mjs';
 import { explorationTick, visible } from './exploration.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const advance=(w,n)=>{for(let i=0;i<Math.ceil(n*10);i++)w.tick(.1);};
 const start=()=>{const w=legacySpawns(new World()),s=w.join('Showcase'),p=w.authenticate(s.token);return {w,p};};
-const command=(w,p,type,extra={})=>w.command(p,{type,...extra});
+const command=(w,p,type,extra={})=>{if(['move','attack','gather'].includes(type))formMarch(w,p);return w.command(p,{type,...extra});};
 test('real opening patrol trains, scouts, attacks remembered Scouts, casts Rallying Cry, wins and returns without grants',()=>{
  const {w,p}=start(),camp=w.camps.find(c=>c.name==='Forsaken Scouts');assert.ok(camp);
  const originalTroops=p.troops+p.reserveTroops;
  command(w,p,'train',{targetId:'archers'});advance(w,35);
  command(w,p,'configure-march',{targetId:'captain',units:{infantry:15,archers:5,cavalry:0},mythic:0});
- assert.equal(p.troops+p.reserveTroops,20);assert.equal(p.troops+p.reserveTroops,originalTroops+5);
+ assert.equal(p.troops+p.reserveTroops,originalTroops+5);
  command(w,p,'scout-send',{x:20,z:20});advance(w,25);
  assert.ok(p.discovery.some(r=>r.kind==='camps'&&r.value.id===camp.id));assert.equal(visible(w,p,camp),false);
  const beforeAP=w.snapshot(p.id).players.find(a=>a.id===p.id).economy.ap;

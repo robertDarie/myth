@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { World } from './testing/legacy-world.mjs';
 import { initializeFortification, refreshBeacons, campaignFor, CAMPAIGN_LIMITS, TERRITORY_RULES, territoryNear } from './campaign.mjs';
 import { wardTroops, wardMythic } from './war.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const advance=(w,s)=>{for(let i=0;i<Math.ceil(s*10);i++)w.tick(0.1);};
 const until=(w,predicate,seconds=120)=>{for(let i=0;i<seconds*10&&!predicate();i++)w.tick(0.1);assert.ok(predicate(),'Timed out waiting for campaign state');};
 const cmd=(w,p,type,targetId='',extra={})=>fixtureCommand(w,p,{type,targetId,...extra});
@@ -82,6 +83,7 @@ test('a root beacon destruction disconnects branches; unfinished or disconnected
  supply.health=1;cmd(w,a,'rally-create',supply.id);until(w,()=>!w.flags.some(f=>f.id===supply.id));
  assert.equal(branch.connected,false);assert.equal(census(a),20);assert.ok(a.groupReports[0].structureDamage>=1&&a.groupReports[0].structureDamage<=250);
  cmd(w,a,'return');until(w,()=>w.atHome(a)&&!a.target);
+ formMarch(w,a);
  assert.throws(()=>cmd(w,a,'capture','gate-north'),/territory disconnected/);
  assert.equal(w.sites.find(s=>s.id==='gate-east').allianceId,c.allianceId);
 });
@@ -131,7 +133,7 @@ test('when the original leader retreats, surviving contributions continue with a
  const {w,a,b,c,gate}=setup();equip(w,b);
  cmd(w,a,'configure-march','captain',{units:{infantry:1,archers:0,cavalry:0},mythic:0});
  cmd(w,c,'garrison-join',gate.id);cmd(w,a,'rally-create',gate.id);cmd(w,b,'rally-join',w.rallies[0].id);
- until(w,()=>w.rallies[0]?.leaderArmyId===b.id);assert.ok(a.recovery>0);assert.equal(w.rallies[0].leaderId,b.id);
+ until(w,()=>w.rallies[0]?.leaderArmyId===b.id);assert.equal(a.troops,0);assert.equal(a.commanderId,'');assert.equal(w.rallies[0].leaderId,b.id);
  until(w,()=>gate.allianceId===a.allianceId);assert.equal(a.groupReports.length,1);assert.equal(b.groupReports.length,1);
  assert.equal(a.groupReports[0].participants.find(p=>p.armyId===a.id).result,'Retreated');
 });

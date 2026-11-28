@@ -73,9 +73,10 @@ export function marchCommand(world, p, c, fail) {
   const requireRoute = destination => { if (!route(world, a, destination)) fail('No authorized gate route from this march to that destination.'); };
   if (c.type === 'return') { if(!a.deployed&&world.atHome(a)){a.target=null;a.state='Home';return true;}a.target = { type: 'return', x: p.homeX, z: p.homeZ }; a.state = 'Returning'; a.returnReason='Manual recall'; return true; }
   if (c.type === 'stop') { a.target = null; a.state = 'Idle'; return true; }
-  if (!a.commanderId || (a.troops + a.mythic) < 1) fail('Form a march before issuing field orders.');
-  if (a.health <= 0 || a.recovery > 0) fail('This army is recovering at home.');
-  if(['configure-march','commander','pair-commander','unpair-commander','reinforce','disband-march','equip-relic','unequip-relic'].includes(c.type)&&cargoTotal(a))fail('Return home and deliver cargo before changing this formation.');
+  const homeCompose = ['configure-march','commander','pair-commander','unpair-commander','reinforce','disband-march','equip-relic','unequip-relic'];
+  if (!homeCompose.includes(c.type) && (!a.commanderId || (a.troops + a.mythic) < 1)) fail('Form a march before issuing field orders.');
+  if (!homeCompose.includes(c.type) && (a.health <= 0 || a.recovery > 0)) fail('This army is recovering at home.');
+  if(homeCompose.includes(c.type)&&cargoTotal(a))fail('Return home and deliver cargo before changing this formation.');
   switch (c.type) {
     case 'move':
       if (!point(c)) fail(`Destination must be inside the map (1–${WORLD_SIZE-1}).`);
@@ -118,9 +119,9 @@ export function marchCommand(world, p, c, fail) {
     }
     case 'configure-march': {
       world.requireHome(a);
-      if (a.health + 0.001 < world.stats(a).maxHealth) fail('Recover fully at home before assembling a different formation.');
+      if ((a.troops + a.mythic) > 0 && a.health + 0.001 < world.stats(a).maxHealth) fail('Recover fully at home before assembling a different formation.');
       const chosen = selection(c, fail);
-      withinMarchShare(p, chosen.troops, fail,a.commanderId);
+      withinMarchShare(p, chosen.troops, fail, c.targetId || a.commanderId);
       if (!readyFor(p, a, chosen)) fail('Not enough ready reserves of that troop type.');
       const commanderId = c.targetId || a.commanderId;
       if (commanderId === a.secondaryCommanderId) fail('Unpair this companion before assigning them as primary.');
@@ -129,7 +130,9 @@ export function marchCommand(world, p, c, fail) {
       a.health = world.stats(a).maxHealth; a.rage = 0; a.shield = 0; a.shieldTime = 0; a.state = 'Idle'; return true;
     }
     case 'reinforce': {
-      world.requireHome(a); if (!p.reserveTroops && !p.reserveMythic) fail('No reserves are ready.');
+      world.requireHome(a);
+      if (!a.commanderId || (a.troops + a.mythic) < 1) fail('Form a march before reinforcing.');
+      if (!p.reserveTroops && !p.reserveMythic) fail('No reserves are ready.');
       const cap = marchTroopCap(p,a.commanderId), room = Math.max(0, cap - a.troops);
       if (room === 0 && p.reserveTroops > 0 && !p.reserveMythic) fail(`This march already holds ${cap} mortal troops.`);
       const oldMax = world.stats(a).maxHealth;

@@ -25,7 +25,7 @@ test('a city reading is private, timed, and limited to the real depth', () => {
   assert.equal(a.scouts[0].phase, 'Outbound');
   w.command(a, { type: 'scout-recall', targetId: a.scouts[0].id });advance(w, 20);
   assert.equal(a.reconReports.length, 0);
-  b.homeX = 8.5; b.homeZ = 5;
+  b.homeX = 8.5; b.homeZ = 5; b.x = b.homeX; b.z = b.homeZ; b.deployed = false;
   w.command(a, { type: 'recon-city', targetId: b.id });
   assert.throws(() => w.command(a, { type: 'recon-city', targetId: b.id }), /already deployed/);
   assert.equal(a.reconReports.length, 0);

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { World } from './testing/legacy-world.mjs';
 import { readFileSync } from 'node:fs';
 import { activitySnapshot, recordActivity, recordStrongholdActivity, DAILY_TASKS, ACTIVITY_CHESTS, LOGIN_REWARDS } from './activity.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const expected = JSON.parse(readFileSync(new URL('../research/parity/fixtures/daily-activity.json', import.meta.url), 'utf8'));
 const DAY=86400000;
 const advance=(w,s)=>{for(let i=0;i<s*10;i++)w.tick(0.1);};
@@ -24,9 +25,9 @@ test('daily objectives and chest rewards are explicit; forged counts and repeate
 
 test('a city reaches the final chest through normal repeatable solo play without alliance, training, research or summons',()=>{
  const {w,a}=setup();cmd(w,a,'building-upgrade',{targetId:'oracle'});advance(w,13);cmd(w,a,'temple-offering');
- cmd(w,a,'gather',{targetId:w.nodes[2].id});advance(w,35);cmd(w,a,'return');advance(w,10);
+ formMarch(w,a);cmd(w,a,'gather',{targetId:w.nodes[2].id});advance(w,35);cmd(w,a,'return');advance(w,10);
  cmd(w,a,'scout-send',{x:20,z:20});advance(w,8);
- for(let i=0;i<2;i++){cmd(w,a,'move',{x:14,z:10});advance(w,10);cmd(w,a,'attack',{targetId:w.camps[0].id});advance(w,30);cmd(w,a,'return');advance(w,50);}
+ for(let i=0;i<2;i++){formMarch(w,a);cmd(w,a,'move',{x:14,z:10});advance(w,10);cmd(w,a,'attack',{targetId:w.camps[0].id});advance(w,30);cmd(w,a,'return');advance(w,50);}
  for(const id of['gather','food','scout','camps','patrol','offering'])claim(w,a,id);
  const daily=activitySnapshot(w,a).daily;assert.equal(daily.points,105);assert.ok(daily.chests.every(c=>c.canClaim));assert.equal(a.allianceId,'');assert.equal(a.summonCount,0);assert.equal(a.daily.counters.trained,0);assert.equal(a.daily.counters.helps,0);
  const before=Object.fromEntries(['wood','food','gold','stone','mana','sigils'].map(k=>[k,a[k]]));
@@ -46,7 +47,7 @@ test('passive income, rewards and canceled jobs do not fabricate gathering, trai
 test('scouting counts arrival, patrol excludes scouts, and forced retreats cannot create travel points',()=>{
  const {w,a}=setup();cmd(w,a,'scout-send',{x:30,z:30});advance(w,1);assert.equal(a.daily.counters.scouts,0);assert.equal(a.daily.counters.distance,0);cmd(w,a,'scout-recall',{targetId:a.scouts[0].id});advance(w,5);assert.equal(a.daily.counters.scouts,0);
  cmd(w,a,'scout-send',{x:20,z:20});advance(w,8);assert.equal(a.daily.counters.scouts,1);assert.equal(a.daily.counters.distance,0);
- const camp=w.camps[3];a.x=camp.x-1;a.z=camp.z;a.health=1;cmd(w,a,'attack',{targetId:camp.id});advance(w,0.1);assert.ok(a.recovery>0);assert.equal(a.daily.counters.distance,0);
+ formMarch(w,a);const camp=w.camps[3];a.x=camp.x-1;a.z=camp.z;a.health=1;cmd(w,a,'attack',{targetId:camp.id});advance(w,0.1);assert.equal(a.troops,0);assert.equal(a.commanderId,'');assert.equal(a.daily.counters.distance,0);
 });
 
 test('only successful distinct alliance help contributes to daily and shared assistance',()=>{

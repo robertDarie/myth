@@ -130,7 +130,8 @@ test('higher tiers keep their identity through healing, combat stats, carry and 
   const saved = World.fromSave(w.toSave());
   const q = saved.authenticate(s.token);
   advance(saved, q.healing.duration + 1);
-  assert.equal(q.reserveUnits.titanInfantry, 2);
+  // Defeat dissolves the march: survivors already sit in reserves, healed wounds join them.
+  assert.equal(q.reserveUnits.titanInfantry, 10);
   assert.equal(countOf(q.wounded, 'titanInfantry'), 0);
   command(saved, q, 'train', { targetId: 'bulwarkInfantry' });
   const reloaded = World.fromSave(saved.toSave());

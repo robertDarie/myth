@@ -6,6 +6,7 @@ import { World } from './testing/legacy-world.mjs';
 import { BUILDINGS, TECHNOLOGIES, resourceNodes, SUMMON_RULES } from './city-content.mjs';
 import { buildingCard, technologyCard, capacity, passiveCap } from './city.mjs';
 import { advanceDowntime, OFFLINE_PRODUCTION_CAP } from './downtime.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const advance = (w, seconds) => { for (let i = 0; i < Math.ceil(seconds * 10); i++) w.tick(0.1); };
 const setup = options => { const w = testWorld(options), s = w.join('A'), p = w.authenticate(s.token); for (const id of ['wood', 'food', 'gold', 'stone', 'mana']) p[id] = 10000; return { w, p, s }; };
 const cmd = (w, p, type, targetId, extra = {}) => w.command(p, { type, targetId, ...extra });
@@ -68,6 +69,7 @@ test('passive income pauses at the vault limit without deleting earned wealth; n
   p.wood = passiveCap(p) - 1; advance(w, 6); assert.equal(p.wood, passiveCap(p));
   p.wood = passiveCap(p) + 200; advance(w, 20); assert.equal(p.wood, passiveCap(p) + 200);
   for (const resource of ['stone', 'mana']) {
+    formMarch(w, p);
     const node = w.nodes.find(n => n.resource === resource); p.x = node.x; p.z = node.z;
     const amount = p[resource]; cmd(w, p, 'gather', node.id); advance(w, 3); cmd(w,p,'return'); advance(w,20); assert.ok(p[resource] > amount);
   }
@@ -148,7 +150,8 @@ test('forging has its own saved lane and relics must be equipped at home', () =>
   p.x = 30; p.z = 20; cmd(w, p, 'craft', 'aegis'); advance(w, 5);
   const restored = World.fromSave(w.toSave()), q = restored.authenticate(s.token); advance(restored, 11);
   assert.ok(q.ownedRelics.includes('aegis')); assert.throws(() => cmd(restored, q, 'equip-relic', 'aegis'), /home/);
-  q.x = q.homeX; q.z = q.homeZ; const before = restored.stats(q).maxHealth;
+  q.x = q.homeX; q.z = q.homeZ; advance(restored, 0.1); formMarch(restored, q);
+  const before = restored.stats(q).maxHealth;
   cmd(restored, q, 'equip-relic', 'aegis'); assert.ok(restored.stats(q).maxHealth > before);
   assert.throws(() => cmd(restored, q, 'craft', 'aegis'), /already/);
 });

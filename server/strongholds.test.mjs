@@ -8,6 +8,7 @@ import { World } from './testing/legacy-world.mjs';
 import { campaignFor } from './campaign.mjs';
 import { wardTroops } from './war.mjs';
 import { STRONGHOLD_RULES } from './strongholds.mjs';
+import { formMarch } from './testing/form-march.mjs';
 const advance=(w,s)=>{for(let i=0;i<s*10;i++)w.tick(0.1);};
 const until=(w,test,seconds=150)=>{for(let i=0;i<seconds*10&&!test();i++)w.tick(0.1);assert.ok(test(),'Timed out');};
 const cmd=(w,p,type,targetId='',extra={})=>fixtureCommand(w,p,{type,targetId,...extra});
@@ -18,7 +19,7 @@ function setup(){
  cmd(w,a,'alliance-create','',{name:'Dawn'});cmd(w,b,'alliance-join',a.allianceId);
  return {w,a,b,c,sessions,t:w.strongholds[0]};
 }
-const rally=(w,a,b,t)=>{cmd(w,a,'rally-create',t.id,{count:10});cmd(w,b,'rally-join',w.rallies[0].id);};
+const rally=(w,a,b,t)=>{formMarch(w,a);formMarch(w,b);cmd(w,a,'rally-create',t.id,{count:10});cmd(w,b,'rally-join',w.rallies[0].id);};
 
 test('strongholds are rally-only, require allied commitments and cancel underfilled departures without wounds or rewards',()=>{
  const {w,a,b,c,t}=setup(),before=census(a);assert.throws(()=>cmd(w,a,'attack',t.id),/Camp/);assert.throws(()=>cmd(w,a,'capture',t.id));assert.throws(()=>cmd(w,a,'garrison-join',t.id),/held/);
@@ -35,7 +36,7 @@ test('two allied marches defeat guards then walls with reconciled reports, conse
  assert.equal(report.participants.reduce((n,e)=>n+e.damageDealt,0),report.npcDamageTaken);assert.equal(report.participants.reduce((n,e)=>n+e.damageTaken,0),report.npcDamageDealt);
  assert.equal(report.rewards.reduce((n,e)=>n+e.xp,0),t.xp);assert.equal(a.heroRecords.captain.xp+b.heroRecords.captain.xp-xp.reduce((n,x)=>n+x,0),t.xp);
  assert.equal(a.groupReports.length,1);assert.equal(b.groupReports.length,1);assert.equal(c.groupReports.length,0);assert.equal(a.target.type,'return');assert.equal(b.target.type,'return');
- advance(w,20);assert.equal(a.strongholdVictories,1);assert.equal(a.groupReports.length,1);assert.throws(()=>cmd(w,a,'rally-create',t.id),/unavailable/);
+ advance(w,20);assert.equal(a.strongholdVictories,1);assert.equal(a.groupReports.length,1);formMarch(w,a);assert.throws(()=>cmd(w,a,'rally-create',t.id),/unavailable/);
  assert.doesNotThrow(()=>World.fromSave(w.toSave()));
 });
 
@@ -93,11 +94,11 @@ test('malformed stronghold state, generations and reward ledgers are rejected ra
 });
 
 test('ordinary members can lead PvE rallies, while higher tiers enforce gate access and stronger armies',()=>{
- const {w,a,b,t}=setup();cmd(w,b,'rally-create',t.id);cmd(w,a,'rally-join',w.rallies[0].id);cmd(w,b,'rally-leave');advance(w,5);
- const tier2=w.strongholds.find(t=>t.tier===2);assert.throws(()=>cmd(w,a,'rally-create',tier2.id),/route locked|authorized gate route/);
+ const {w,a,b,t}=setup();formMarch(w,a);formMarch(w,b);cmd(w,b,'rally-create',t.id);cmd(w,a,'rally-join',w.rallies[0].id);cmd(w,b,'rally-leave');advance(w,5);
+ formMarch(w,a);const tier2=w.strongholds.find(t=>t.tier===2);assert.throws(()=>cmd(w,a,'rally-create',tier2.id),/route locked|authorized gate route/);
  for(const s of w.sites.filter(s=>s.kind==='gate'))s.allianceId=a.allianceId;
  // A larger formation demonstrates that tier 2 is winnable rather than just a larger UI number.
- for(const p of[a,b]){p.units.infantry=40;p.troops=40;p.health=w.stats(p).maxHealth;}
+ for(const p of[a,b]){formMarch(w,p);p.units.infantry=40;p.troops=40;p.health=w.stats(p).maxHealth;}
  rally(w,a,b,tier2);until(w,()=>tier2.respawn>0);assert.equal(a.groupReports[0].tier,2);assert.equal(a.groupReports[0].npcDamageTaken,tier2.maxGuardHealth);assert.equal(a.groupReports[0].structureDamage,tier2.maxHealth);
 });
 
@@ -122,10 +123,11 @@ test('HTTP stronghold rallies reward only authenticated contributors and keep pr
 });
 
 test('a withdrawn extra march can disband while its historical contribution remains safely restorable',()=>{
- const {w,a,b,t}=setup();cmd(w,a,'unlock-commander','warden');cmd(w,a,'train');advance(w,9);cmd(w,a,'deploy-march','warden',{units:{infantry:5,archers:0,cavalry:0},mythic:0});const extra=a.marches[0];
+ const {w,a,b,t}=setup();formMarch(w,a);cmd(w,a,'unlock-commander','warden');cmd(w,a,'train');advance(w,9);cmd(w,a,'deploy-march','warden',{units:{infantry:5,archers:0,cavalry:0},mythic:0});const extra=a.marches[0];
  const stats=w.stats.bind(w);w.stats=actor=>({...stats(actor),damage:1,maxHealth:1000,mitigation:1,pve:1,heal:0});for(const actor of w.armies())actor.health=1000;
- rally(w,a,b,t);cmd(w,a,'rally-join',w.rallies[0].id,{marchId:extra.id});until(w,()=>w.sieges.length>0);cmd(w,a,'rally-leave','',{marchId:extra.id});advance(w,15);
- assert.equal(extra.target,null);cmd(w,a,'disband-march','',{marchId:extra.id});assert.equal(w.army(extra.id),undefined);assert.equal(w.sieges.length,1);
+ rally(w,a,b,t);cmd(w,a,'rally-join',w.rallies[0].id,{marchId:extra.id});until(w,()=>w.sieges.length>0);cmd(w,a,'rally-leave','',{marchId:extra.id});
+ // Withdraw sends the secondary home; arrival dissolves it instead of leaving a draft to disband.
+ until(w,()=>!w.army(extra.id));assert.equal(w.sieges.length,1);
  const restored=World.fromSave(w.toSave());assert.equal(restored.sieges.length,0);const report=restored.players.get(a.id).groupReports[0];assert.equal(report.outcome,'Interrupted by restart');assert.equal(report.participants.find(e=>e.armyId===extra.id).result,'Withdrawn');assert.equal(report.rewards.length,0);
 });
 
