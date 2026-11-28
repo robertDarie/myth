@@ -85,6 +85,7 @@ test('garrisons and rally centers obey the same gate corridors as ordinary march
  cmd(w,p,'garrison-leave');advance(w,60);assert.ok(w.atHome(p));
  cmd(w,enemy,'alliance-create',{name:'Rival'});target.allianceId=enemy.allianceId;
  w.flags.push({id:'forward-supply',allianceId:p.allianceId,x:49,z:48,health:250,maxHealth:250,isRoot:true,buildRemaining:0,connected:true});
+ if(!p.commanderId||(p.troops+p.mythic)<1||p.health<=0){const troops=Math.max(1,p.reserveTroops||1);cmd(w,p,'deploy-march',{targetId:'captain',troops,units:{infantry:troops,archers:0,cavalry:0},mythic:0});}
  cmd(w,p,'rally-create',{targetId:target.id});crossings=[];last={x:p.x,z:p.z};
  for(let i=0;i<1200&&!w.sieges.length;i++){w.tick(0.1);if((last.x>40)!==(p.x>40))crossings.push(p.z);if((last.z>40)!==(p.z>40))crossings.push(p.x);last={x:p.x,z:p.z};}
  assert.equal(w.sieges.length,1);assert.equal(crossings.length,2);for(const at of crossings)assert.ok(Math.min(Math.abs(at-20),Math.abs(at-60))<0.001);

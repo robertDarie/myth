@@ -2,6 +2,7 @@ import { legacySpawns } from './testing/kingdom-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from './testing/legacy-world.mjs';
+import { formMarch } from './testing/form-march.mjs';
 
 // No rich-player fixtures, teleports, fabricated troops, forced wins or changed tuning.
 test('fresh-city first session legally builds, trains, assembles, gathers, defeats a real camp and returns', () => {
@@ -21,13 +22,20 @@ test('fresh-city first session legally builds, trains, assembles, gathers, defea
   command('configure-march', { targetId: 'captain', units: { infantry: 30, archers: 0, cavalry: 0 }, mythic: 0 });
   assert.equal(p.troops, 30);
   const progress = id => w.snapshot(p.id).players.find(x => x.id === p.id).journeyCampaign.chapters.flatMap(c => c.tasks).find(t => t.id === id).progress;
+  const ensureFormed = () => {
+    if (p.commanderId && (p.troops + p.mythic) > 0 && p.health > 0) return;
+    const troops = Math.min(30, Math.max(1, p.reserveTroops || 1));
+    command('deploy-march', { targetId: 'captain', troops, units: { infantry: troops, archers: 0, cavalry: 0 }, mythic: 0 });
+  };
   for (const resource of ['wood', 'food']) {
+    ensureFormed();
     const node = w.nodes.find(n => n.resource === resource && n.x < 40 && n.z < 40);
     command('gather', { targetId: node.id });
     until(() => p.cargo[resource]>=40);
     command('return');until(()=>!p.deployed);
     assert.ok(progress('gather-'+resource)>=40);
   }
+  ensureFormed();
   const camp = w.camps.find(c => c.level === 1 && c.health > 0);
   const attackBefore = p.attackSequence ?? 0;
   command('move',{x:camp.x-5,z:camp.z});until(()=>!p.target);

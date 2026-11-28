@@ -85,6 +85,7 @@ test('reference quotes train each class once, and promotion keeps the count thro
   const w = new ProductionWorld();
   const session = w.join('Muster');
   const p = w.authenticate(session.token);
+  const foundingInfantry = p.reserveUnits.infantry || 0;
   const resources = () => ({ food: p.food, wood: p.wood, gold: p.gold, stone: p.stone });
   const census = () => troopCensus(p).total;
   const stock = resources();
@@ -137,10 +138,10 @@ test('reference quotes train each class once, and promotion keeps the count thro
   const head = q.trainingQueue[0];
   loaded.cityTick(q, head.duration);
   assert.equal(q.trainingQueue.length, 2);
-  assert.equal(q.reserveUnits.infantry, 100);
+  assert.equal(q.reserveUnits.infantry, foundingInfantry + 100);
   assert.equal(troopCensus(q).total, before + 300);
   loaded.cityTick(q, 1);
-  assert.equal(q.reserveUnits.infantry, 100);
+  assert.equal(q.reserveUnits.infantry, foundingInfantry + 100);
   assert.equal(q.trainingQueue[0].targetId, 'archers');
   const cancel = q.trainingQueue.find(job => job.targetId === 'cavalry');
   const refundFood = q.food, refundWood = q.wood;
@@ -150,7 +151,7 @@ test('reference quotes train each class once, and promotion keeps the count thro
   assert.equal(q.trainingQueue.some(job => job.id === cancel.id), false);
   assert.throws(() => loaded.command(q, { type: 'cancel-job', targetId: cancel.id }));
   assert.equal(q.food, refundFood + cancel.cost.food);
-  assert.equal(q.reserveUnits.infantry, 100);
+  assert.equal(q.reserveUnits.infantry, foundingInfantry + 100);
   while (p.trainingQueue.length) w.command(p, { type: 'cancel-job', targetId: p.trainingQueue.at(-1).id });
   p.buildings.barracks = 2; p.buildings.academy = 2; p.technologies.drill = 1; p.technologies.veterans = 1;
   p.reserveTroops = 100; p.reserveUnits = { infantry: 100, archers: 0, cavalry: 0 };
