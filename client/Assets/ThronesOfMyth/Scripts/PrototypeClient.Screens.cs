@@ -587,10 +587,11 @@ namespace ThronesOfMyth
                 if(!SelectionForcedClosed&&theme.Button(new Rect(r.xMax-34,r.y+6,26,32),"+"))selectionDockCollapsed=false;
                 return;
             }
-            theme.Panel(r); theme.Icon(new Rect(r.x + 12, r.y + 28, 28, 28), emblem, MythInterfaceTheme.Gold);
-            theme.OneLine(new Rect(r.x + 46, r.y + 8, r.width-112, 24), title, theme.Heading);
-            if(passContext)theme.Text(new Rect(r.x+12,r.y+46,r.width-24,InterfaceLayout.ContextDescriptionHeight(true)),subtitle,theme.Small);
-            else theme.OneLine(new Rect(r.x + 46, r.y + 36, r.width-58, 22), subtitle, theme.Small);
+            theme.Panel(r); theme.Icon(new Rect(r.x + 10, r.y + 22, 24, 24), emblem, MythInterfaceTheme.Gold);
+            theme.OneLine(new Rect(r.x + 40, r.y + 6, r.width-108, 20), title, theme.Heading);
+            string route=marchPreviewBusy||guideReachableBusy?"Checking route…":marchPreview!=null?marchPreview.message:subtitle;
+            if(passContext)theme.Text(new Rect(r.x+10,r.y+40,r.width-20,InterfaceLayout.ContextDescriptionHeight(true)),subtitle,theme.Small);
+            else theme.OneLine(new Rect(r.x + 40, r.y + 28, r.width-52, 18), string.IsNullOrEmpty(route)?subtitle:route, theme.Small);
             if(camp!=null)theme.Hint(new Rect(r.x+46,r.y+36,r.width-58,28),camp.enemyTroops.ToString("N0")+" enemy mortals · T"+camp.enemyTier+" · "+camp.health.ToString("N0")+" / "+camp.maxHealth.ToString("N0")+" health. Recommendations vary with commanders, talents and research.");
             if (health >= 0) theme.Bar(new Rect(r.x + 12, r.y + InterfaceLayout.ContextHealthY(passContext), r.width-24, 5), health, camp != null ? MythInterfaceTheme.Red : MythInterfaceTheme.Teal);
             bool readMarch = army != null && army.ownerId != playerId && (string.IsNullOrEmpty(me.allianceId) || army.allianceId != me.allianceId) && army.deployed && !army.protectedField;

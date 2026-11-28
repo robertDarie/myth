@@ -7,7 +7,7 @@ namespace ThronesOfMyth
 {
     public sealed partial class PrototypeClient
     {
-        private Rect KingdomSearchRect => new Rect(ViewWidth - 430, 112, 214, 268);
+        private Rect KingdomSearchRect => WorldToolBodyRect;
         private int kingdomSearchCategory;
         private Vector2 kingdomSearchScroll;
         private MarchPreview marchPreview;
@@ -21,9 +21,11 @@ namespace ThronesOfMyth
         {
             var r = KingdomSearchRect;
             theme.Panel(r);
-            if (theme.Button(new Rect(r.x + 8, r.y + 8, r.width - 16, 26), KingdomSearchNames[kingdomSearchCategory])) { kingdomSearchCategory = (kingdomSearchCategory + 1) % KingdomSearchNames.Length; kingdomSearchScroll = Vector2.zero; }
+            if (theme.Button(new Rect(r.x + 8, r.y + 6, r.width - 16, 24), KingdomSearchNames[kingdomSearchCategory])) { kingdomSearchCategory = (kingdomSearchCategory + 1) % KingdomSearchNames.Length; kingdomSearchScroll = Vector2.zero; }
             CollectKingdomSearch();
-            var list = new Rect(r.x + 8, r.y + 40, r.width - 16, 168);
+            bool offerReachable = pendingFindReachable != null && (pendingFindReachable.guide == "gather" || pendingFindReachable.guide == "combat");
+            float footer = offerReachable ? 56 : 34;
+            var list = new Rect(r.x + 8, r.y + 34, r.width - 16, Mathf.Max(48, r.height - 42 - footer));
             kingdomSearchScroll = GUI.BeginScrollView(list, kingdomSearchScroll, new Rect(0, 0, list.width - 18, Mathf.Max(list.height, kingdomHits.Count * 36)));
             if (kingdomHits.Count == 0) theme.Text(new Rect(0, 0, list.width - 18, 48), "Nothing in this list is on your map yet. Scout farther, or choose another category.", theme.Small);
             for (int i = 0; i < kingdomHits.Count; i++)
@@ -37,10 +39,9 @@ namespace ThronesOfMyth
                 }
             }
             GUI.EndScrollView();
-            bool offerReachable = pendingFindReachable != null && (pendingFindReachable.guide == "gather" || pendingFindReachable.guide == "combat");
             string sentence = marchPreviewBusy || guideReachableBusy ? "Checking the authorized route…" : marchPreview != null ? marchPreview.message : "Select a target, then right-click again to march.";
-            theme.Text(new Rect(r.x + 8, r.y + 214, r.width - 16, offerReachable ? 28 : 46), sentence ?? "", theme.Small);
-            if (offerReachable && theme.Button(new Rect(r.x + 8, r.y + 242, r.width - 16, 22), "Find reachable", true, !processing && !marchPreviewBusy && !guideReachableBusy))
+            theme.OneLine(new Rect(r.x + 8, r.yMax - footer, r.width - 16, 16), sentence ?? "", theme.Small);
+            if (offerReachable && theme.Button(new Rect(r.x + 8, r.yMax - 28, r.width - 16, 22), "Find reachable", true, !processing && !marchPreviewBusy && !guideReachableBusy))
                 GuideObjective(pendingFindReachable);
         }
         private void CollectKingdomSearch()

@@ -19,7 +19,8 @@ namespace ThronesOfMyth
         private float ViewWidth => Screen.width / Mathf.Max(0.01f, InterfaceScale);
         private float ViewHeight => Screen.height / Mathf.Max(0.01f, InterfaceScale);
         private Rect WindowRect => new Rect((ViewWidth - Mathf.Min(1320, ViewWidth - 72)) / 2, 112, Mathf.Min(1320, ViewWidth - 72), ViewHeight - 204);
-        private Rect MinimapRect => new Rect(ViewWidth - 202, ViewHeight-94-InterfaceLayout.MinimapHeight(ViewHeight),184,InterfaceLayout.MinimapHeight(ViewHeight));
+        private Rect U(UiRect r)=>new Rect(r.X,r.Y,r.W,r.H);
+        private Rect MinimapRect => U(InterfaceLayout.Minimap(ViewWidth,ViewHeight));
         private bool PassContext => world!=null&&!string.IsNullOrEmpty(selectedId)&&KnownSite(selectedId)?.kind=="gate";
         private bool MarchDeployed => ActiveArmy!=null&&ActiveArmy.deployed;
         private bool SelectionForcedClosed => !InterfaceLayout.SelectionFits(ViewWidth,ViewHeight,PassContext,false,MarchDeployed);
@@ -30,22 +31,27 @@ namespace ThronesOfMyth
             selection=new Rect(card.X,card.Y,card.W,card.H);orders=new Rect(bar.X,bar.Y,bar.W,bar.H);
         }
         private Rect ContextRect { get { SelectionChrome(out var selection,out _); return selection; } }
-        private Rect QuestRect
+        private bool QuestTall
         {
             get
             {
                 var task=NextTask(CurrentChapter);
-                bool tall=Opening!=null||FirstSessionGuide.ShowCampaignHandoff(me)||task?.guide=="gather"||task?.canClaim==true;
-                return new Rect(18,150,242,tall?200:142);
+                return Opening!=null||FirstSessionGuide.ShowCampaignHandoff(me)||task?.guide=="gather"||task?.canClaim==true;
             }
         }
-        private Rect ActivityRect => new Rect(18,112,242,28);
-        private Rect CityShortcutRect => new Rect(18,ViewHeight-148,124,44);
+        private Rect QuestRect => U(InterfaceLayout.QuestCard(QuestTall));
+        private Rect ActivityRect => U(InterfaceLayout.ActivityRect);
+        private Rect CityShortcutRect => new Rect(InterfaceLayout.ChromeX,ViewHeight-InterfaceLayout.FloorControlsH+4,124,44);
         private Rect ZoomControlsRect => new Rect(CityShortcutRect.xMax+8,CityShortcutRect.y,92,44);
-        private Rect NotificationRect => interfacePage==InterfacePage.World||LoadingActive||pendingOrder!=null?new Rect((ViewWidth-560)/2,108,560,88):new Rect(WindowRect.x+24,WindowRect.yMax-42,Mathf.Min(640,WindowRect.width-48),34);
-        private float MarchStep => InterfaceLayout.MarchStep;
-        private Rect MarchRail => new Rect(ViewWidth-232,112,InterfaceLayout.RailWidth,32+5*MarchStep);
-        private Rect ForsakenSearchRect => new Rect(MarchRail.x, InterfaceLayout.MarchTop + 5 * MarchStep + 8, 214, 96);
+        private Rect NotificationRect => interfacePage==InterfacePage.World||LoadingActive||pendingOrder!=null?new Rect((ViewWidth-520)/2,InterfaceLayout.HudHeight+4,520,72):new Rect(WindowRect.x+24,WindowRect.yMax-42,Mathf.Min(640,WindowRect.width-48),34);
+        private int VisibleMarchRows => InterfaceLayout.VisibleMarchRows(me?.marchSlots??0,OwnMarches().Count);
+        private bool ShowLockedMarchSummary => InterfaceLayout.ShowLockedSummary(me?.marchSlots??0);
+        private float WorldToolTop => InterfaceLayout.ToolTop(ViewWidth,VisibleMarchRows,ShowLockedMarchSummary);
+        private Rect MarchRail => U(InterfaceLayout.RightRail(ViewWidth,ViewHeight));
+        private Rect WorldToolTabsRect => U(InterfaceLayout.ToolTabs(ViewWidth,WorldToolTop));
+        private Rect WorldToolBodyRect => U(InterfaceLayout.ToolBody(ViewWidth,ViewHeight,WorldToolTop));
+        private Rect ForsakenSearchRect => WorldToolBodyRect;
+        private int worldToolTab; // 0 Sites · 1 Forsaken
         private int seenForsakenSearch = -1;
         private string hoveredTooltip="";
         private readonly TooltipSession tooltips=new TooltipSession();
@@ -87,16 +93,16 @@ namespace ThronesOfMyth
         {
             if (LoadingActive || cityExperience.BlocksWorld || string.IsNullOrEmpty(token) || interfacePage != InterfacePage.World) return true;
             var p = new Vector2(screenPoint.x / InterfaceScale, (Screen.height - screenPoint.y) / InterfaceScale);
-            if (p.y < InterfaceLayout.HudHeight || p.y > ViewHeight - 84) return true;
+            if (p.y < InterfaceLayout.HudHeight || p.y > ViewHeight - InterfaceLayout.BottomNavH) return true;
             if(NotificationVisible&&NotificationRect.Contains(p))return true;
             if(ActivityRect.Contains(p))return true;
             if(!compactHud)
             {
                 if(QuestRect.Contains(p))return true;
                 int jobs=(HasJob(me?.construction)?1:0)+(HasJob(me?.secondConstruction)?1:0)+(HasJob(me?.research)?1:0);
-                if(jobs>0&&new Rect(18,QuestRect.yMax+10,242,jobs*52-6).Contains(p))return true;
+                if(jobs>0&&new Rect(InterfaceLayout.ChromeX,QuestRect.yMax+8,InterfaceLayout.QuestWidth,jobs*44-4).Contains(p))return true;
             }
-            if(MarchRail.Contains(p)||ForsakenSearchRect.Contains(p)||KingdomSearchRect.Contains(p)||MinimapRect.Contains(p)||ActiveArmy!=null&&ActiveArmy.deployed&&MarchOrdersRect.Contains(p))return true;
+            if(MarchRail.Contains(p)||WorldToolTabsRect.Contains(p)||WorldToolBodyRect.Contains(p)||MinimapRect.Contains(p)||ActiveArmy!=null&&ActiveArmy.deployed&&MarchOrdersRect.Contains(p))return true;
             if(!string.IsNullOrEmpty(selectedId)&&ContextRect.Contains(p))return true;
             return CityShortcutRect.Contains(p)||ZoomControlsRect.Contains(p);
         }
@@ -232,9 +238,9 @@ namespace ThronesOfMyth
                     if (interfacePage == InterfacePage.City && cityModelView && !me.IsReferenceQa) DrawImmersiveCity();
                     else if (interfacePage == InterfacePage.World && !cityExperience.BlocksWorld)
                     {
-                        DrawQuestHud(); DrawMarchHud(); DrawForsakenSearch(); DrawKingdomSearch(); DrawKingdomMinimap(); DrawContextActions();DrawMarchOrders();
+                        DrawQuestHud(); DrawMarchHud(); DrawWorldToolRail(); DrawKingdomMinimap(); DrawContextActions();DrawMarchOrders();
                         if (theme.Button(CityShortcutRect, "City [C]", true)) OpenInterface(InterfacePage.City);
-                        theme.OneLine(new Rect(18,ViewHeight-194,360,24),kingdomName,theme.Eyebrow);
+                        theme.OneLine(new Rect(InterfaceLayout.ChromeX,ViewHeight-InterfaceLayout.FloorControlsH-18,360,18),kingdomName,theme.Eyebrow);
                     }
                     else if(interfacePage!=InterfacePage.World)DrawInterfaceWindow();
                     DrawBottomNavigation();
@@ -306,107 +312,128 @@ namespace ThronesOfMyth
         private void DrawTopHud()
         {
             MythInterfaceTheme.Fill(new Rect(0,0,ViewWidth,InterfaceLayout.HudHeight),new Color(.025f,.055f,.075f,.78f));
-            var profile=new Rect(18,16,236,62);theme.Panel(profile);
-            theme.Circle(new Rect(29,25,44,44),MythInterfaceTheme.Gold);theme.Circle(new Rect(31,27,40,40),new Color(.09f,.17f,.20f));theme.Icon(new Rect(40,36,23,23),"citadel",MythInterfaceTheme.Cream);
-            theme.OneLine(new Rect(85,22,157,23),me==null?"THRONES OF MYTH":me.name,theme.Heading);
-            theme.OneLine(new Rect(85,49,157,19),me==null?"Age of Fallen Gods":me.ageName+" · Citadel "+me.cityLevel,theme.Small);
+            var profile=U(InterfaceLayout.ProfileRect);theme.Panel(profile);
+            theme.Circle(new Rect(profile.x+8,profile.y+6,36,36),MythInterfaceTheme.Gold);theme.Circle(new Rect(profile.x+10,profile.y+8,32,32),new Color(.09f,.17f,.20f));theme.Icon(new Rect(profile.x+16,profile.y+14,20,20),"citadel",MythInterfaceTheme.Cream);
+            theme.OneLine(new Rect(profile.x+52,profile.y+6,profile.width-60,20),me==null?"THRONES OF MYTH":me.name,theme.Heading);
+            theme.OneLine(new Rect(profile.x+52,profile.y+26,profile.width-60,16),me==null?"Age of Fallen Gods":me.ageName+" · Citadel "+me.cityLevel,theme.Small);
             if(me!=null)
             {
-                var ids=resourceIds;var names=resourceNames;
-                float width=Mathf.Min(126,(ViewWidth-436)/7-6);
-                for(int i=0;i<ids.Length;i++)
+                var strip=U(InterfaceLayout.ResourceStrip(ViewWidth));
+                float cell=strip.width/resourceIds.Length;
+                for(int i=0;i<resourceIds.Length;i++)
                 {
-                    var rect=new Rect(266+i*(width+6),20,width,54);theme.Panel(rect,false,true);
-                    theme.Icon(new Rect(rect.x+9,rect.y+18,19,22),ids[i],i==4?new Color(.70f,.60f,.95f):MythInterfaceTheme.Gold);
-                    theme.OneLine(new Rect(rect.x+36,rect.y+4,width-43,18),names[i],theme.Eyebrow);
-                    theme.OneLine(new Rect(rect.x+36,rect.y+23,width-43,27),ShortNumber(ResourceValue(ids[i])),theme.Number);
-                    theme.Hint(rect,ResourceValue(ids[i]).ToString("N0")+" "+names[i].ToLowerInvariant()+"\n"+InterfaceLayout.ResourceHint(ids[i]));if(GUI.Button(rect,GUIContent.none,GUIStyle.none))OpenInterface(i>=5?InterfacePage.Temple:InterfacePage.Market);
+                    var rect=new Rect(strip.x+i*cell,strip.y,cell-2,strip.height);
+                    theme.Icon(new Rect(rect.x+2,rect.y+5,14,16),resourceIds[i],i==4?new Color(.70f,.60f,.95f):MythInterfaceTheme.Gold);
+                    theme.OneLine(new Rect(rect.x+18,rect.y+4,rect.width-20,20),ShortNumber(ResourceValue(resourceIds[i])),theme.Number);
+                    theme.Hint(rect,ResourceValue(resourceIds[i]).ToString("N0")+" "+resourceNames[i].ToLowerInvariant()+"\n"+InterfaceLayout.ResourceHint(resourceIds[i]));
+                    if(GUI.Button(rect,GUIContent.none,GUIStyle.none))OpenInterface(i>=5?InterfacePage.Temple:InterfacePage.Market);
                 }
             }
             DrawEnergyRibbon();
-            bool stale=Time.unscaledTime-lastSnapshotAt>6;theme.Circle(new Rect(ViewWidth-156,37,7,7),stale?MythInterfaceTheme.Red:MythInterfaceTheme.Teal);
-            theme.OneLine(new Rect(ViewWidth-143,27,88,24),stale?"Reconnecting":"Connected",theme.Small);
-            if(theme.Button(new Rect(ViewWidth-49,24,32,34),"•••"))OpenInterface(InterfacePage.Settings);
+            bool stale=Time.unscaledTime-lastSnapshotAt>6;theme.Circle(new Rect(ViewWidth-132,26,7,7),stale?MythInterfaceTheme.Red:MythInterfaceTheme.Teal);
+            theme.OneLine(new Rect(ViewWidth-120,18,72,22),stale?"Reconnecting":"Connected",theme.Small);
+            if(theme.Button(new Rect(ViewWidth-42,16,28,30),"•••"))OpenInterface(InterfacePage.Settings);
         }
         private void DrawQuestHud()
         {
-            if(theme.Button(new Rect(ActivityRect.x,ActivityRect.y,116,28),compactHud?"Activity +":"Activity −"))compactHud=!compactHud;
+            if(theme.Button(new Rect(ActivityRect.x,ActivityRect.y,112,26),compactHud?"Activity +":"Activity −"))compactHud=!compactHud;
             var daily=world.activity?.daily;bool readyDaily=daily!=null&&(Array.Exists(daily.chests,c=>c.canClaim)||Array.Exists(daily.tasks,t=>t.canClaim));
             bool readyLogin=world.activity?.login?.canClaim==true;
-            if(theme.Button(new Rect(ActivityRect.x+124,ActivityRect.y,118,28),readyDaily?"Daily · Claim":readyLogin?"Login · Claim":"Daily · "+(daily==null?0:Mathf.Min(100,daily.points))+"/100",readyDaily||readyLogin)){if(!readyDaily&&readyLogin){activityTab=2;GuidePage(InterfacePage.Activity);}else OpenActivity();}
+            if(theme.Button(new Rect(ActivityRect.x+116,ActivityRect.y,ActivityRect.width-116,26),readyDaily?"Daily · Claim":readyLogin?"Login · Claim":"Daily · "+(daily==null?0:Mathf.Min(100,daily.points))+"/100",readyDaily||readyLogin)){if(!readyDaily&&readyLogin){activityTab=2;GuidePage(InterfacePage.Activity);}else OpenActivity();}
             if(compactHud)return;
             var r=QuestRect;theme.Panel(r);var chapter=CurrentChapter;var task=NextTask(chapter);
             bool ready=chapter!=null&&(chapter.canClaim||task!=null&&task.canClaim);var intro=ready?null:Opening;
-            theme.OneLine(new Rect(r.x+12,r.y+9,r.width-24,20),intro!=null?"FIRST STEPS · "+intro.Number+" / 8":chapter==null?"CAMPAIGN COMPLETE":chapter.title,theme.Eyebrow);
-            theme.Text(new Rect(r.x+12,r.y+36,r.width-24,44),intro!=null?intro.Title:task==null?chapter==null?"Write the next legend.":"Your chapter reward awaits.":task.title,new GUIStyle(theme.Heading){fontSize=Mathf.Max(17,Mathf.CeilToInt(14/InterfaceScale))});
-            theme.OneLine(new Rect(r.x+12,r.yMax-54,126,20),intro!=null?"Suggested next step":task==null?"Open campaign":task.progress+" / "+task.goal+(task.canClaim?" · READY":""),theme.Small);
-            if(intro==null)theme.Bar(new Rect(r.x+12,r.yMax-23,126,5),task==null?1:(float)task.progress/Mathf.Max(1,task.goal),MythInterfaceTheme.Gold);
-            if(intro!=null)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),OpeningHint(intro),theme.Small);
-            else theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),FirstSessionGuide.CampaignContinueHint(task,OwnMarches(),me?.reports),theme.Small);
+            theme.OneLine(new Rect(r.x+10,r.y+6,r.width-20,16),intro!=null?"FIRST STEPS · "+intro.Number+" / 8":chapter==null?"CAMPAIGN COMPLETE":chapter.title,theme.Eyebrow);
+            theme.OneLine(new Rect(r.x+10,r.y+24,r.width-20,22),intro!=null?intro.Title:task==null?chapter==null?"Write the next legend.":"Your chapter reward awaits.":task.title,theme.Heading);
+            string hint=intro!=null?OpeningHint(intro):FirstSessionGuide.CampaignContinueHint(task,OwnMarches(),me?.reports);
+            if(!string.IsNullOrEmpty(hint))theme.OneLine(new Rect(r.x+10,r.y+46,r.width-20,16),hint,theme.Small);
             var delivery=intro==null?FirstSessionGuide.DeliveryMarch(task,OwnMarches()):null;
             string action=ready?"Claim":intro!=null?OpeningQuestAction(intro):delivery!=null?(delivery.state=="Returning"?"Returning":"Recall"):task==null?"View":"Go";
-            if(theme.Button(new Rect(r.xMax-90,r.yMax-51,78,34),action,ready))
+            if(intro==null&&task!=null)theme.Bar(new Rect(r.x+10,r.yMax-44,r.width-20,4),task.progress/(float)Mathf.Max(1,task.goal),MythInterfaceTheme.Gold);
+            if(theme.Button(new Rect(r.x+10,r.yMax-36,r.width-20,28),intro!=null?OpeningAction(intro):action,ready||intro!=null))
             {
                 if(chapter!=null&&chapter.canClaim)Send("chapter-claim",chapter.id);
                 else if(task!=null&&task.canClaim)Send("journey-claim",task.id);
                 else if(intro!=null)GuideOpening(intro);else if(task!=null)GuideObjective(task);else GuidePage(InterfacePage.Campaign);
             }
-            if(GUI.Button(new Rect(r.x,r.y,r.width,80),GUIContent.none,GUIStyle.none)){if(intro!=null)GuideOpening(intro);else GuidePage(InterfacePage.Campaign);}
-            float y=r.yMax+10;
+            float y=r.yMax+8;
             foreach(var job in new[]{me.construction,me.secondConstruction,me.research})
             {
                 if(!HasJob(job))continue;
-                var row=new Rect(18,y,242,46);theme.Panel(row,false,true);theme.Icon(new Rect(row.x+10,row.y+10,21,24),job.type=="research"?"research":"builders",MythInterfaceTheme.Gold);
-                theme.OneLine(new Rect(row.x+40,row.y+5,150,19),JobName(job),theme.Small);
-                theme.OneLine(new Rect(row.xMax-47,row.y+5,38,19),Mathf.CeilToInt(job.remaining)+"s",theme.Small);
-                theme.Bar(new Rect(row.x+40,row.y+32,190,4),1-job.remaining/job.duration,MythInterfaceTheme.Teal);
-                if(GUI.Button(row,GUIContent.none,GUIStyle.none))OpenInterface(job.type=="research"?InterfacePage.Research:InterfacePage.City);y+=52;
+                var row=new Rect(InterfaceLayout.ChromeX,y,InterfaceLayout.QuestWidth,40);theme.Panel(row,false,true);theme.Icon(new Rect(row.x+8,row.y+8,18,22),job.type=="research"?"research":"builders",MythInterfaceTheme.Gold);
+                theme.OneLine(new Rect(row.x+34,row.y+4,row.width-80,16),JobName(job),theme.Small);
+                theme.OneLine(new Rect(row.xMax-42,row.y+4,34,16),Mathf.CeilToInt(job.remaining)+"s",theme.Small);
+                theme.Bar(new Rect(row.x+34,row.y+28,row.width-44,4),1-job.remaining/job.duration,MythInterfaceTheme.Teal);
+                if(GUI.Button(row,GUIContent.none,GUIStyle.none))OpenInterface(job.type=="research"?InterfacePage.Research:InterfacePage.City);y+=44;
             }
         }
         private void DrawMarchHud()
         {
-            var own=OwnMarches();float x=MarchRail.x;
-            theme.OneLine(new Rect(x,112,214,22),"DEPLOYED  "+me.activeMarches+" / "+me.marchSlots,theme.Eyebrow);
-            for(int i=0;i<5;i++)
+            var own=OwnMarches();
+            var header=U(InterfaceLayout.MarchHeader(ViewWidth));
+            theme.OneLine(header,"MARCHES  "+me.activeMarches+" / "+me.marchSlots,theme.Eyebrow);
+            int rows=VisibleMarchRows;
+            for(int i=0;i<rows;i++)
             {
-                var r=new Rect(x,InterfaceLayout.MarchTop+i*MarchStep,214,MarchStep-6);
+                var r=U(InterfaceLayout.MarchSlot(ViewWidth,i));
                 if(i<own.Count)
                 {
-                    var army=own[i];theme.Panel(r,army.id==ActiveArmy.id);
+                    var army=own[i];theme.Panel(r,army.id==ActiveArmy?.id);
                     var definition=Array.Find(world.commanders,h=>h.id==army.commanderId);
-                    theme.Portrait(new Rect(x+8,r.y+8,34,34),army.commanderId,RarityColor(definition.color));
-                    theme.OneLine(new Rect(x+50,r.y+5,156,19),HeroName(army.commanderId),theme.Small);
-                    theme.OneLine(new Rect(x+50,r.y+26,156,17),(army.deployed?ArmyPresentationState.Label(army):"Home formation"),theme.Small);
-                    theme.Bar(new Rect(x+50,r.yMax-13,156,4),(float)army.health/Mathf.Max(1,army.maxHealth),MythInterfaceTheme.Teal);
-                    theme.Bar(new Rect(x+50,r.yMax-5,156,2),army.rage/1000f,MythInterfaceTheme.Gold);
-                    theme.Hint(r,marchStatus.Status(army)+"\nHP "+army.health+" / "+army.maxHealth);if(GUI.Button(r,new GUIContent("","Select and focus "+HeroName(army.commanderId)),GUIStyle.none)){activeMarchId=army.id;if(!army.deployed)BeginFormation(true);else{Select(army.id,"army");FocusGameplay(army.x,army.z);}}
+                    theme.Portrait(new Rect(r.x+6,r.y+8,30,30),army.commanderId,RarityColor(definition!=null?definition.color:""));
+                    theme.OneLine(new Rect(r.x+42,r.y+4,r.width-50,16),HeroName(army.commanderId),theme.Small);
+                    theme.OneLine(new Rect(r.x+42,r.y+20,r.width-50,14),army.deployed?ArmyPresentationState.Label(army):"Home formation",theme.Small);
+                    theme.Bar(new Rect(r.x+42,r.yMax-10,r.width-50,3),(float)army.health/Mathf.Max(1,army.maxHealth),MythInterfaceTheme.Teal);
+                    theme.Hint(r,marchStatus.Status(army)+"\nHP "+army.health+" / "+army.maxHealth);
+                    if(GUI.Button(r,new GUIContent("","Select and focus "+HeroName(army.commanderId)),GUIStyle.none)){activeMarchId=army.id;if(!army.deployed)BeginFormation(true);else{Select(army.id,"army");FocusGameplay(army.x,army.z);}}
                 }
                 else
                 {
-                    bool unlocked=i<me.marchSlots;theme.Panel(r,false,true);
-                    theme.Icon(new Rect(x+12,r.y+15,22,24),unlocked?"army":"lock",unlocked?MythInterfaceTheme.Gold:MythInterfaceTheme.Muted);
-                    theme.OneLine(new Rect(x+46,r.y+8,156,19),unlocked?"+ Prepare formation":"March "+(i+1),theme.Small);
-                    theme.OneLine(new Rect(x+46,r.y+29,156,18),unlocked?"Ready reserves":"Unlock in Age "+(i+1),theme.Small);
-                    if(GUI.Button(r,GUIContent.none,GUIStyle.none)){if(unlocked)BeginFormation(false);else OpenInterface(InterfacePage.City);}
+                    theme.Panel(r,false,true);
+                    theme.Icon(new Rect(r.x+10,r.y+12,18,20),"army",MythInterfaceTheme.Gold);
+                    theme.OneLine(new Rect(r.x+38,r.y+8,r.width-46,16),"+ Prepare formation",theme.Small);
+                    theme.OneLine(new Rect(r.x+38,r.y+26,r.width-46,14),"Ready reserves",theme.Small);
+                    if(GUI.Button(r,GUIContent.none,GUIStyle.none))BeginFormation(false);
                 }
             }
+            if(ShowLockedMarchSummary)
+            {
+                int locked=5-me.marchSlots;
+                var summary=U(InterfaceLayout.LockedSummary(ViewWidth,rows));
+                theme.Panel(summary,false,true);
+                theme.Icon(new Rect(summary.x+10,summary.y+8,16,18),"lock",MythInterfaceTheme.Muted);
+                theme.OneLine(new Rect(summary.x+34,summary.y+8,summary.width-42,20),locked+" locked · Age "+(me.marchSlots+1)+"+",theme.Small);
+                if(GUI.Button(summary,GUIContent.none,GUIStyle.none))OpenInterface(InterfacePage.City);
+            }
+        }
+        private void DrawWorldToolRail()
+        {
+            var tabs=WorldToolTabsRect;float half=(tabs.width-6)*.5f;
+            if(theme.Button(new Rect(tabs.x,tabs.y,half,tabs.height),"Sites",worldToolTab==0))worldToolTab=0;
+            if(theme.Button(new Rect(tabs.x+half+6,tabs.y,half,tabs.height),"Forsaken",worldToolTab==1))worldToolTab=1;
+            if(worldToolTab==0)DrawKingdomSearch();
+            else DrawForsakenSearch();
         }
         private void DrawForsakenSearch()
         {
             var card = me.forsaken;
-            if (card == null || card.version != 1) return;
-            var r = ForsakenSearchRect;
+            var r = WorldToolBodyRect;
             theme.Panel(r);
-            theme.OneLine(new Rect(r.x + 8, r.y + 6, 198, 18), "FORSAKEN  " + card.unlocked + " unlocked · kingdom " + card.kingdomLevel, theme.Eyebrow);
-            forsakenSearchLevel = GUI.TextField(new Rect(r.x + 8, r.y + 28, 46, 28), forsakenSearchLevel ?? "1", 2);
-            bool parsed = int.TryParse(forsakenSearchLevel, out int forsakenLevel);
-            bool wait = card.searchReadySeconds > 0 || processing || !parsed;
-            string label = card.searchReadySeconds > 0 ? "Wait " + card.searchReadySeconds + "s" : "Search";
-            string searchReason = processing ? "Waiting for the kingdom server…" : card.searchReadySeconds > 0 ? "Wait " + card.searchReadySeconds + "s before searching again." : !parsed ? "Enter a whole Forsaken level." : "";
-            if (theme.Button(new Rect(r.x + 60, r.y + 28, 146, 28), label, true, !wait, searchReason))
-                Send(new GameCommand { type = "forsaken-search", count = forsakenLevel });
-            string message = card.searchResult != null ? card.searchResult.message : "Search a level you have unlocked. Godbreakers stay rally-only.";
-            theme.Text(new Rect(r.x + 8, r.y + 60, 198, 30), message ?? "", theme.Small);
+            if (card == null || card.version != 1)
+            {
+                theme.Text(new Rect(r.x+8,r.y+8,r.width-16,r.height-16),"Forsaken search unlocks with your first age.",theme.Small);
+                return;
+            }
+            theme.OneLine(new Rect(r.x+8,r.y+6,r.width-16,16),"Lv "+card.unlocked+" unlocked",theme.Eyebrow);
+            forsakenSearchLevel = GUI.TextField(new Rect(r.x+8,r.y+28,42,26),forsakenSearchLevel??"1",2);
+            bool parsed = int.TryParse(forsakenSearchLevel,out int forsakenLevel);
+            bool wait = card.searchReadySeconds>0||processing||!parsed;
+            string label = card.searchReadySeconds>0?"Wait "+card.searchReadySeconds+"s":"Search";
+            string searchReason = processing?"Waiting for the kingdom server…":card.searchReadySeconds>0?"Wait "+card.searchReadySeconds+"s before searching again.":!parsed?"Enter a whole Forsaken level.":"";
+            if(theme.Button(new Rect(r.x+56,r.y+28,r.width-64,26),label,true,!wait,searchReason))
+                Send(new GameCommand{type="forsaken-search",count=forsakenLevel});
+            string message = card.searchResult!=null?card.searchResult.message:"Search an unlocked level. Godbreakers stay rally-only.";
+            theme.Text(new Rect(r.x+8,r.y+62,r.width-16,Mathf.Max(28,r.height-70)),message??"",theme.Small);
         }
         private void NoteForsakenSearch()
         {
@@ -467,10 +494,10 @@ namespace ThronesOfMyth
         }
         private void DrawBottomNavigation()
         {
-            float width=148,start=(ViewWidth-(width*5+24))/2;
+            float width=140,start=(ViewWidth-(width*5+20))/2;
             for(int i=0;i<PrimaryPages.Length;i++)
             {
-                var rect=new Rect(start+i*(width+6),ViewHeight-70,width,48);
+                var rect=new Rect(start+i*(width+5),ViewHeight-InterfaceLayout.BottomNavH+14,width,44);
                 if(theme.NavigationButton(rect,PrimaryTitles[i],PrimaryIcons[i],interfacePage==PrimaryPages[i],i==4?"Every screen and action":"Open "+PrimaryTitles[i]))
                 {if(interfacePage!=PrimaryPages[i])Navigate(PrimaryPages[i]);else CloseInterface();}
             }
@@ -478,7 +505,10 @@ namespace ThronesOfMyth
                 var zoom=ZoomControlsRect;
                 if(theme.Button(new Rect(zoom.x,zoom.y,44,44),"−"))cameraControl?.ZoomBy(-1,new Vector2(.5f,.5f));
                 if(theme.Button(new Rect(zoom.x+48,zoom.y,44,44),"+"))cameraControl?.ZoomBy(1,new Vector2(.5f,.5f));
-                if(theme.Button(new Rect(18,ViewHeight-100,166,28),SupplyReachShown()?"Hide supply reach":"Show supply reach")){PlayerPrefs.SetInt("ThronesOfMyth.supplyReach",SupplyReachShown()?0:1);ApplySupplyReach();}if(theme.Button(new Rect(18,ViewHeight-68,166,28),"Home [H]"))cameraControl?.SetView(new Vector3(me.homeX,0,me.homeZ),10);if(theme.Button(new Rect(18,ViewHeight-36,166,28),"Controls & shortcuts"))OpenInterface(InterfacePage.Settings);
+                float floor=ViewHeight-InterfaceLayout.FloorControlsH;
+                if(theme.Button(new Rect(InterfaceLayout.ChromeX,floor+52,166,24),SupplyReachShown()?"Hide supply reach":"Show supply reach")){PlayerPrefs.SetInt("ThronesOfMyth.supplyReach",SupplyReachShown()?0:1);ApplySupplyReach();}
+                if(theme.Button(new Rect(InterfaceLayout.ChromeX,ViewHeight-52,166,24),"Home [H]"))cameraControl?.SetView(new Vector3(me.homeX,0,me.homeZ),10);
+                if(theme.Button(new Rect(InterfaceLayout.ChromeX,ViewHeight-26,166,22),"Controls & shortcuts"))OpenInterface(InterfacePage.Settings);
             }
         }
         private void DrawInterfaceToast()

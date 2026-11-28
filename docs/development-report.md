@@ -1,5 +1,18 @@
 # Development report — 2026-11-21
 
+## World-map HUD redesign — 2026-11-28
+
+Presentation-only world HUD layout. Marches stay visible; Sites and Forsaken share
+one tabbed body; locked slots collapse to a summary; First Steps shows one CTA;
+the selected target keeps route status plus one March action. No server mechanics
+or numbers changed. First-march recovery and homecoming guidance preserved.
+Native WindowsHudQA on isolated port 61734 (Fresh Handoff): complete gather through
+cargo Claim at 1600×900; search→target→March readable at 1280×720, 1600×900, and
+1920×1080. Evidence: `docs/qa/WORLD_MAP_HUD_REDESIGN_20261128.md`. Presentation
+contracts 17,154 passed (`python -X utf8 scripts/run_presentation_contracts.py`).
+Remaining: OneLine truncation on the narrow target card and Sites footer at
+QuestWidth 236 / RailWidth 228.
+
 ## First Steps homecoming and campaign handoff — 2026-11-28
 
 After first-march return, cargo delivery and Citadel→campaign handoff, First Steps

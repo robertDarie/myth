@@ -25,17 +25,77 @@ namespace ThronesOfMyth
             float winW=Math.Min(1320f,viewW-72f),winH=viewH-204f;innerW=winW-40f;innerH=winH-90f;
         }
         public static bool ShowItem(InventoryItem item,string category,bool catalogue)=>item!=null&&(catalogue||item.count>0)&&(string.IsNullOrEmpty(category)||item.category==category);
-        public const float HudHeight=104,RailWidth=214,MarchTop=142,MarchStep=70;
-        public static float ContextHeight(bool pass)=>pass?284:138;
-        public static float ContextDescriptionHeight(bool pass)=>pass?168:23;
-        public static float ContextHealthY(bool pass)=>ContextHeight(pass)-60;
-        public static float ContextActionY(bool pass)=>ContextHeight(pass)-47;
-        public static float MarchOrdersTop(float viewHeight,bool pass)=>viewHeight-90-ContextHeight(pass)-56;
-        public const float ChromeX=18f,ChromeWidth=254f,PlayfieldLeft=280f,PlayfieldRightInset=240f,PlayfieldTop=112f,PlayfieldBottomInset=100f;
+
+        // World-map HUD tokens. Keep drawers on these helpers so resolutions share one chrome.
+        public const float HudHeight=68,Gutter=10,ChromeX=12,QuestWidth=236,RailWidth=228,RailRightInset=12;
+        public const float MarchHeaderH=22,MarchRowH=52,LockedSummaryH=36,ToolTabH=30,ToolBodyMinH=120;
+        public const float BottomNavH=84,FloorControlsH=100,MinimapChrome=36;
+        public const float ActivityTop=HudHeight+4,QuestTop=HudHeight+36;
+        public static float RailX(float viewWidth)=>viewWidth-RailWidth-RailRightInset;
+        public static float PlayfieldLeft=>ChromeX+QuestWidth+Gutter;
+        public static float PlayfieldRightInset=>RailWidth+RailRightInset+Gutter;
+        public static float PlayfieldTop=>HudHeight+8;
+        public static float PlayfieldBottomInset=>FloorControlsH;
         public static UiRect Playfield(float viewWidth,float viewHeight)=>new UiRect(PlayfieldLeft,PlayfieldTop,Math.Max(0,viewWidth-PlayfieldLeft-PlayfieldRightInset),Math.Max(0,viewHeight-PlayfieldTop-PlayfieldBottomInset));
+
+        public static UiRect ProfileRect=>new UiRect(ChromeX,10,200,48);
+        public static UiRect ResourceStrip(float viewWidth)
+        {
+            float left=ProfileRect.XMax+Gutter,right=viewWidth-160;
+            return new UiRect(left,14,Math.Max(120,right-left),28);
+        }
+        public static UiRect EnergyStrip(float viewWidth)
+        {
+            float left=ProfileRect.XMax+Gutter,right=viewWidth-160;
+            return new UiRect(left,44,Math.Max(120,right-left),18);
+        }
+        public static UiRect ActivityRect=>new UiRect(ChromeX,ActivityTop,QuestWidth,26);
+        public static UiRect QuestCard(bool tall)=>new UiRect(ChromeX,QuestTop,QuestWidth,tall?118:96);
+        public static float QuestBottom(bool tall)=>QuestCard(tall).YMax;
+
+        public static int VisibleMarchRows(int unlockedSlots,int ownedCount)=>Math.Max(0,Math.Min(Math.Max(unlockedSlots,ownedCount),5));
+        public static bool ShowLockedSummary(int unlockedSlots)=>unlockedSlots<5;
+        public static UiRect RightRail(float viewWidth,float viewHeight)
+        {
+            float top=PlayfieldTop,bottom=viewHeight-BottomNavH-MinimapHeight(viewHeight)-8;
+            return new UiRect(RailX(viewWidth),top,RailWidth,Math.Max(80,bottom-top));
+        }
+        public static UiRect MarchHeader(float viewWidth)=>new UiRect(RailX(viewWidth),PlayfieldTop,RailWidth,MarchHeaderH);
+        public static UiRect MarchSlot(float viewWidth,int index)=>new UiRect(RailX(viewWidth),PlayfieldTop+MarchHeaderH+index*MarchRowH,RailWidth,MarchRowH-4);
+        public static UiRect LockedSummary(float viewWidth,int visibleRows)=>new UiRect(RailX(viewWidth),PlayfieldTop+MarchHeaderH+visibleRows*MarchRowH,RailWidth,LockedSummaryH);
+        public static float ToolTop(float viewWidth,int visibleRows,bool lockedSummary)
+        {
+            float y=PlayfieldTop+MarchHeaderH+visibleRows*MarchRowH;
+            if(lockedSummary)y+=LockedSummaryH+4;
+            else y+=4;
+            return y;
+        }
+        public static UiRect ToolTabs(float viewWidth,float toolTop)=>new UiRect(RailX(viewWidth),toolTop,RailWidth,ToolTabH);
+        public static UiRect ToolBody(float viewWidth,float viewHeight,float toolTop)
+        {
+            float y=toolTop+ToolTabH+4;
+            float bottom=viewHeight-BottomNavH-MinimapHeight(viewHeight)-12;
+            return new UiRect(RailX(viewWidth),y,RailWidth,Math.Max(ToolBodyMinH,bottom-y));
+        }
+        public static UiRect Minimap(float viewWidth,float viewHeight)
+        {
+            float h=MinimapHeight(viewHeight);
+            return new UiRect(RailX(viewWidth),viewHeight-BottomNavH-h-4,RailWidth,h);
+        }
+
+        // Legacy names used by existing drawers / contracts.
+        public const float RailWidthCompat=RailWidth;
+        public static float MarchTop=>PlayfieldTop+MarchHeaderH;
+        public static float MarchStep=>MarchRowH;
+        public static float ContextHeight(bool pass)=>pass?260:112;
+        public static float ContextDescriptionHeight(bool pass)=>pass?148:20;
+        public static float ContextHealthY(bool pass)=>ContextHeight(pass)-52;
+        public static float ContextActionY(bool pass)=>ContextHeight(pass)-40;
+        public static float MarchOrdersTop(float viewHeight,bool pass)=>viewHeight-90-ContextHeight(pass)-56;
+        public const float ChromeWidth=QuestWidth;
         public static void Dock(float viewWidth,float viewHeight,bool pass,bool collapsed,bool deployed,out UiRect selection,out UiRect orders)
         {
-            float bottom=viewHeight-152f,ordersH=deployed?46f:0f,gap=deployed?6f:0f,selH=collapsed?44f:ContextHeight(pass);
+            float bottom=viewHeight-FloorControlsH-8f,ordersH=deployed?42f:0f,gap=deployed?6f:0f,selH=collapsed?40f:ContextHeight(pass);
             float y=bottom-(selH+gap+ordersH);
             selection=new UiRect(ChromeX,y+ordersH+gap,ChromeWidth,selH);
             orders=new UiRect(ChromeX,y,deployed?ChromeWidth:0f,ordersH);
@@ -43,14 +103,16 @@ namespace ThronesOfMyth
         public static bool SelectionFits(float viewWidth,float viewHeight,bool pass,bool collapsed,bool deployed)
         {
             Dock(viewWidth,viewHeight,pass,collapsed,deployed,out var selection,out var orders);
-            var quest=new UiRect(18,150,260,206);var floor=new UiRect(0,viewHeight-148,420,148);var play=Playfield(viewWidth,viewHeight);
+            var quest=QuestCard(true);
+            var floor=new UiRect(0,viewHeight-FloorControlsH,420,FloorControlsH);
+            var play=Playfield(viewWidth,viewHeight);
             if(selection.Overlaps(quest)||selection.Overlaps(floor)||selection.Overlaps(play))return false;
             if(deployed&&(orders.Overlaps(quest)||orders.Overlaps(floor)||orders.Overlaps(selection)||orders.Overlaps(play)))return false;
             return selection.W>0&&selection.H>0;
         }
-        public static UiRect ActionButton(UiRect card,bool pass,bool collapsed)=>collapsed?new UiRect(card.X+card.W-128,card.Y+6,90,32):new UiRect(card.X+12,card.Y+ContextActionY(pass),card.W-24,32);
+        public static UiRect ActionButton(UiRect card,bool pass,bool collapsed)=>collapsed?new UiRect(card.X+card.W-118,card.Y+4,86,30):new UiRect(card.X+10,card.Y+ContextActionY(pass),card.W-20,30);
         public static bool ContainsCard(UiRect card,UiRect inner)=>card.Contains(inner.X+1,inner.Y+1)&&card.Contains(inner.XMax-1,inner.YMax-1);
-        public static float MinimapHeight(float viewHeight)=>viewHeight<800?132:152;
+        public static float MinimapHeight(float viewHeight)=>viewHeight<800?120:140;
         public static int TabColumns(float logicalWidth,int count)=>Math.Max(1,Math.Min(count,(int)(logicalWidth/150)));
         // Keep a readable cell. Extra items wrap instead of crushing a label onto two clipped lines.
         public static int FlowColumns(float width,int count,float minimum)

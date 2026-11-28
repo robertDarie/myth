@@ -71,6 +71,19 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/InterfaceLayout.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.HudPolish.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.KingdomSearch.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Screens.cs",
+        "tests/PresentationContracts/InterfacePolishContracts.cs",
+        "research/parity/features/world-map-hud-redesign.md"
+      ],
+      "reason": "2026-11-28 world-map HUD redesign: compact resource strip, one First Steps CTA, marches always visible with Sites|Forsaken tabs below, locked-slot summary, docked target card with route status and March action. Presentation/layout only. No new objective, reward, fog, route, schema, migration or numerical balance change. First-march recovery and homecoming guidance preserved. Plan and evidence: research/parity/features/world-map-hud-redesign.md and docs/qa/WORLD_MAP_HUD_REDESIGN_20261128.md."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",

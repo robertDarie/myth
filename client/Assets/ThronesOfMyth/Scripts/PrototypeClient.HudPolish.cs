@@ -10,7 +10,7 @@ namespace ThronesOfMyth
         private void DrawEnergyRibbon()
         {
             var e=me?.economy;if(e==null)return;
-            var r=new Rect(266,77,ViewWidth-450,23);float elapsed=Time.unscaledTime-lastSnapshotAt;
+            var energy=InterfaceLayout.EnergyStrip(ViewWidth);var r=new Rect(energy.X,energy.Y,energy.W,energy.H);float elapsed=Time.unscaledTime-lastSnapshotAt;
             float next=InterfaceLayout.Countdown(e.nextAPSeconds,elapsed),full=InterfaceLayout.Countdown(e.fullAPSeconds,elapsed);
             string text="AP "+e.ap+" / "+e.apCap+(e.ap<e.apCap?"   +1 in "+InterfaceLayout.Duration(next)+" · Full "+InterfaceLayout.Duration(full):"   Full");
             theme.Icon(new Rect(r.x,r.y+3,13,16),"aether",MythInterfaceTheme.Teal);
