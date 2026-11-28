@@ -94,6 +94,10 @@ passed without modifying server logic.
 - Unity Windows player build: succeeded; actual native replay used that output.
 - Unity `CombinedIntegrationReview.Validate`: exit 0; tracked current evidence
   refreshed for the changed client fingerprint.
+- First publication run stopped on stale current runtime source hashes for
+  CityExperience and Interface. Refreshed only those two current bindings after
+  the actual Unity compilation and native replay above; historical native proof
+  remains unchanged. The standalone combined evidence checker then passed.
 - Full publication checks run through the required guarded publisher; its log is
   local at `work/first-steps-qa-20261128/publication.log`. Publication outcome and
   verified remote commit are reported in the task response.
