@@ -125,7 +125,7 @@ test('schema 22, 23 and 24 open a fresh season without touching the city', () =>
   command(w, a, 'diplomacy-propose', { targetId: command(w, b, 'alliance-create', { name: 'Birch' }) || b.allianceId });
   command(w, b, 'diplomacy-accept', { targetId: w.snapshot(b.id).diplomacy.incoming[0].id });
   recordActivity(w, a, 'gather', 1000);
-  const gold = a.gold, infantry = a.units.infantry, flags = w.flags.length, pact = w.diplomacy.pacts.length;
+  const gold = a.gold, infantry = (a.units.infantry || 0) + (a.reserveUnits?.infantry || 0), flags = w.flags.length, pact = w.diplomacy.pacts.length;
   for (const schema of [22, 23, 24]) {
     const saved = structuredClone(w.toSave());
     saved.schema = schema;
@@ -138,7 +138,8 @@ test('schema 22, 23 and 24 open a fresh season without touching the city', () =>
     assert.equal(loaded.snapshot(p.id).season.score, 0);
     assert.equal(loaded.snapshot(p.id).season.index, 1);
     assert.equal(p.gold, gold);
-    assert.equal(p.units.infantry, infantry);
+    // Schema 29 dissolves idle home shells into reserves; conserve infantry ownership.
+    assert.equal((p.units.infantry || 0) + (p.reserveUnits?.infantry || 0), infantry);
     assert.equal(loaded.flags.length, flags);
     assert.equal(loaded.diplomacy.pacts.length, schema >= 23 ? pact : 0);
     assert.equal(loaded.alliances.size, 2);

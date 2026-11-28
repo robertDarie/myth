@@ -112,7 +112,10 @@ test('schema-3 migration archives the untouched generic army before saving the c
   delete legacy.world.players[0].units; delete legacy.world.players[0].reserveUnits;
   const original = JSON.stringify(legacy); writeFileSync(path, original);
   const store = new WorldStore(path), migrated = store.load();
-  assert.equal(migrated.authenticate(session.token).units.infantry, 20);
+  // Schema 29 dissolves idle home shells into reserves after typed-troop migrate.
+  const migratedPlayer = migrated.authenticate(session.token);
+  assert.equal(migratedPlayer.units.infantry, 0);
+  assert.equal(migratedPlayer.reserveUnits.infantry, 20);
   store.save(migrated); store.save(migrated);
   assert.equal(JSON.parse(readFileSync(path, 'utf8')).schema,29);
   assert.equal(readFileSync(path + '.schema3.bak', 'utf8'), original);
@@ -125,7 +128,8 @@ test('schema-4 migration preserves the original typed roster archive before the 
   for (const p of old.world.players) for (const key of ['wounded','woundedMythic','healing','battleReports','lastChatAt']) delete p[key];
   const original = JSON.stringify(old); writeFileSync(path, original);
   const store = new WorldStore(path), restored = store.load();
-  assert.equal(restored.authenticate(session.token).troops, 20); assert.equal(restored.authenticate(session.token).wounded.infantry, 0);
+  const restoredPlayer = restored.authenticate(session.token);
+  assert.equal(restoredPlayer.troops, 0); assert.equal(restoredPlayer.reserveTroops, 20); assert.equal(restoredPlayer.wounded.infantry, 0);
   store.save(restored); store.save(restored);
   assert.equal(JSON.parse(readFileSync(path,'utf8')).schema,29);
   assert.equal(readFileSync(path + '.schema4.bak','utf8'), original);

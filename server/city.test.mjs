@@ -178,7 +178,8 @@ test('schema-1 saves migrate once without losing queues, resources, commanders o
   for (const field of ['buildings', 'technologies', 'stone', 'mana', 'sigils', 'research', 'crafting', 'economyClock', 'commanderShards', 'commanderRanks', 'summonHistory', 'summonCount', 'epicPity', 'legendaryPity', 'lastOfferingDay', 'ownedRelics', 'equippedRelic', 'productionCarry']) delete q[field];
   old.world.nodes = old.world.nodes.filter(n => !resourceNodes.some(r => r.id === n.id));
   const migrated = World.fromSave(old), city = migrated.authenticate(s.token);
-  assert.equal(city.gold, 1234); assert.equal(city.trainingQueue.length, 1); assert.equal(city.mythic, 1);
+  // Schema 29 dissolves idle home shells into reserves (mythic included).
+  assert.equal(city.gold, 1234); assert.equal(city.trainingQueue.length, 1); assert.equal(city.mythic, 0); assert.equal(city.reserveMythic, 1);
   assert.equal(city.buildings.menagerie, 1); assert.equal(city.stone, 150); assert.equal(city.sigils, 3);
   assert.equal(migrated.nodes.length, 293); assert.equal(migrated.toSave().schema,29);
   city.sigils = 0; const again = World.fromSave(migrated.toSave()); assert.equal(again.authenticate(s.token).sigils, 0);

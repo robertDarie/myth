@@ -70,7 +70,7 @@ test('veteran wounds, paid treatment and hospital cancellation retain the tier t
 });
 test('schema 12 preserves old troop counts and pending training; invalid tier data and promotion sources are rejected',()=>{
  const {w,p,s}=fixture();command(w,p,'train');const old=structuredClone(w.toSave());legacyMap(old);old.schema=12;delete old.world.players[0].technologies.veterans;
- const restored=World.fromSave(old),q=restored.authenticate(s.token);assert.equal(q.technologies.veterans,0);assert.equal(q.troops,20);assert.equal(q.trainingQueue.length,1);
+ const restored=World.fromSave(old),q=restored.authenticate(s.token);assert.equal(q.technologies.veterans,0);assert.equal(q.troops,0);assert.equal(q.reserveTroops,20);assert.equal(q.trainingQueue.length,1);
  unlock(w,p);advance(w,20);command(w,p,'promote',{targetId:'veteranInfantry'});
  const malformed=structuredClone(w.toSave());malformed.world.players[0].trainingQueue[0].sourceId='archers';assert.throws(()=>World.fromSave(malformed),/training/);
  const bad=structuredClone(w.toSave());bad.world.players[0].technologies.veterans=0;assert.throws(()=>World.fromSave(bad),/unlock/);
@@ -111,7 +111,7 @@ test('JSON schema-12 migration archives the untouched source and preserves reser
  const dir=mkdtempSync(join(tmpdir(),'tom-veteran-migration-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));const path=join(dir,'world.json');
  const {w,p,s}=fixture();command(w,p,'inventory-supplies');command(w,p,'train',{targetId:'archers'});
  const old=structuredClone(w.toSave());legacyMap(old);old.schema=12;delete old.world.players[0].technologies.veterans;const bytes=JSON.stringify(old);writeFileSync(path,bytes);
- const store=new WorldStore(path),loaded=store.load(),q=loaded.authenticate(s.token);assert.equal(q.technologies.veterans,0);assert.deepEqual(q.units,p.units);assert.deepEqual(q.inventory,p.inventory);assert.equal(q.trainingQueue[0].id,p.trainingQueue[0].id);
+ const store=new WorldStore(path),loaded=store.load(),q=loaded.authenticate(s.token);assert.equal(q.technologies.veterans,0);assert.equal(q.troops,0);assert.deepEqual(q.reserveUnits,p.units);assert.deepEqual(q.inventory,p.inventory);assert.equal(q.trainingQueue[0].id,p.trainingQueue[0].id);
  assert.equal(readFileSync(path+'.schema12.bak','utf8'),bytes);store.save(loaded);assert.equal(JSON.parse(readFileSync(path,'utf8')).schema,29);assert.equal(q.gold,p.gold);
 });
 

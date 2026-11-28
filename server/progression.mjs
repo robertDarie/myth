@@ -43,6 +43,8 @@ export const TALENT_TREES = [
 const TALENT_NODES = TALENT_TREES.flatMap(tree => tree.nodes.map(node => ({ ...node, tree: tree.id })));
 export const talentNode = id => TALENT_NODES.find(node => node.id === id);
 export function ensureHero(p, id) {
+  // Empty founding shells have no commander; never persist heroRecords[''].
+  if (!id) return { xp: 0, stars: 1, skills: [1, 0, 0, 0], talents: {} };
   p.heroRecords[id] ??= { xp: 0, stars: 1, skills: [1, 0, 0, 0], talents: {} };
   if (!p.heroRecords[id].talents || typeof p.heroRecords[id].talents !== 'object' || Array.isArray(p.heroRecords[id].talents)) p.heroRecords[id].talents = {};
   if (referenceScale(p)) {
@@ -176,6 +178,8 @@ export function progressionCommand(world, p, c, fail) {
 export function validateProgression(p) {
   if (!p.heroRecords || !Array.isArray(p.marches) || p.marches.length > 4) throw new Error('Invalid saved march progression.');
   if (!Number.isInteger(p.nextMarchNumber) || p.nextMarchNumber < 2) throw new Error('Invalid saved march numbering.');
+  // Drop accidental empty-key records from older empty-shell numeric migrates.
+  if (Object.prototype.hasOwnProperty.call(p.heroRecords, '')) delete p.heroRecords[''];
   for (const a of armyList(p)) {
     a.nextActive ??= 'primary'; a.lastSkillRole ??= '';
     if (['rage', 'shield', 'shieldTime', 'skillCasts'].some(key => !Number.isFinite(a[key]) || a[key] < 0) || a.rage > 1000 || typeof a.lastSkill !== 'string' || !['primary', 'secondary'].includes(a.nextActive) || !['', 'primary', 'secondary'].includes(a.lastSkillRole)) throw new Error('Invalid saved army skill state.');

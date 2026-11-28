@@ -129,6 +129,21 @@ test('form-and-send deploys immediately; arrival dissolves once and refuses carg
  const id=p.coreReports.find(r=>r.type==='gathering').id;const wood=p.wood;
  ({w,p}=load(w,session));assert.equal(p.commanderId,'');assert.equal(p.wood,wood);assert.equal(p.coreReports.filter(r=>r.id===id).length,1);
 });
+test('schema-28 idle primary and secondary dissolve into reserves; next departure requires form-and-send',()=>{
+ const {w,p,session}=setup();p.gold=1000;p.reserveTroops=5;p.reserveUnits.infantry=5;
+ command(w,p,'unlock-commander',{targetId:'warden'});command(w,p,'deploy-march',{targetId:'warden',troops:5});
+ assert.equal(p.marches[0].deployed,false);assert.ok(p.commanderId&&p.troops>0);
+ const before=total(p);
+ const save=structuredClone(w.toSave());save.schema=28;
+ const next=World.fromSave(save),q=next.authenticate(session.token);
+ assert.equal(next.toSave().schema,29);
+ assert.equal(q.commanderId,'');assert.equal(q.troops,0);assert.equal(q.marches.length,0);
+ assert.equal(q.reserveTroops,before);assert.equal(total(q),before);
+ assert.equal(next.snapshot(q.id).players.find(a=>a.id===q.id).homeFormations.length,0);
+ assert.throws(()=>fixtureCommand(next,q,{type:'move',x:18,z:12}));
+ command(next,q,'form-and-send',{targetId:'captain',orderType:'move',x:18,z:12,troops:before,units:{infantry:before,archers:0,cavalry:0},mythic:0});
+ assert.equal(q.deployed,true);assert.equal(q.commanderId,'captain');assert.equal(total(q),before);
+});
 test('Windows package includes the entire server import graph and matches protocol sixteen',async()=>{
  const {readFileSync}=await import('node:fs');const builder=readFileSync(new URL('../client/Assets/ThronesOfMyth/Editor/WindowsPlaytestBuilder.cs',import.meta.url),'utf8');const launcher=readFileSync(new URL('../packaging/windows/Launcher.ps1',import.meta.url),'utf8');const visited=new Set();
  function visit(file){if(visited.has(file))return;visited.add(file);assert.ok(builder.includes('"'+file+'"'),'Windows builder must bundle '+file);const source=readFileSync(new URL(file,import.meta.url),'utf8');for(const match of source.matchAll(/(?:from\s*|import\s*)['"]\.\/([^'"]+\.mjs)['"]/g))visit(match[1]);}

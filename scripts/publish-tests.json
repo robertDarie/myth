@@ -777,6 +777,13 @@
       ]
     },
     {
+      "name": "world-art Prompt 5 dissolve loop and schema-28 idle primary migration",
+      "command": [
+        "node",
+        "scripts/world_art_playthrough_p5.mjs"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

@@ -19,10 +19,21 @@ for(let initial=1;initial<=32;initial++){
  for(let i=0;i<16;i++)old.tick(.25);
  const saved=structuredClone(old.toSave());assert.equal(saved.schema,27);
  const copy=World.fromSave(saved,{now}),next=copy.toSave();assert.equal(next.schema,29);
- const expected=saved.world.players.map(p=>({...p,offline:true,nextActive:'primary',lastSkillRole:'',marches:p.marches.map(a=>({...a,nextActive:'primary',lastSkillRole:''})),scouts:p.scouts.map(s=>({...s,autoAssigned:s.autoAssigned??false}))}));assert.ok(isDeepStrictEqual(next.world.players,expected),'Player/commander/job/resource state changed beyond declared defaults for seed'+initial);
+ // Schema 29 dissolves idle home formations into reserves (Form-at-deploy). Conserve ledgers, not pre-dissolve shells.
+ for(let i=0;i<saved.world.players.length;i++){
+  const before=saved.world.players[i],after=next.world.players[i];
+  const troopSum=player=>(player.troops||0)+(player.reserveTroops||0)+(player.marches||[]).reduce((n,a)=>n+(a.troops||0),0);
+  assert.equal(troopSum(after),troopSum(before),'Troop totals survive schema-29 home dissolve for seed'+initial);
+  assert.equal(after.gold,before.gold);assert.equal(after.wood,before.wood);assert.equal(after.food,before.food);assert.equal(after.stone,before.stone);
+  assert.deepEqual(after.construction,before.construction);assert.deepEqual(after.buildings,before.buildings);
+  assert.deepEqual(after.ownedCommanders,before.ownedCommanders);assert.deepEqual(after.inventory,before.inventory);
+  assert.equal(after.offline,true);assert.equal(after.nextActive,'primary');assert.equal(after.lastSkillRole,'');
+  assert.ok(Array.isArray(after.scouts));
+  for(let s=0;s<before.scouts.length;s++)assert.equal(after.scouts[s].autoAssigned,before.scouts[s].autoAssigned??false);
+ }
  for(const key of ['sessions','alliances','nodes','camps','flags','strongholds','rallies','garrisons','sieges','kingdom']){const expectedValue=key==='alliances'?saved.world[key].map(a=>({...a,invites:[]})):saved.world[key];assert.ok(isDeepStrictEqual(next.world[key],expectedValue),key+' changed beyond declared empty invitations for seed'+initial);}
  for(const site of saved.world.sites){const actual=next.world.sites.find(s=>s.id===site.id);assert.ok(actual);for(const [key,value]of Object.entries(site))assert.ok(isDeepStrictEqual(actual[key],value),'Existing site '+site.id+'.'+key+' changed');}
  assert.equal(next.world.sites.length,saved.world.sites.length+8);assert.equal(next.world.sites.filter(s=>s.kind==='gate').length,10);
 }
-const result={baseline,syntheticSaves:32,paidConstructionQueues:32,sourceSchema:27,resultSchema:28,addedPassesPerSave:8,unchanged:'Players, commanders, paid jobs, resources, sessions, alliances, nodes, camps, existing sites, flags, strongholds, rallies, garrisons, sieges and kingdom state; normal offline presence flag excepted',scope:'Actual baseline-code synthetic saves, not maximum-state fixtures or real user saves; no extra Git worktree'};
+const result={baseline,syntheticSaves:32,paidConstructionQueues:32,sourceSchema:27,resultSchema:28,addedPassesPerSave:8,unchanged:'Troop/resource/job/commander ownership ledgers, sessions, alliances, nodes, camps, existing sites, flags, strongholds, rallies, garrisons, sieges and kingdom state; idle home shells dissolve into reserves under schema 29; normal offline presence flag excepted',scope:'Actual baseline-code synthetic saves, not maximum-state fixtures or real user saves; no extra Git worktree'};
 mkdirSync(resolve('work/recovery-a'),{recursive:true});writeFileSync(resolve('work/recovery-a/historical-migration.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));

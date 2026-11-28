@@ -52,7 +52,13 @@ test('old schema27 map appends missing passes without relocating or replacing ex
  const options={now:()=>Date.UTC(2026,10,17)},w=new World(options),s=w.join('Migrating'),p=w.authenticate(s.token);w.command(p,{type:'alliance-create',name:'Preserved'});
  const saved=w.toSave();saved.schema=27;saved.world.sites=saved.world.sites.filter(t=>!t.corridorId||['gate-east','gate-north'].includes(t.id));
  const before=structuredClone(saved.world.players),oldSites=structuredClone(saved.world.sites);
- const restored=World.fromSave(saved,options);assert.deepEqual(restored.toSave().world.players,before.map(p=>({...p,offline:true})));
+ const restored=World.fromSave(saved,options);
+ // Schema 29 dissolves idle home shells into reserves; conserve troop ownership ledgers.
+ for(let i=0;i<before.length;i++){
+  const b=before[i],a=restored.toSave().world.players[i];
+  const sum=p=>(p.troops||0)+(p.reserveTroops||0)+(p.marches||[]).reduce((n,m)=>n+(m.troops||0),0);
+  assert.equal(sum(a),sum(b));assert.equal(a.gold,b.gold);assert.deepEqual(a.buildings,b.buildings);assert.equal(a.offline,true);
+ }
  for(const old of oldSites){const current=restored.sites.find(t=>t.id===old.id);assert.equal(current.x,old.x);assert.equal(current.z,old.z);assert.equal(current.allianceId,old.allianceId);}
  assert.equal(restored.sites.filter(t=>t.kind==='gate').length,10);assert.equal(restored.authenticate(s.token).id,p.id);
  const once=World.fromSave(restored.toSave(),options).toSave();assert.deepEqual(World.fromSave(once,options).toSave(),once);

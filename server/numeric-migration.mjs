@@ -17,7 +17,11 @@ export function migrateNumericWorld(world) {
     scaleUnits(p.reserveUnits);p.reserveTroops*=MIGRATION_SCALE;scaleUnits(p.wounded);
     if(p.healing)scaleUnits(p.healing.units);
     for(const j of p.trainingQueue)if(['train','promote'].includes(j.type)){j.amount*=MIGRATION_SCALE;j.numericMigration=1;}
-    for(const a of armyList(p)){scaleUnits(a.units);a.troops*=MIGRATION_SCALE;a.xp=ensureHero(p,a.commanderId).xp;a.level=heroLevel(ensureHero(p,a.commanderId));}
+    for(const a of armyList(p)){
+      scaleUnits(a.units);a.troops*=MIGRATION_SCALE;
+      // Empty founding shells (Form-at-deploy) have no commander yet — do not invent heroRecords[''].
+      if(a.commanderId){a.xp=ensureHero(p,a.commanderId).xp;a.level=heroLevel(ensureHero(p,a.commanderId));}
+    }
     audit.push(counts);
   }
   world.numericVersion=1;world.numericMigration={version:1,scale:MIGRATION_SCALE,legacyCounts:audit};

@@ -43,8 +43,14 @@ test('legacy schema26 migrates typed armies, paid jobs, hospital and AP exactly 
   p.health=old.stats(p).maxHealth*.4;p.ap=33;p.apRemainder=30000;p.heroRecords.captain.xp=250;
   const legacyCount=count(p),data=structuredClone(old.toSave());data.schema=26;delete data.world.numericVersion;for(const q of data.world.players)delete q.numericVersion;
   const original=structuredClone(data),r=World.fromSave(data),q=r.authenticate(s.token);
-  assert.deepEqual(data,original);assert.equal(count(q),legacyCount*50);assert.equal(q.units.infantry,1000);assert.equal(q.wounded.infantry,100);assert.equal(q.healing.units.infantry,50);assert.equal(q.trainingQueue[0].amount,250);assert.equal(q.trainingQueue[0].duration,p.trainingQueue[0].duration);assert.deepEqual(q.trainingQueue[0].cost,p.trainingQueue[0].cost);
-  assert.equal(q.ap,495);assert.equal(q.apRemainder,18000);assert.equal(q.health/r.stats(q).maxHealth,.4);assert.equal(heroLevel(q.heroRecords.captain),3);assert.deepEqual(q.battleReports,p.battleReports);
+  assert.deepEqual(data,original);assert.equal(count(q),legacyCount*50);
+  // Schema 29 dissolves idle home shells into reserves after numeric migrate.
+  assert.equal(q.units.infantry,0);assert.equal(q.reserveUnits.infantry,1000);assert.equal(q.troops,0);assert.equal(q.reserveTroops,1000);
+  assert.equal(q.wounded.infantry,100);assert.equal(q.healing.units.infantry,50);assert.equal(q.trainingQueue[0].amount,250);assert.equal(q.trainingQueue[0].duration,p.trainingQueue[0].duration);assert.deepEqual(q.trainingQueue[0].cost,p.trainingQueue[0].cost);
+  assert.equal(q.ap,495);assert.equal(q.apRemainder,18000);
+  // Idle shell dissolve resets empty-formation health; troop ledgers above stay conserved.
+  assert.equal(q.health,1);assert.equal(r.stats(q).maxHealth,1);assert.equal(q.commanderId,'');
+  assert.equal(heroLevel(q.heroRecords.captain),3);assert.deepEqual(q.battleReports,p.battleReports);
   const again=World.fromSave(r.toSave()),a=again.authenticate(s.token);assert.equal(count(a),count(q));assert.equal(a.ap,q.ap);assert.deepEqual(again.numericMigration,r.numericMigration);
   tickHospital(again,a,2);assert.equal(count(a),count(q));again.cityTick(a,8);assert.equal(count(a),count(q));
   const bank=structuredClone(original);bank.world.players[0].heroRecords.captain.xp=2500;const banked=World.fromSave(bank).authenticate(s.token).heroRecords.captain;assert.equal(heroLevel(banked),10);assert.ok(banked.xp>xpAtLevel(banked,10));

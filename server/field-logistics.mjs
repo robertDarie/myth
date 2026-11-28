@@ -23,13 +23,12 @@ export function dissolveMarch(w,a){
  w.logisticsRevision=(w.logisticsRevision||0)+1;return true;
 }
 export function migrateHomeFormations(w,p){
- // Schema 29 clears recovering shells and idle secondary home drafts.
- // Primary standing troops from older saves stay until the next wasDeployed home dock.
+ // Schema 29 dissolves every idle undeployed home formation into reserves so old
+ // standing primaries cannot bypass fresh Form march. In-field marches and cargo trips stay.
  for(const a of [...armyList(p)]){
   if(a.deployed||a.target||cargoTotal(a)>0)continue;
-  if(a.recovery>0){a.recovery=0;a.health=0;dissolveMarch(w,a);continue;}
-  if(a.id!==p.id)dissolveMarch(w,a);
-  else{a.x=p.homeX;a.z=p.homeZ;a.deployed=false;a.state='Home';}
+  if(a.recovery>0){a.recovery=0;a.health=0;}
+  dissolveMarch(w,a);
  }
 }
 export function initializeLogistics(p,legacy=false){

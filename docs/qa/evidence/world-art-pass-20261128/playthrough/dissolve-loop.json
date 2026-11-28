@@ -1,0 +1,64 @@
+{
+  "prompt": 5,
+  "seedNote": "server testWorld fixture; native Windows captures attach separately",
+  "dissolveLoop": [
+    {
+      "label": "city-formed",
+      "homeFormations": 1,
+      "troops": 20,
+      "commanderId": "captain"
+    },
+    {
+      "label": "deployed-gather",
+      "deployed": true,
+      "target": "gather",
+      "armies": 1
+    },
+    {
+      "label": "gathering",
+      "cargo": 32,
+      "woodTreasury": 150,
+      "beforeWood": 150
+    },
+    {
+      "label": "returning-visible",
+      "deployed": true,
+      "state": "Returning",
+      "armies": 1,
+      "cargo": 32
+    },
+    {
+      "label": "docked-dissolved",
+      "deployed": false,
+      "commanderId": "",
+      "armies": 0,
+      "homeFormations": 0,
+      "wood": 182,
+      "cargo": 0
+    },
+    {
+      "label": "form-again",
+      "deployed": true,
+      "commanderId": "captain",
+      "armies": 1,
+      "total": 20
+    }
+  ],
+  "assertions": {
+    "returningMarchVisible": true,
+    "cargoCreditedOnce": true,
+    "slotFreeAfterDock": true,
+    "freshFormationNextDeparture": true
+  },
+  "schema28Migration": {
+    "schema": 29,
+    "primaryCommander": "",
+    "primaryTroops": 0,
+    "secondaryMarches": 0,
+    "homeFormations": 0,
+    "reserveTroops": 25,
+    "conserved": true,
+    "noBypass": true
+  },
+  "meshyRemainingAuthorized": 520
+}

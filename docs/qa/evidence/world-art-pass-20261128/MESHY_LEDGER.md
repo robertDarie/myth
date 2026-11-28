@@ -32,7 +32,9 @@ Before every paid generation: re-check live balance; charge at most `min(live, r
 | 1 | — | none | 0 | Paint/light/detail only (no generation) | 520 |
 | 2 | — | none | 0 | Borders/pits/passes use Sculpt + procedural gates (Limestone stays off) | 520 |
 | 3 | — | none | 0 | Fort/stronghold/beacon silhouette polish; ForsakenShelter stays off | 520 |
+| 4 | — | none | 0 | Three-state fog presentation (no generation) | 520 |
+| 5 | — | none | 0 | Playthrough / migration close-out (no generation) | 520 |
 
 ## Notes
 
-Prompt 1 spent zero Meshy credits (paint/light/detail + rock tint). Prompt 2 spent zero; LimestoneRockCluster remains disabled (`UseMeshyLimestoneRocks=false`) so rock tris stay on the Sculpt / ProvinceRidge baseline (~1.82× cost if enabled per OakScenery compare). Prompt 3 spent zero; FrontierFort/SupplyBeacon reused with silhouette adjustments; mobile Forsaken keep troop art (`UseMeshyForsakenShelter=false`) so the shelter does not travel with patrols. Live balance re-checked 2026-11-28: 520. Spend only when a later prompt needs a form that staged kits cannot read at gameplay zoom.
+Prompts 1–5 spent **zero** Meshy credits. LimestoneRockCluster remains disabled; ForsakenShelter remains off for mobile patrols; staged FrontierFort/SupplyBeacon reused with silhouette adjustments. Live balance at queue open: 520. Queue closed without paid generation.

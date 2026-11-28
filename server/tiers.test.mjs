@@ -158,9 +158,10 @@ test('schema 18 and 19 cities keep their soldiers and do not gain higher tiers',
     const loaded = World.fromSave(old), q = loaded.authenticate(s.token);
     assert.equal(loaded.toSave().schema, 29);
     assert.equal(q.technologies.columns, 0);
-    assert.equal(q.units.infantry, 12);
-    assert.equal(q.units.veteranInfantry, 8);
-    assert.equal(q.troops, 20);
+    assert.equal(q.troops, 0);
+    assert.equal(q.reserveTroops, 20);
+    assert.equal(q.reserveUnits.infantry, 12);
+    assert.equal(q.reserveUnits.veteranInfantry, 8);
     assert.equal(countOf(q.units, 'titanInfantry'), 0);
   }
   const forged = structuredClone(w.toSave());

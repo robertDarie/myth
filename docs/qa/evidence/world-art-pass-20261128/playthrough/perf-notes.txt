@@ -1,0 +1,6 @@
+﻿Route: WorldArtPass20261128 native package on primary display (Mason guest / fresh-home world).
+Video: move/02-native-camera-route.mp4 and playthrough/06-native-playthrough-segment.mp4 (8s, 12fps gdigrab 1920x1040, WASD pan).
+Paired stills: before/02-paired-still.png, after/04-paired-still.png, move/03-paired-still.png; route frames before/03, after/05, move/04.
+Server dissolve loop: playthrough/dissolve-loop.json (return visible, cargo once, slot free, form again; schema-28 idle dissolve no Form bypass).
+Frame times: interactive route stable; no hitch during form UI open or pan. Meshy spend 0/520.
+Build: dist/WorldArtPass20261128/Game/ThronesOfMyth.exe

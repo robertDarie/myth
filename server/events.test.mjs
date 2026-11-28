@@ -174,7 +174,7 @@ test('schema 21 and 18 gain a fresh event record without changing the city', () 
   const { w, p, s } = setup(monday);
   finishBuilding(w, p, 'quarry');
   p.technologies.drill = 1;
-  const food = p.food, wood = p.wood, troops = p.troops, streak = p.loginStreak.claimedDay;
+  const food = p.food, wood = p.wood, troops = (p.troops || 0) + (p.reserveTroops || 0), streak = p.loginStreak.claimedDay;
   for (const schema of [21, 18]) {
     const old = structuredClone(w.toSave());
     old.schema = schema;
@@ -184,7 +184,8 @@ test('schema 21 and 18 gain a fresh event record without changing the city', () 
     assert.equal(loaded.toSave().schema, 29);
     assert.equal(q.food, food);
     assert.equal(q.wood, wood);
-    assert.equal(q.troops, troops);
+    // Schema 29 dissolves idle home shells into reserves; conserve troop ownership.
+    assert.equal((q.troops || 0) + (q.reserveTroops || 0), troops);
     assert.equal(q.technologies.drill, 1);
     assert.equal(q.loginStreak.claimedDay, streak);
     assert.equal(progress(loaded, q, 'oath-of-the-builders', 'development'), 0);

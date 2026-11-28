@@ -1,5 +1,9 @@
 # Development report — 2026-11-21
 
+## World art playthrough close-out (Prompt 5) — 2026-11-28
+
+Dissolve loop evidence (`scripts/world_art_playthrough_p5.mjs`): return stays visible, cargo settles once, slot frees, fresh form-and-send. Schema-28 idle primary/secondary dissolve into reserves so Form march cannot be bypassed; troops conserved; numeric migration skips empty commander ids. Windows package `dist/WorldArtPass20261128/` (`Game/ThronesOfMyth.exe`), ZIP `dist/Thrones-of-Myth-WorldArtPass20261128.zip`. Native evidence under `docs/qa/evidence/world-art-pass-20261128/{before,after,move,playthrough}/` including 8s camera MP4 and paired stills. Meshy spend still 0/520. Evidence: `docs/qa/WORLD_ART_PLAYTHROUGH_20261128.md`. Commands: `node scripts/world_art_playthrough_p5.mjs`; `python -X utf8 scripts/check_rok_contract.py`; `python -X utf8 scripts/check-combined-integration.py`; full `scripts/publish-tests.json` via `work/run_publish_plan_p3.py` (DONE all ok).
+
 ## Three-state fog (Prompt 4) — 2026-11-28
 
 Presentation-only veil from existing `exploration.explored` + `exploration.visible`: undiscovered opaque, explored-unseen soft memory, live vision clear. Point-filtered cover avoids edge shimmer. lastKnown privacy unchanged. Evidence: `docs/qa/WORLD_FOG_THREE_STATE_20261128.md`. Commands: presentation contracts 17,154; `python -X utf8 scripts/check_world_fog_three_state_p4.py`; `CombinedIntegrationReview.Validate` fingerprint `4393ce4f8d5da2aa5bb0e548de7973e25347d077b8096a0c46c427e73e1e5f36`; `python -X utf8 scripts/check-combined-integration.py`; `python -X utf8 scripts/check_parity.py`; full `scripts/publish-tests.json`.

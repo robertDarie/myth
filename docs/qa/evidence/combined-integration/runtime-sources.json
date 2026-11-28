@@ -65,7 +65,7 @@
   },
   {
     "path": "server/progression.mjs",
-    "sha256": "eb8fd5763b019f8f975843543abb73e70a703ac655348793927f59bd936fd757"
+    "sha256": "c79939963a86146817469106240a43ba58385a001f183ef4cde3ef6762e21647"
   },
   {
     "path": "server/qa-reference-world.mjs",

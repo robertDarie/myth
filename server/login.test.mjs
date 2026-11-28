@@ -143,7 +143,8 @@ test('schemas 19 and 20 gain a fresh streak without changing progress, and bad s
     assert.equal(q.food, food);
     assert.equal(q.wood, wood);
     assert.equal(q.gold, gold);
-    assert.equal(q.troops, 20);
+    assert.equal(q.troops, 0);
+    assert.equal(q.reserveTroops, 20);
     assert.deepEqual(q.daily.claimed, claimed);
     assert.equal(activitySnapshot(loaded, q).login.eligibleDay, 1);
     assert.equal(activitySnapshot(loaded, q).login.canClaim, true);

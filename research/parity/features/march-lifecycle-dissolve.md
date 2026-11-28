@@ -38,17 +38,19 @@
       "decision": "No standing home formations; form-at-deploy; dissolve on home arrival including post-combat",
       "reason": "Owner-directed mechanical redesign for Myth march UX",
       "impact": "HUD shows Form march at 0/N; First Steps prepare merges into deployment; combat no longer leaves a recovering Home formation card; wounded still enter the House of Renewal",
-      "authority": "Authorize form-at-deploy and dissolve-on-home-arrival including post-combat dissolve into reserves/hospital. Keep existing Age march slot counts, hospital wounded share, gather/cargo settle-once rules, and carry formulas unchanged."
+      "authority": "Authorize form-at-deploy and dissolve-on-home-arrival including post-combat dissolve into reserves/hospital. Schema-29 migrates every idle undeployed home formation (primary and secondary) into reserves so pre-schema-29 standing shells cannot bypass Form march; in-field marches and cargo trips stay. Keep existing Age march slot counts, hospital wounded share, gather/cargo settle-once rules, and carry formulas unchanged."
     }
   ],
   "essential_unknowns": [],
   "acceptance_checks": [
     "march dissolve on home arrival and form-and-send cargo settle once",
-    "march dissolve progression and world regressions"
+    "march dissolve progression and world regressions",
+    "world-art Prompt 5 dissolve loop and schema-28 idle primary migration"
   ],
   "covers": [
     "server/marches.mjs",
     "server/field-logistics.mjs",
+    "server/numeric-migration.mjs",
     "server/world.mjs",
     "server/war.mjs",
     "server/troops.mjs",

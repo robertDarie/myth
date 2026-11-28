@@ -2,7 +2,7 @@
   "status": "OWNER_APPROVED",
   "approved_on": "2026-11-28",
   "authority": "Owner world-view queue approval: marches dissolve on arrival home; Form march at 0/N; fresh formation every departure",
-  "owner_decision": "Authorize form-at-deploy and dissolve-on-home-arrival including post-combat dissolve into reserves/hospital. Keep existing Age march slot counts, hospital wounded share, gather/cargo settle-once rules, and carry formulas unchanged.",
+  "owner_decision": "Authorize form-at-deploy and dissolve-on-home-arrival including post-combat dissolve into reserves/hospital. Schema-29 migrates every idle undeployed home formation (primary and secondary) into reserves so pre-schema-29 standing shells cannot bypass Form march; in-field marches and cargo trips stay. Keep existing Age march slot counts, hospital wounded share, gather/cargo settle-once rules, and carry formulas unchanged.",
   "reference_parity": "UNVERIFIED",
   "feature_ids": [
     "ROK-MILITARY-MARCH-SLOTS",
@@ -13,6 +13,7 @@
   "paths": [
     "server/marches.mjs",
     "server/field-logistics.mjs",
+    "server/numeric-migration.mjs",
     "server/world.mjs",
     "server/war.mjs",
     "server/troops.mjs",
@@ -32,7 +33,8 @@
   "evidence_document": "research/parity/features/march-lifecycle-dissolve.md",
   "functional_checks": [
     "march dissolve on home arrival and form-and-send cargo settle once",
-    "march dissolve progression and world regressions"
+    "march dissolve progression and world regressions",
+    "world-art Prompt 5 dissolve loop and schema-28 idle primary migration"
   ],
   "unchanged_numeric_checks": [
     "existing troop costs and stats stay unchanged",

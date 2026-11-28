@@ -86,7 +86,9 @@ test('current schema preserves typed formations and pending orders, while schema
   delete old.world.players[0].reserveUnits; delete old.world.players[0].units; delete old.world.players[0].marches[0].units;
   delete old.world.players[0].trainingQueue[0].targetId;
   const migrated = World.fromSave(old), m = migrated.authenticate(session.token);
-  assert.deepEqual(m.units, { infantry: 20, archers: 0, cavalry: 0 }); assert.equal(m.reserveUnits.infantry, 12);
+  // Schema 29 dissolves idle home shells (primary + undeployed secondaries) into reserves after typed migrate.
+  assert.deepEqual(m.units, { infantry: 0, archers: 0, cavalry: 0 }); assert.equal(m.reserveUnits.infantry, 32);
+  assert.equal(m.troops, 0); assert.equal(m.commanderId, '');
   assert.equal(m.marches.length, 0); assert.equal(m.trainingQueue[0].targetId, 'infantry');
   assert.equal(migrated.toSave().schema,29); assert.deepEqual(World.fromSave(migrated.toSave()).authenticate(session.token).reserveUnits, m.reserveUnits);
 });

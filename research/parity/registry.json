@@ -182,6 +182,18 @@
         "tests/PresentationContracts/Program.cs"
       ],
       "reason": "2026-11-28 world-art Prompt 4 three-state fog: presentation veil uses existing exploration.explored and exploration.visible (undiscovered / explored-unseen / visible). lastKnown privacy unchanged (server filterFog + StampRecord / LandmarkCopy / TerritoryReach). No server fog authority, costs, timers, unlocks, save formats or reference numbers change. Evidence: docs/qa/WORLD_FOG_THREE_STATE_20261128.md."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "server/field-logistics.mjs",
+        "server/core-corrections.test.mjs",
+        "server/progression.test.mjs",
+        "server/veterans.test.mjs",
+        "server/login.test.mjs",
+        "server/tiers.test.mjs"
+      ],
+      "reason": "2026-11-28 Prompt 5: schema-29 migrateHomeFormations dissolves idle primary and secondary into reserves so pre-schema-29 standing formations cannot bypass Form march; in-field marches and cargo preserved; troop/commander ownership conserved. Aligns with owner-approved march-lifecycle-dissolve compatibility. Evidence: docs/qa/WORLD_ART_PLAYTHROUGH_20261128.md and docs/qa/evidence/world-art-pass-20261128/playthrough/dissolve-loop.json."
     }
   ]
 }
