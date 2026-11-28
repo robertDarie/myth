@@ -38,7 +38,7 @@
       "decision": "No standing home formations; form-at-deploy; dissolve on home arrival including post-combat",
       "reason": "Owner-directed mechanical redesign for Myth march UX",
       "impact": "HUD shows Form march at 0/N; First Steps prepare merges into deployment; combat no longer leaves a recovering Home formation card; wounded still enter the House of Renewal",
-      "authority": "Owner task approval 2026-11-28 world-view queue"
+      "authority": "Authorize form-at-deploy and dissolve-on-home-arrival including post-combat dissolve into reserves/hospital. Keep existing Age march slot counts, hospital wounded share, gather/cargo settle-once rules, and carry formulas unchanged."
     }
   ],
   "essential_unknowns": [],

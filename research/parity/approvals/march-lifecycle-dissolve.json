@@ -32,10 +32,10 @@
   "evidence_document": "research/parity/features/march-lifecycle-dissolve.md",
   "functional_checks": [
     "march dissolve on home arrival and form-and-send cargo settle once",
-    "march dissolve progression and world regressions",
-    "a defeat keeps the existing hospital share and records the remaining march as light wounds"
+    "march dissolve progression and world regressions"
   ],
   "unchanged_numeric_checks": [
-    "existing troop costs and stats stay unchanged"
+    "existing troop costs and stats stay unchanged",
+    "a defeat keeps the existing hospital share and records the remaining march as light wounds"
   ]
 }
