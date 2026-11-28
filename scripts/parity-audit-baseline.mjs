@@ -35,6 +35,11 @@ function fresh() {
   const session = w.join('Disposable audit fixture');
   return { w, p:w.authenticate(session.token) };
 }
+function formCaptain(w, p) {
+  if (p.commanderId && (p.troops + p.mythic) > 0) return;
+  const troops = Math.max(1, p.reserveTroops || 1);
+  w.command(p, { type: 'deploy-march', targetId: 'captain', troops, units: { infantry: troops, archers: 0, cavalry: 0 }, mythic: 0 });
+}
 // Explicitly prepared level fixtures. Calling cards does not mean progression is reachable.
 for (const b of BUILDINGS) for (let level=b.id==='citadel'?1:0; level<(b.id==='builders'?1:5); level++) {
   const {p}=fresh(); p.cityLevel=5;
@@ -62,7 +67,7 @@ for (const rarity of ['Common','Rare','Epic','Legendary']) for (let level=1;leve
 }
 for (let level=1;level<=60;level++) add(`capacity.commander.${level}`,'Marches','commander capacity','capacity',level,commanderCapacity(level),'troops','server/numerics.mjs#commanderCapacity','piecewise linear interpolation for missing reference rows','Known table rows and interpolated rows must be reviewed separately');
 for(let age=1;age<=5;age++) for (const level of [1,30,60]) {
-  const {p}=fresh();p.cityLevel=age; const hero=ensureHero(p,p.commanderId);hero.stars=6;hero.xp=xpAtLevel(hero,level);
+  const {p}=fresh();p.cityLevel=age;p.commanderId='captain';const hero=ensureHero(p,'captain');hero.stars=6;hero.xp=xpAtLevel(hero,level);
   add(`capacity.age${age}.commander${level}`,'Marches','march capacity','capacity',age,marchTroopCap(p),'troops','server/city.mjs#marchTroopCap','ageBase+commanderCapacity(level)',`primary level=${level}; prepared city age`);
 }
 for(let level=0;level<SCOUT_CAMP_LEVELS.length;level++) for(const [key,value] of Object.entries(SCOUT_CAMP_LEVELS[level])) add(`scouts.${level}.${key}`,'Scouting','scout camp',key,level,value,'local world units / seconds / counts; parameter-specific','server/scout-camp.mjs#SCOUT_CAMP_LEVELS');
@@ -86,7 +91,7 @@ for(const row of rows.filter(r=>r.subsystem==='Commanders'&&r.parameter==='talen
 // Reconstructed independent defect probes. A matching defect is FAIL, never gameplay PASS.
 const probes=[];
 {
-  const {w,p}=fresh();p.x=p.homeX=128;p.z=p.homeZ=30;
+  const {w,p}=fresh();formCaptain(w,p);p.x=p.homeX=128;p.z=p.homeZ=30;
   const path=route(w,p,{x:128,z:128});let accepted=false,error='';
   try {w.command(p,{type:'move',x:128,z:128});accepted=true;}catch(e){error=e.message;}
   let ticks=0;while(accepted&&ticks<1000&&Math.hypot(p.x-128,p.z-128)>.001){w.tick(.25);ticks++;}
@@ -98,7 +103,7 @@ const probes=[];
   probes.push({id:'scout-pass',expected:'Accept scout through physical corridor without pass ownership',error,verdict:error?'FAIL':'PASS',fixture:'Coordinates prepared; production command'});
 }
 {
-  const {w,p}=fresh();p.ownedCommanders.push('wukong');const secondary=ensureHero(p,'wukong');secondary.stars=2;secondary.skills=[1,1,0,0];
+  const {w,p}=fresh();formCaptain(w,p);p.ownedCommanders.push('wukong');const secondary=ensureHero(p,'wukong');secondary.stars=2;secondary.skills=[1,1,0,0];
   p.x=p.homeX;p.z=p.homeZ;w.command(p,{type:'pair-commander',targetId:'wukong'});
   const before=w.stats(p);secondary.skills[1]=2;const after=w.stats(p);
   probes.push({id:'secondary-passive',expected:'Secondary offensive passive rank affects army damage',before:before.damage,after:after.damage,verdict:after.damage>before.damage?'PASS':'FAIL',fixture:'Prepared ownership/stars/skill ranks; actual pair command and stat calculation; not an organic skill purchase'});

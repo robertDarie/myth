@@ -45,7 +45,10 @@ export const talentNode = id => TALENT_NODES.find(node => node.id === id);
 export function ensureHero(p, id) {
   p.heroRecords[id] ??= { xp: 0, stars: 1, skills: [1, 0, 0, 0], talents: {} };
   if (!p.heroRecords[id].talents || typeof p.heroRecords[id].talents !== 'object' || Array.isArray(p.heroRecords[id].talents)) p.heroRecords[id].talents = {};
-  if(referenceScale(p)){p.heroRecords[id].numericVersion=1;p.heroRecords[id].rarity=COMMANDERS.find(c=>c.id===id).rarity;}
+  if (referenceScale(p)) {
+    const hero = COMMANDERS.find(c => c.id === id);
+    if (hero) { p.heroRecords[id].numericVersion = 1; p.heroRecords[id].rarity = hero.rarity; }
+  }
   return p.heroRecords[id];
 }
 export const talentPoints = record => Math.floor(heroLevel(record) / 5);
