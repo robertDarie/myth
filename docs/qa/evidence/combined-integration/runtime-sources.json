@@ -1,7 +1,7 @@
 [
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
-    "sha256": "804349c034483816abf896bf455ce7af70d18c7056af59ca4fa73557debb6bb2"
+    "sha256": "2da03b3313c54a66109cb0546d0c15462f1c998d0ebd6d48defd035e12e5a6c6"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Exploration.cs",
@@ -9,7 +9,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
-    "sha256": "705416287286f64299a05a56c2c92d3071673ce1564c4f485fce88c299e16a4d"
+    "sha256": "85c13865d0fcf9f53b63825355368b389b6616de53b6c92ceefc4cdfac9a1b6f"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Kingdom.cs",

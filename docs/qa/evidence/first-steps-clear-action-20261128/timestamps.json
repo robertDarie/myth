@@ -1,0 +1,13 @@
+{
+  "enter": "2026-11-28T13:11:55.618Z",
+  "firstAcceptedMarch": "2026-11-28T13:17:13Z",
+  "firstAcceptedMarchSeconds": 318,
+  "captures": {
+    "after-01-inspect-citadel-ready": "2026-11-28T13:12:34.2555798Z",
+    "after-02-city-complete-toast": "2026-11-28T13:13:06.6740799Z",
+    "after-03-captain-menu-toast": "2026-11-28T13:13:18.4164611Z",
+    "after-04-world-fight-ready": "2026-11-28T13:13:51.4099927Z",
+    "after-05-menu-find-forsaken": "2026-11-28T13:16:02.6626327Z",
+    "after-06-first-accepted-march": "2026-11-28T13:17:13.5752665Z"
+  }
+}

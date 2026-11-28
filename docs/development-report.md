@@ -1,5 +1,16 @@
 # Development report — 2026-11-21
 
+## First Steps clear next-action — 2026-11-28
+
+Fresh guest play showed step 1 auto-completing on city entry with no toast, so the
+player landed on 2/8 without an intentional click. Guide buttons now name the exact
+action (Inspect Citadel, Meet the Captain, Find Forsaken, …) in city, world HUD and
+open menus, and a toast announces each completed step plus the next title. Fog and
+gate rules are unchanged. Native replay on isolated port 61881: Enter → Inspect
+Citadel toast → Meet Captain toast → Prepare → Find Forsaken → accepted attack march
+in ≈318s (operator/capture overhead). Captures and UTC stamps:
+`docs/qa/FIRST_STEPS_CLEAR_ACTION_20261128.md`. Presentation contracts 17,036 passed.
+
 ## First-march target recovery — sole-owner native QA, 2026-11-28
 
 Combined pending guidance/preview work after Cursor paused. Normal March buttons now

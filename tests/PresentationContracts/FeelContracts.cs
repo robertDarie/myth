@@ -76,6 +76,13 @@ static class FeelContracts
         check(referenceGuide.Next(referenceCity,referenceArmy).Guide=="combat"&&referenceGuide.Next(referenceCity,referenceArmy).Title.Contains("Forsaken Lv.1"),"Reference guide must use the ordinary enemy identity");
         OpeningMatrix(check);
         DeliveryGuidance(check);
+        var cityCue=new FirstSessionGuide().Next(OpeningCity(),OpeningArmy());
+        check(cityCue!=null&&cityCue.Number==1,"Fresh opening starts at Discover your city");
+        check(FirstSessionGuide.ActionLabel(cityCue)=="Inspect Citadel"&&FirstSessionGuide.ActionLabel(cityCue,true)=="Citadel","City step names the Citadel click");
+        check(FirstSessionGuide.CompletionToast(cityCue,new OpeningCue(2,"Meet your Frontier Captain","", "heroes")).Contains("complete · next: Meet your Frontier Captain"),"City completion names the next step");
+        check(FirstSessionGuide.ActionLabel(new OpeningCue(3,"Train five archers","", "training"))=="Train archers","Training step names the Hall action");
+        check(FirstSessionGuide.ActionLabel(new OpeningCue(5,"Challenge Forsaken Scouts","", "combat"),true)=="Fight","Combat quest button stays compact");
+
         var completedOpening=new FirstSessionGuide{OutcomeViewed=true};var completedCity=OpeningCity();completedCity.kills=1;completedCity.cityLevel=2;
         check(completedOpening.Next(completedCity,new ArmyData{x=100,z=100,health=100,maxHealth=100})==null,"Completed First Steps must not replace cargo delivery guidance on later marches");
         var json="{\"id\":\"owner\",\"activeMarches\":0,\"homeFormations\":[{\"id\":\"march\",\"deployed\":false,\"carryCapacity\":320,\"cargo\":{\"wood\":12}}],\"reports\":[{\"type\":\"gathering\",\"outcome\":\"Delivered\",\"resources\":{\"wood\":12},\"sources\":[{\"nodeId\":\"grove\",\"amount\":12}]}]}";

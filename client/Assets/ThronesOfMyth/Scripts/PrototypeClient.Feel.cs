@@ -35,22 +35,45 @@ namespace ThronesOfMyth
         }
         private void GuideOpening(OpeningCue cue)
         {
+            if(cue==null)return;
             switch(FirstSessionGuide.Operation(cue))
             {
                 case "formation":PrepareCityMarch();return;
-                case "reports":opening.OutcomeViewed=true;GuidePage(InterfacePage.Reports);return;
+                case "reports":
+                    GuidePage(InterfacePage.Reports);
+                    CompleteOpeningFlag(() => opening.OutcomeViewed=true, cue);
+                    return;
                 case "return":
                     if(ActiveArmy.state=="Returning")GuidePage(InterfacePage.City);
                     else {Send("return");interfacePage=InterfacePage.World;cameraControl?.Focus(ActiveArmy.x,ActiveArmy.z);}
                     return;
-                default:GuideObjective(new JourneyTask{guide=cue.Guide,targetId=cue.Target});return;
+                default:
+                    GuideObjective(new JourneyTask{guide=cue.Guide,targetId=cue.Target});
+                    if(cue.Guide=="city"&&cue.Number==1)CompleteOpeningFlag(() => opening.CityViewed=true, cue);
+                    else if(cue.Guide=="heroes")CompleteOpeningFlag(() => opening.CommanderViewed=true, cue);
+                    return;
             }
+        }
+        private void CompleteOpeningFlag(Action apply, OpeningCue completed)
+        {
+            bool beforeCity=opening.CityViewed,beforeCommander=opening.CommanderViewed,beforeOutcome=opening.OutcomeViewed,beforeArmy=opening.ArmyPrepared;
+            apply();
+            bool changed=beforeCity!=opening.CityViewed||beforeCommander!=opening.CommanderViewed||beforeOutcome!=opening.OutcomeViewed||beforeArmy!=opening.ArmyPrepared;
+            if(!changed)return;
+            var next=Opening;
+            status=FirstSessionGuide.CompletionToast(completed, next);
+            toastUntil=Time.unscaledTime+6f;
+            BattlefieldAudio.UiCue("confirm");
         }
         private bool OpeningPanelGuide => openingEnabled&&(Opening!=null||FirstSessionGuide.ShowCampaignHandoff(me));
         private string OpeningHint(OpeningCue cue)
         {
             if(cue==null)return "First Steps complete. Continue the Chronicles of the Fallen Gods; rewards are claimed once.";
             if(cue.Guide=="prepare"&&interfacePage==InterfacePage.Formation)return "Your starting troops are ready. Confirm formation below, then choose the guided Forsaken on the map.";
+            if(cue.Guide=="city"&&cue.Number==1&&(interfacePage==InterfacePage.City||cityExperience.TargetCity))
+                return "Citadel of Mortals is selected. Press Inspect Citadel to finish this step.";
+            if(cue.Guide=="heroes"&&interfacePage==InterfacePage.Heroes)
+                return "Frontier Captain is open. Inspect Rallying Cry, then press Meet the Captain to continue.";
             var job=CityPresentationData.Construction(me,"citadel");
             if(cue.Number==8&&job!=null)return "Citadel upgrade underway · "+Mathf.CeilToInt(job.remaining)+"s remaining. Your builders finish automatically.";
             return cue.Hint;
@@ -58,10 +81,10 @@ namespace ThronesOfMyth
         private string OpeningAction(OpeningCue cue)
         {
             if(cue==null)return NextTask(CurrentChapter)?.canClaim==true?"Claim objective":"Continue campaign";
-            switch(cue.Guide){case "prepare":return interfacePage==InterfacePage.Formation?"Confirm below":"Prepare march";
-                case "heroes":return "Meet the Captain";case "combat":return "Find Forsaken";case "outcome":return "Review victory";
-                case "return":return "Recall march";default:return "Show next step";}
+            if(cue.Guide=="prepare"&&interfacePage==InterfacePage.Formation)return "Confirm below";
+            return FirstSessionGuide.ActionLabel(cue);
         }
+        private string OpeningQuestAction(OpeningCue cue)=>cue==null?"Continue":FirstSessionGuide.ActionLabel(cue,true);
         private void ContinueOpeningPanel()
         {
             var cue=Opening;
@@ -78,6 +101,7 @@ namespace ThronesOfMyth
             theme.OneLine(new Rect(r.x+12,r.y+3,r.width-210,22),cue!=null?"FIRST STEPS · "+cue.Number+" / 8 · "+cue.Title:"FIRST STEPS COMPLETE · "+(NextTask(CurrentChapter)?.title??"Continue your chronicle"),theme.Eyebrow);
             theme.OneLine(new Rect(r.x+12,r.y+26,r.width-222,24),OpeningHint(cue),theme.Small);
             bool local=cue?.Guide=="prepare"&&interfacePage==InterfacePage.Formation;
+            // City/Captain steps stay clickable while already on the destination page so the completion toast is intentional.
             if(theme.Button(new Rect(r.xMax-198,r.y+10,186,36),OpeningAction(cue),true,!processing&&!local))ContinueOpeningPanel();
         }
         private string ClaimRewardPreview(GameCommand command)
@@ -94,7 +118,11 @@ namespace ThronesOfMyth
         private void OnConfirmedCommand(GameCommand command)
         {
             map.ConfirmDestination(command,me.homeX,me.homeZ);
-            if(command.type=="configure-march"||command.type=="deploy-march")opening.ArmyPrepared=true;
+            if(command.type=="configure-march"||command.type=="deploy-march")
+            {
+                var prepare=Opening;
+                CompleteOpeningFlag(() => opening.ArmyPrepared=true, prepare!=null&&prepare.Guide=="prepare"?prepare:new OpeningCue(4,"Prepare a Scout patrol","", "prepare"));
+            }
             switch(command.type)
             {
                 case "building-upgrade":case "upgrade":case "train":case "promote":case "research":case "configure-march":case "deploy-march":case "upgrade-skill":case "promote-commander":case "upgrade-commander":case "talent-raise":case "talent-respec":BattlefieldAudio.UiCue("confirm");break;

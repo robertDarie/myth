@@ -1,5 +1,12 @@
 # V1 functional backlog
 
+## First Steps clear next-action — 2026-11-28
+
+Discover your city no longer auto-completes on city entry. First Steps buttons name
+the exact next click and toast the completed step plus the following title across
+city, world and open menus. Native Enter→first accepted march replay recorded in
+`docs/qa/FIRST_STEPS_CLEAR_ACTION_20261128.md`. No balance/reward/schema change.
+
 ## First-march target recovery — 2026-11-28
 
 First Steps / campaign Go no longer stops on the nearest snapshot node or camp when

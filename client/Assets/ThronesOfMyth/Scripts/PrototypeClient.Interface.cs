@@ -336,7 +336,7 @@ namespace ThronesOfMyth
             if(intro!=null)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),OpeningHint(intro),theme.Small);
             else if(task?.guide=="gather"&&!ready)theme.Text(new Rect(r.x+12,r.y+82,r.width-24,50),FirstSessionGuide.GatheringHint(task,OwnMarches()),theme.Small);
             var delivery=intro==null?FirstSessionGuide.DeliveryMarch(task,OwnMarches()):null;
-            string action=ready?"Claim":intro!=null?"Show":delivery!=null?(delivery.state=="Returning"?"Returning":"Recall"):task==null?"View":"Go";
+            string action=ready?"Claim":intro!=null?OpeningQuestAction(intro):delivery!=null?(delivery.state=="Returning"?"Returning":"Recall"):task==null?"View":"Go";
             if(theme.Button(new Rect(r.xMax-90,r.yMax-51,78,34),action,ready))
             {
                 if(chapter!=null&&chapter.canClaim)Send("chapter-claim",chapter.id);
@@ -512,9 +512,8 @@ namespace ThronesOfMyth
             }
             var before=GUI.color;
             if(!reducedMotion){float alpha=Mathf.Clamp01((Time.unscaledTime-pageOpenedAt)/.13f);GUI.color=new Color(before.r,before.g,before.b,before.a*(.70f+.30f*alpha));}
-            if(interfacePage==InterfacePage.City)opening.CityViewed=true;
+            // City and Captain First Steps advance only from the explicit guide action so the player gets one clear click and a completion toast.
             if(interfacePage==InterfacePage.Reports)opening.OutcomeViewed=true;
-            if(interfacePage==InterfacePage.Heroes)opening.CommanderViewed=true;
             if(me.IsReferenceQa&&(interfacePage==InterfacePage.City||interfacePage==InterfacePage.Training||interfacePage==InterfacePage.Research||interfacePage==InterfacePage.Market))RenderReferenceCityQa(inner);
             else if(interfacePage==InterfacePage.Menu)DrawMenuWindow(inner);
             else if (interfacePage == InterfacePage.Formation) RenderFormationWindow(inner);

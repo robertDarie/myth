@@ -34,17 +34,38 @@ namespace ThronesOfMyth
             field=value;
             if(profile!=null&&save!=null)save(profile,flag,value);
         }
-        private static readonly OpeningCue City=new OpeningCue(1,"Discover your city","Meet your Captain and inspect a district.","city","citadel");
-        private static readonly OpeningCue Meet=new OpeningCue(2,"Meet your Frontier Captain","Inspect Rallying Cry, then return to the city to train.","heroes","captain");
-        private static readonly OpeningCue ReferenceMeet=new OpeningCue(2,"Meet your Frontier Captain","Inspect Rallying Cry, then prepare your starting army.","heroes","captain");
+        private static readonly OpeningCue City=new OpeningCue(1,"Discover your city","Open your city and inspect the Citadel of Mortals. That is the only click for this step.","city","citadel");
+        private static readonly OpeningCue Meet=new OpeningCue(2,"Meet your Frontier Captain","Open the Hall of Commanders and inspect Rallying Cry. Training comes next.","heroes","captain");
+        private static readonly OpeningCue ReferenceMeet=new OpeningCue(2,"Meet your Frontier Captain","Open the Hall of Commanders and inspect Rallying Cry. Then prepare the starting march.","heroes","captain");
         private static readonly OpeningCue ReferencePrepare=new OpeningCue(4,"Prepare the Captain's march","Keep 900 ready infantry in the first march. Training extra troops is optional.","prepare");
-        private static readonly OpeningCue ReferenceFight=new OpeningCue(5,"Challenge Forsaken Lv.1","Survey nearby ground and select a discovered level1 Forsaken. Suggested force:900 T1.","combat","opening-level-one");
-        private static readonly OpeningCue Train=new OpeningCue(3,"Train five archers","One archer batch completes the starting patrol.","training");
-        private static readonly OpeningCue Prepare=new OpeningCue(4,"Prepare a Scout patrol","Captain, 15 infantry, 5 archers; select the patrol preset.","prepare");
-        private static readonly OpeningCue Fight=new OpeningCue(5,"Challenge Forsaken Scouts","Survey the nearby frontier, then select a discovered level 1 camp.","combat","opening-level-one");
-        private static readonly OpeningCue Outcome=new OpeningCue(6,"Review your victory","See the real battle reward and commander progress.","outcome");
+        private static readonly OpeningCue ReferenceFight=new OpeningCue(5,"Challenge Forsaken Lv.1","Find an authorized level-1 Forsaken, then March & attack. Suggested force:900 T1.","combat","opening-level-one");
+        private static readonly OpeningCue Train=new OpeningCue(3,"Train five archers","Open the Hall of Spears and train one archer batch for the starting patrol.","training");
+        private static readonly OpeningCue Prepare=new OpeningCue(4,"Prepare a Scout patrol","Captain, 15 infantry, 5 archers; select the patrol preset, then confirm below.","prepare");
+        private static readonly OpeningCue Fight=new OpeningCue(5,"Challenge Forsaken Scouts","Find an authorized level-1 Forsaken, then March & attack.","combat","opening-level-one");
+        private static readonly OpeningCue Outcome=new OpeningCue(6,"Review your victory","Open the victory report to see the reward and commander progress.","outcome");
         private static readonly OpeningCue Home=new OpeningCue(7,"Return to your civilization","Recall the patrol; its deployment slot clears on arrival.","return");
-        private static readonly OpeningCue Build=new OpeningCue(8,"Raise the Citadel","Return to the city and advance your first age.","city","citadel");
+        private static readonly OpeningCue Build=new OpeningCue(8,"Raise the Citadel","Open the city and upgrade the Citadel of Mortals to advance your first age.","city","citadel");
+        public static string ActionLabel(OpeningCue cue, bool compact=false)
+        {
+            if(cue==null)return compact?"Continue":"Continue campaign";
+            switch(cue.Guide)
+            {
+                case "city":return cue.Number==8?(compact?"Citadel":"Upgrade Citadel"):(compact?"Citadel":"Inspect Citadel");
+                case "heroes":return compact?"Captain":"Meet the Captain";
+                case "training":return compact?"Train":"Train archers";
+                case "prepare":return compact?"Prepare":"Prepare march";
+                case "combat":return compact?"Fight":"Find Forsaken";
+                case "outcome":return compact?"Report":"Review victory";
+                case "return":return compact?"Recall":"Recall march";
+                default:return compact?"Next":"Show next step";
+            }
+        }
+        public static string CompletionToast(OpeningCue completed, OpeningCue next)
+        {
+            if(completed==null)return "";
+            if(next==null)return completed.Title+" complete.";
+            return completed.Title+" complete · next: "+next.Title;
+        }
         public static string Operation(OpeningCue cue)
         {
             if(cue==null)return "none";

@@ -19,7 +19,7 @@ namespace ThronesOfMyth
             if(!cityExperience.BlocksWorld&&cameraControl!=null&&kingdomView!=null){kingdomReturnFocus=cameraControl.FocusPoint;kingdomReturnZoom=kingdomView.orthographicSize;kingdomViewSaved=true;}
             cityExperience.SetCity(true);cityExperience.Advance(0,reducedMotion);
             placeBeacon=false;CancelScoutAim();selectedId="";if(map!=null)map.selectedId="";
-            interfacePage=InterfacePage.City;opening.CityViewed=true;
+            interfacePage=InterfacePage.City;
             cameraControl?.SetView(new Vector3(me.homeX,0,me.homeZ),cameraControl.MinimumZoom,reducedMotion);
         }
         private void ExitCity(bool restoreView=true)
@@ -75,7 +75,6 @@ namespace ThronesOfMyth
         }
         private void DrawImmersiveCity()
         {
-            opening.CityViewed=true;
             theme.OneLine(new Rect(18,106,ViewWidth-CitySideWidth-50,30),me.name+" · "+me.ageName,theme.Heading);
             if(theme.Button(new Rect(ViewWidth-CitySideWidth-18,106,CitySideWidth,32),"Return to kingdom [C / Esc]",true)){ExitCity();return;}
             var detail=new Rect(ViewWidth-CitySideWidth-18,154,CitySideWidth,ViewHeight-292);theme.Panel(detail,false,true);

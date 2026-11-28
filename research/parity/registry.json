@@ -60,6 +60,17 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
+        "tests/PresentationContracts/FeelContracts.cs"
+      ],
+      "reason": "2026-11-28 First Steps clear next-action: Discover your city no longer auto-completes on city entry. Guide buttons name the exact click (Inspect Citadel, Meet the Captain, Train archers, etc.) in city, world quest HUD and open menus, and a toast announces the completed step plus the next title. No new objective, reward, cost, fog, route, schema or migration."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/InterfaceLayout.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythInterfaceTheme.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Activity.cs",
