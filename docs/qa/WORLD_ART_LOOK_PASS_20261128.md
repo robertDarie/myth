@@ -31,6 +31,7 @@ Opening live balance 520. Prompt 1 spent **0**. Remaining authorized **520**. Le
 | Moving camera | `docs/qa/evidence/world-art-pass-20261128/move/` |
 
 Capture on WindowsHudQA / Art QA product with F5 (shadows toggle), F9 still, F10 16-frame pan. Prefer same seed, home stretch, zoom 10.
+Matching before/after stills and the moving-camera sequence are completed in the continuous Windows playthrough (Prompt 5) on the same seed/camera route so Prompt 2–4 scenery shares one visual baseline.
 
 ## Follow-on
 
