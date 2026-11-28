@@ -7,10 +7,16 @@ import { createGameServer } from './http.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('../research/parity/fixtures/kingdom-search.json', import.meta.url), 'utf8'));
 const census = p => p.troops + p.marches.reduce((n, a) => n + a.troops, 0) + p.reserveTroops;
+const form = (w, p) => {
+  if (p.commanderId && (p.troops + p.mythic) > 0) return;
+  const troops = Math.max(1, p.reserveTroops || 1);
+  w.command(p, { type: 'deploy-march', targetId: 'captain', troops, units: { infantry: troops, archers: 0, cavalry: 0 }, mythic: p.reserveMythic || 0 });
+};
 const fresh = () => {
   const w = new World({ random: () => 0.25, now: () => Date.UTC(2026, 10, 19) });
   const a = w.authenticate(w.join('Dawn').token);
   const b = w.authenticate(w.join('Dusk').token);
+  form(w, a); form(w, b);
   return { w, a, b };
 };
 
