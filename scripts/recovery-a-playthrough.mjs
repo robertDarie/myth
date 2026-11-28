@@ -12,15 +12,18 @@ const session=world.join('Pass expedition','greek'),player=world.authenticate(se
 const view=()=>world.snapshot(player.id),balances=()=>Object.fromEntries(['food','wood','gold','stone'].map(k=>[k,player[k]]));
 function command(type,extra={}){const before=balances();world.command(player,{type,...extra});actions.push({seconds:world.time,type,...extra,before,after:balances(),x:player.x,z:player.z});}
 function wait(condition,seconds=600){for(let i=0;i<seconds*4;i++){if(condition())return;world.tick(.25);}assert.ok(condition(),'Timed out at '+world.time+'s: '+player.state);}
-const home=()=>{command('return');wait(()=>world.atHome(player)&&!player.target);wait(()=>player.health>=world.stats(player).maxHealth);};
-function move(x,z){command('move',{x,z});wait(()=>!player.target);assert.ok(Math.hypot(player.x-x,player.z-z)<.001);}
+function form(){if(player.commanderId&&(player.troops+player.mythic)>0)return;const troops=Math.max(1,player.reserveTroops||1);command('deploy-march',{targetId:'captain',troops,units:{infantry:troops,archers:0,cavalry:0},mythic:player.reserveMythic||0});}
+const home=()=>{if(player.deployed||player.target){command('return');wait(()=>!player.deployed&&!player.target);}form();};
+function move(x,z){form();command('move',{x,z});wait(()=>!player.target);assert.ok(Math.hypot(player.x-x,player.z-z)<.001);}
 command('inventory-supplies');command('building-upgrade',{targetId:'citadel'});wait(()=>player.cityLevel===2);
 command('building-upgrade',{targetId:'oathhall'});wait(()=>player.buildings.oathhall===1);
 command('train',{targetId:'infantry'});
+form();
 const resource=view().nodes.find(n=>n.resource==='wood'&&n.remaining>0&&route(world,player,n));assert.ok(resource);
 command('gather',{targetId:resource.id});wait(()=>Object.values(player.cargo).reduce((a,b)=>a+b,0)>=400);home();
 command('scout-send',{x:20,z:20});wait(()=>player.scouts.length===0);
 for(let round=0;world.kingdom.metrics.camps<4&&round<60;round++){
+ form();
  const camp=view().camps.find(c=>c.level===1&&c.health>0&&route(world,player,c));
  if(!camp){const point=[[10,10],[30,10],[30,30],[10,30],[20,20]][round%5];move(...point);command('scout-send',{x:point[0],z:point[1]});wait(()=>player.scouts.length===0);continue;}
  if(camp.lastKnown){move(camp.x,camp.z);const live=view().camps.find(c=>c.id===camp.id&&!c.lastKnown&&c.health>0);if(!live){home();for(let i=0;i<240;i++)world.tick(.25);continue;}}
@@ -29,15 +32,16 @@ for(let round=0;world.kingdom.metrics.camps<4&&round<60;round++){
 assert.ok(world.kingdom.metrics.camps>=4,'Four actual camp victories required: '+JSON.stringify({metrics:world.kingdom.metrics,attacks:actions.filter(a=>a.type==='attack').length,reports:player.coreReports.slice(0,4).map(r=>({outcome:r.outcome,reason:r.reason})),camps:view().camps.filter(c=>c.level===1).map(c=>({id:c.id,health:c.health,lastKnown:c.lastKnown}))}));
 wait(()=>world.kingdom.completed.some(s=>s.id==='gates'),1800);
 command('alliance-create',{name:'Oath of the Crossing'});
-function flag(x,z){move(x,z);command('flag',{x,z});wait(()=>world.flags.at(-1).buildRemaining===0);}
-flag(player.homeX,player.homeZ);flag(26,20);flag(34,20);home();
-function capture(id){const pass=world.sites.find(s=>s.id===id);assert.equal(pass.allianceId,'');command('rally-create',{targetId:id,count:10});wait(()=>pass.allianceId===player.allianceId,600);assert.ok(player.groupReports.some(r=>r.targetId===id&&r.outcome==='Attackers captured objective'));return pass;}
-assert.equal(route(world,player,{x:50,z:20}),null);
+function flag(x,z){move(x,z);form();command('flag',{x,z});wait(()=>world.flags.at(-1).buildRemaining===0);}
+form();flag(player.homeX,player.homeZ);flag(26,20);flag(34,20);home();
+function capture(id){form();const pass=world.sites.find(s=>s.id===id);assert.equal(pass.allianceId,'');command('rally-create',{targetId:id,count:10});wait(()=>pass.allianceId===player.allianceId,600);assert.ok(player.groupReports.some(r=>r.targetId===id&&r.outcome==='Attackers captured objective'));return pass;}
+form();assert.equal(route(world,player,{x:50,z:20}),null);
 const first=capture('gate-east');move(50,20);const firstCrossing={x:player.x,z:player.z};
 flag(43,20);flag(51,24);flag(59,30);home();
-assert.equal(route(world,player,{x:65,z:60}),null,'One gate cannot grant a second border');
+form();assert.equal(route(world,player,{x:65,z:60}),null,'One gate cannot grant a second border');
 const second=capture('gate-crown-south');move(65,60);const secondCrossing={x:player.x,z:player.z};
 const other=world.authenticate(world.join('Outside expedition','norse').token);
+const otherTroops=Math.max(1,other.reserveTroops||1);world.command(other,{type:'deploy-march',targetId:'captain',troops:otherTroops,units:{infantry:otherTroops,archers:0,cavalry:0},mythic:0});
 assert.equal(other.allianceId,'');assert.equal(route(world,other,{x:65,z:60}),null);
 assert.throws(()=>world.command(other,{type:'move',x:65,z:60}),/route|gate/i);
 world.command(other,{type:'scout-send',x:65,z:60});assert.ok(other.scouts.length);
