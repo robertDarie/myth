@@ -1,0 +1,53 @@
+{
+  "scope": "Native Windows Recall button plus authoritative disposable-world observation; no HTTP commands substituted for native input",
+  "spawnA": {
+    "x": 8.047434469985713,
+    "z": 4.26538648274091
+  },
+  "spawnB": {
+    "x": 32.19691783746115,
+    "z": 200.18198801713072
+  },
+  "beforeStone": 150,
+  "afterStone": 2950,
+  "deliveryCount": 1,
+  "delivery": {
+    "time": 367.86015060000005,
+    "id": "99b94ddc-97d0-47ab-89e9-29f3c4fb3418",
+    "type": "gathering",
+    "title": "Gathering delivered",
+    "outcome": "Delivered",
+    "armyId": "32d2ca8e-a477-4a0d-9b4f-380d9a5dfea1",
+    "commanderId": "captain",
+    "started": 331.5294610000003,
+    "resources": {
+      "food": 0,
+      "wood": 0,
+      "stone": 2800,
+      "gold": 0,
+      "mana": 0
+    },
+    "lost": {
+      "food": 0,
+      "wood": 0,
+      "stone": 0,
+      "gold": 0,
+      "mana": 0
+    },
+    "sources": [
+      {
+        "nodeId": "frontier-48-208-stone",
+        "name": "Oathstone Quarry",
+        "resource": "stone",
+        "x": 40,
+        "z": 200,
+        "amount": 2800
+      }
+    ],
+    "reason": "Manual recall"
+  },
+  "troops": 0,
+  "reserves": 900,
+  "deployed": false,
+  "repeatRestartBalance": 2950
+}

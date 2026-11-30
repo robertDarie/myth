@@ -70,13 +70,14 @@ namespace ThronesOfMyth
                 cameraControl.inputBlocked = () => string.IsNullOrEmpty(token) || cityExperience.BlocksWorld || PointerOverUI();
             }
         }
+        private readonly MapPointerGesture worldPointer=new MapPointerGesture();
         private void Update()
         {
             TickCityExperience();
             if(map!=null)map.hoveredId="";
             if (cameraControl != null) cameraControl.blockInput = string.IsNullOrEmpty(token) || cityExperience.BlocksWorld || PointerOverUI();
             if (me == null || LoadingActive) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) { CancelScoutAim(); CloseInterface(); return; }
+            if (Input.GetKeyDown(KeyCode.Escape)) { worldPointer.Cancel();CancelScoutAim(); CloseInterface(); return; }
             if (HandleCityKeys()) return;
             if (HandleCommanderKeys()) return;
             if (HandleInterfaceKeys()) return;
@@ -85,6 +86,9 @@ namespace ThronesOfMyth
             if (Input.GetKeyDown(KeyCode.H)) cameraControl?.SetView(new Vector3(me.homeX,0,me.homeZ),10);
             if (Input.GetKeyDown(KeyCode.Space)) FocusGameplay(ActiveArmy.x,ActiveArmy.z);
             if (Input.GetKeyDown(KeyCode.R)) Send("return");
+            if(Input.GetMouseButtonDown(0)){if(PointerOverUI())worldPointer.Cancel();else worldPointer.Down(Input.mousePosition.x,Input.mousePosition.y);}
+            if(Input.GetMouseButton(0))worldPointer.Move(Input.mousePosition.x,Input.mousePosition.y,6*InterfaceScale);
+            bool leftClick=Input.GetMouseButtonUp(0)&&worldPointer.Up();
             if (PointerOverUI() || Camera.main == null)
             {
                 if (chooseScoutDestination && (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))) status = "That click landed on a panel. Left-click open ground to send the scout, or press Esc.";
@@ -97,20 +101,20 @@ namespace ThronesOfMyth
             }
             var marker = hit.collider.GetComponentInParent<MapMarker>();
             map.hoveredId=marker==null?"":marker.id;
-            if (!Input.GetMouseButtonDown(0) && !Input.GetMouseButtonDown(1)) return;
+            if (!leftClick && !Input.GetMouseButtonDown(1)) return;
             GUIUtility.keyboardControl = 0;
-            if (chooseScoutDestination && Input.GetMouseButtonDown(0))
-            { ScoutAt(hit.point.x, hit.point.z); return; }
+            if (chooseScoutDestination && leftClick)
+            { ReferenceAimScout(hit.point.x, hit.point.z); return; }
             if (chooseScoutDestination && Input.GetMouseButtonDown(1))
             { CancelScoutAim(); status = "Scout destination cancelled."; return; }
-            if (placeBeacon && Input.GetMouseButtonDown(0))
+            if (placeBeacon && leftClick)
             {
                 Send(new GameCommand { type = "flag", x = hit.point.x, z = hit.point.z }); placeBeacon = false; return;
             }
             if (marker != null)
             {
                 Select(marker.id,marker.kind);
-                if(marker.kind=="city"&&marker.id=="city-"+playerId&&Input.GetMouseButtonDown(0)){BeginCity();return;}
+                if(marker.kind=="city"&&marker.id=="city-"+playerId&&leftClick){BeginCity();return;}
                 if (marker.kind == "army" && Array.Exists(world.armies, a => a.id == marker.id && a.ownerId == playerId)) activeMarchId = marker.id;
                 if (Input.GetMouseButtonDown(1)) ConfirmMarkerAction(marker);
             }
@@ -584,7 +588,7 @@ namespace ThronesOfMyth
         {
             if (pollRoutine != null) { StopCoroutine(pollRoutine); pollRoutine = null; }
             comparisonRequest++; comparison = null; comparisonBusy = false; comparisonError = "";
-            ResetCityExperience(); focused = false; token = null; world = null; me = null; worldReady = false; commands.Clear(); processing = false; map.Clear(); loadingError = "";
+            ResetGuidedTargets();ResetCityExperience(); focused = false; token = null; world = null; me = null; worldReady = false; commands.Clear(); processing = false; map.Clear(); loadingError = "";
             accountEntryOpen = false; pendingOrder = null; loadedOrderProfile = "";
             status = "Choose a kingdom. Saved cities stay on this device.";
             StartCoroutine(LoadKingdoms());
@@ -719,6 +723,6 @@ namespace ThronesOfMyth
             }
             commands.Clear(); processing = false;
         }
-        private void OnDestroy() { ResetCityExperience();StopAllCoroutines(); commands.Clear(); commanderPreview?.Dispose(); cityDiorama?.Dispose(); theme?.Dispose(); PlayerPrefs.Save(); }
+        private void OnDestroy() { DisposeReferenceHud();ResetCityExperience();StopAllCoroutines(); commands.Clear(); commanderPreview?.Dispose(); cityDiorama?.Dispose(); theme?.Dispose(); PlayerPrefs.Save(); }
     }
 }

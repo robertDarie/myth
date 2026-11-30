@@ -8,6 +8,7 @@ static class GuidedTargetContracts
         int checks = 0;
         Action<bool, string> check = (value, name) => { checks++; if (!value) throw new Exception(name); };
 
+        var retry=GuidedTargetRecovery.RetryTask("gather","food");check(retry.guide=="gather"&&retry.targetId=="food","A denied Food dispatch must not inherit a prior combat objective");var lost=GuidedTargetRecovery.RetryTask("gather",null);check(lost.guide=="gather"&&lost.targetId=="","Missing resource metadata remains gathering recovery, never a combat order");
         var home = new NodeData { id = "blocked-grove", name = "Suncrest Grove", resource = "wood", x = 38, z = 12, remaining = 800 };
         var far = new NodeData { id = "near-home", name = "Ashstand Copse", resource = "wood", x = 8, z = 7, remaining = 500 };
         var empty = new NodeData { id = "spent", name = "Spent Grove", resource = "wood", x = 6, z = 6, remaining = 0 };

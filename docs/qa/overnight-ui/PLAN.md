@@ -33,3 +33,19 @@ reform, Escape/reopen, edge targets and three resolutions. Publish verified chec
 run full combined checks, normal Windows build, native route and continuous clip.
 Keep reference overlays private in ignored work; publish only Myth captures and
 original controls. Report measured residuals, runtime limits, art ledger and SHA.
+
+## Checkpoint 2 implementation contract
+
+Presentation-only target-first intent stores destination until the player selects a
+slot, commander and reserve counts. Existing /march-preview validates immediately
+before existing atomic form-and-send. No new troops, capacity, AP, cargo, fog or
+route rules. Cancellation discards presentation intent only; no server order is
+sent until March. Definitive atomic-send denials reuse Find reachable feedback.
+Reference formation/dispatch rectangles are measured local pixels, not gameplay
+parameters. Existing legacy formation remains available for city reform actions.
+
+Map pan interaction: retain middle-drag and keyboard pan, add reference-equivalent
+left drag. Release selects only within six reference pixels of press, so camera
+panning cannot enter the city or issue a target action. Pure gesture regressions
+cover jitter, drag suppression, repeated release and cancellation. This threshold
+is interface hit geometry, not a gameplay/balance parameter.

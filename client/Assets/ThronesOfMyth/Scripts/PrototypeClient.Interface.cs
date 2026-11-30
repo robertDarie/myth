@@ -29,6 +29,8 @@ namespace ThronesOfMyth
         {
             InterfaceLayout.Dock(ViewWidth,ViewHeight,PassContext,SelectionCollapsed,MarchDeployed,out var card,out var bar);
             selection=new Rect(card.X,card.Y,card.W,card.H);orders=new Rect(bar.X,bar.Y,bar.W,bar.H);
+            selection.x=ViewWidth-selection.width-100;selection.y=ViewHeight-selection.height-118;
+            orders.x=selection.x;orders.y=selection.y-orders.height-6;
         }
         private Rect ContextRect { get { SelectionChrome(out var selection,out _); return selection; } }
         private bool QuestTall
@@ -82,8 +84,10 @@ namespace ThronesOfMyth
         }
         private void CloseInterface()
         {
+            if(ReferenceBack())return;
             if(referenceSearchOpen){referenceSearchOpen=false;return;}
             if(referenceMenu){referenceMenu=false;return;}
+            if(referenceMapList){referenceMapList=false;return;}
             if(referenceResources){referenceResources=false;return;}
             if(referenceCityDetails){referenceCityDetails=false;return;}
             hoveredTooltip="";tooltips.Reset();GUIUtility.keyboardControl = 0; CancelScoutAim();
@@ -96,7 +100,10 @@ namespace ThronesOfMyth
         {
             if (LoadingActive || cityExperience.BlocksWorld || string.IsNullOrEmpty(token) || interfacePage != InterfacePage.World) return true;
             var p = new Vector2(screenPoint.x / InterfaceScale, (Screen.height - screenPoint.y) / InterfaceScale);
+            if(referenceDispatch!=0)return true;
+            if(referenceExplore&&ReferenceExploreRect.Contains(p))return true;
             if(ReferenceHudHit(p))return true;
+            if(ReferenceTarget&&ReferenceTargetRect.Contains(p))return true;
             if(NotificationVisible&&NotificationRect.Contains(p))return true;
             if(!string.IsNullOrEmpty(selectedId)&&ContextRect.Contains(p))return true;
             return ActiveArmy!=null&&ActiveArmy.deployed&&MarchOrdersRect.Contains(p);
@@ -234,10 +241,14 @@ namespace ThronesOfMyth
                     if (interfacePage == InterfacePage.City && cityModelView && !me.IsReferenceQa) DrawReferenceCityActions();
                     else if (interfacePage == InterfacePage.World && !cityExperience.BlocksWorld)
                     {
-                        DrawContextActions();DrawMarchOrders();
+                        if(referenceDispatch==0&&!referenceSearchOpen&&!chooseScoutDestination){if(ReferenceTarget)DrawReferenceTarget();else DrawContextActions();DrawMarchOrders();}
                     }
+                    else if(interfacePage==InterfacePage.Formation&&referenceDispatch==2)DrawReferenceFormation();
+                    else if(interfacePage==InterfacePage.Campaign)DrawReferenceQuestWindow();
                     else if(interfacePage!=InterfacePage.World)DrawInterfaceWindow();
-                    if(interfacePage==InterfacePage.World||interfacePage==InterfacePage.City){DrawReferenceQuests();DrawReferenceUtilities();}
+                    if(referenceDispatch==1)DrawReferenceDispatch();
+                    else if(referenceDispatch==0&&!referenceExplore&&(interfacePage==InterfacePage.World||interfacePage==InterfacePage.City)){if(!referenceSearchOpen)DrawReferenceQuests();DrawReferenceUtilities();}
+                    if(referenceExplore&&interfacePage==InterfacePage.World)DrawReferenceExplore();
                     DrawInterfaceToast();
                     if(me.IsReferenceQa)theme.OneLine(new Rect(270,84,ViewWidth-290,26),"EXPERIMENTAL / TEST DATA · City QA only · Military interoperability BLOCKED",theme.Eyebrow);
                 }

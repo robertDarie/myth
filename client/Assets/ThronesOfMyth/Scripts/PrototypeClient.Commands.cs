@@ -64,13 +64,14 @@ namespace ThronesOfMyth
                     if(success&&playerId==originPlayer&&serverUrl==originServer&&me!=null)
                     {
                         OnConfirmedCommand(command);
+                        if(command.type=="form-and-send"||command.type=="attack"||command.type=="gather"||command.type=="return"||command.type=="move"){marchPreview=null;marchPreviewKey="";}
                         if(!string.IsNullOrEmpty(claimReward)&&claimedFeedback.Add(command.type+":"+command.targetId+":"+command.period))
                         {status="Reward claimed · "+claimReward;BattlefieldAudio.UiCue("reward");}
                     }
                     if(success&&(command.type=="deploy-march"||command.type=="configure-march"||command.type=="form-and-send")){pendingFormationHero=command.targetId;interfacePage=InterfacePage.World;}
                     if(success&&command.type=="chat-send"&&chatDraft==command.name)chatDraft="";
                     retry=retained!=null&&!success&&(request.result==UnityWebRequest.Result.ConnectionError||request.responseCode>=500)&&attempt+1<attempts&&!string.IsNullOrEmpty(token);
-                    if(!success&&rejected&&(command.type=="gather"||command.type=="attack"))OfferFindReachable(command.type,status);
+                    if(!success&&rejected&&(command.type=="gather"||command.type=="attack"||command.type=="form-and-send")){string kind=command.type=="form-and-send"?command.orderType:command.type;pendingFindReachable=GuidedTargetRecovery.RetryTask(kind,Array.Find(world.nodes,n=>n.id==(command.type=="form-and-send"?command.jobId:command.targetId))?.resource??referenceGatherResource);OfferFindReachable(kind,status);}
                     toastUntil=Time.unscaledTime+5;
                 }
                 if(!retry)break;

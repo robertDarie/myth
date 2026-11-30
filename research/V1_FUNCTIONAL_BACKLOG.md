@@ -1,5 +1,12 @@
 # V1 functional backlog
 
+## Reference target-first interaction - 2026-12-01
+
+Search -> target -> dispatch -> formation -> authoritative March; native two-spawn
+attack/gather, loaded Recall once-only delivery, dissolve/reform, partial resume and
+three display sizes exercised. New controls preserve existing server semantics.
+See docs/qa/overnight-ui/CHECKPOINT_2.md; combined art still awaits its handoff.
+
 ## Reference HUD checkpoint - 2026-12-01
 
 City/kingdom edge anchors, blue/gold controls and real objective/resource bindings

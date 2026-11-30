@@ -198,6 +198,7 @@ namespace ThronesOfMyth
         private bool targetMarchBusy;
         private void ResetGuidedTargets()
         {
+            ReferenceCancelDispatch();
             guideReachableSerial++;guideReachableBusy=false;pendingFindReachable=null;
             marchPreviewSerial++;marchPreviewBusy=false;marchPreview=null;marchPreviewKey="";
             targetMarchBusy=false;

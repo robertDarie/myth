@@ -5,11 +5,11 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Exploration.cs",
-    "sha256": "11ff5422ca7f43e5fcc98adf977820d143dc59d59452e137ef41ba7413c3922b"
+    "sha256": "e1ad4229436c425fb8fe11528e2afa3a9e31db5123aeba80c19f2c8e54608c32"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
-    "sha256": "be7da2bca182b3b6883e29bd6d15bfd62aab5bee8fbdd9ec209dc34f0f1f3fdf"
+    "sha256": "e1fc4f6600f4d8767625a578d50403c10437a15bb847a639ab772335235c4d15"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Kingdom.cs",
@@ -29,7 +29,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
-    "sha256": "d4e81a1eea1f0229f19af2ef4889479c4d101a0dc67c0465eb2e129df8a8e880"
+    "sha256": "8e3f50ca48ff45d9b9811f135993464babc1caa5009af3131d83972ddfe8926a"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",

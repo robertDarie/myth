@@ -10,7 +10,7 @@ namespace ThronesOfMyth
         private string scoutX = "20", scoutZ = "20";
         private string lastScoutReportId;
         private int seenFindingClaims = -1;
-        private void CancelScoutAim() { chooseScoutDestination = false; redirectScoutId = ""; }
+        private void CancelScoutAim() { referenceExplore=false;chooseScoutDestination = false; redirectScoutId = ""; }
         private void ScoutNearbyFrontier()
         {
             if(me==null)return;

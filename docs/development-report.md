@@ -1,5 +1,12 @@
 # Development report — 2026-11-21
 
+## Overnight UI checkpoint 2 - 2026-12-01
+
+Target-first dispatch with server preflight, real commanders/reserves/AP, recovery
+identity and cancellation cleanup. Native two-layout attack/gather; 2,800 Stone
+Recall delivery credited once; 900 reserves restored and reusable. 17,181 C#
+contracts and actual Unity review pass. docs/qa/overnight-ui/CHECKPOINT_2.md.
+
 ## Overnight UI checkpoint 1 - 2026-12-01
 
 Editable reference-sized city/kingdom HUD and empty-home-shell guidance fix.

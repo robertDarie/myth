@@ -9,6 +9,8 @@ namespace ThronesOfMyth
     /// </summary>
     public static class GuidedTargetRecovery
     {
+        public static JourneyTask RetryTask(string order,string resource)
+            =>new JourneyTask{guide=order=="gather"?"gather":"combat",targetId=order=="gather"?(resource??""):"opening-level-one"};
         static float Distance(float fromX, float fromZ, float x, float z)
         {
             float dx = x - fromX, dz = z - fromZ;

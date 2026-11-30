@@ -44,5 +44,6 @@
     <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/InterfaceReadability.cs" Link="InterfaceReadability.cs" />
     <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/WorldModels.cs" Link="WorldModels.cs" />
     <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/CityProgressFeedback.cs" Link="CityProgressFeedback.cs" />
+      <Compile Include="../../client/Assets/ThronesOfMyth/Scripts/MapPointerGesture.cs" Link="MapPointerGesture.cs" />
   </ItemGroup>
 </Project>

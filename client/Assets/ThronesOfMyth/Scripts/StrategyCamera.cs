@@ -11,6 +11,7 @@ namespace ThronesOfMyth
         private Vector3 focus=new Vector3(20,0,20),wantedFocus=new Vector3(20,0,20);
         private Vector3 previousMouse;
         private bool dragging;
+        private readonly MapPointerGesture leftPointer=new MapPointerGesture();
         private float wantedZoom=14;
         private Rect bounds=new Rect(0,0,ReleaseVersion.WorldSize,ReleaseVersion.WorldSize);
         private static readonly Vector3 Offset=new Vector3(0,42,-30);
@@ -64,12 +65,16 @@ namespace ThronesOfMyth
         private void Update()
         {
             bool blocked=blockInput||(inputBlocked?.Invoke()??false);
-            if(blocked){dragging=false;return;}
+            if(blocked){dragging=false;leftPointer.Cancel();return;}
             var keys=new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
             wantedFocus+=Vector3.ClampMagnitude(keys,1)*view.orthographicSize*.8f*Time.unscaledDeltaTime;
             Scroll(Input.mouseScrollDelta.y,view.ScreenToViewportPoint(Input.mousePosition));
+            if(Input.GetMouseButtonDown(0)){leftPointer.Down(Input.mousePosition.x,Input.mousePosition.y);previousMouse=Input.mousePosition;}
+            bool leftDrag=Input.GetMouseButton(0)&&leftPointer.Move(Input.mousePosition.x,Input.mousePosition.y,6*ReferenceHudLayout.Scale(Screen.width,Screen.height));
+            if(Input.GetMouseButtonUp(0))leftPointer.Up();
             if(Input.GetMouseButtonDown(2)){dragging=true;previousMouse=Input.mousePosition;}
             if(!Input.GetMouseButton(2))dragging=false;
+            dragging=dragging||leftDrag;
             if(dragging)
             {
                 var previous=view.ScreenToViewportPoint(previousMouse);var current=view.ScreenToViewportPoint(Input.mousePosition);

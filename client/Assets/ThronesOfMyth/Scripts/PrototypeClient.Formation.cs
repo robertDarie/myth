@@ -41,6 +41,10 @@ namespace ThronesOfMyth
         private static void SetUnits(UnitCounts units,string id,int count) { units.Set(id,count); }
         private void PrepareCityMarch()
         {
+            if(ActiveArmy!=null&&string.IsNullOrEmpty(ActiveArmy.commanderId)&&ActiveArmy.troops+ActiveArmy.mythic==0){
+                ShowKingdomForTarget();referenceCityDetails=false;referenceSearchCategory=0;referenceSearchOpen=true;
+                status="Search for a reachable target, choose Attack, then New Troops and March.";toastUntil=Time.unscaledTime+8;return;
+            }
             var ready = OwnMarches().Find(a => a.id == activeMarchId && !a.hasOrder && a.recovery <= 0 && Vector2.Distance(new Vector2(a.x, a.z), new Vector2(me.homeX, me.homeZ)) < 2)
                 ?? OwnMarches().Find(a => !a.hasOrder && a.recovery <= 0 && Vector2.Distance(new Vector2(a.x, a.z), new Vector2(me.homeX, me.homeZ)) < 2);
             if (ready != null) activeMarchId = ready.id;
