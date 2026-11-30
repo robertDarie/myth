@@ -1,11 +1,11 @@
 {
     "unityVersion": "6000.3.0f1",
-    "sourceFingerprint": "e1c310069c49f681999d411cdfcfbe0e37c0095cee9cb67a50fecd90ab501388",
+    "sourceFingerprint": "6e6db04d4c9afa70762e7fa83ec1ef8fbd31fa149daf31c59f56139b0479c8c0",
     "scope": "Actual Unity map objects; no native input, readability or FPS certification",
     "zones": 7,
     "passes": 10,
     "crossings": 10,
-    "mountainRenderers": 447,
+    "mountainRenderers": 510,
     "passModels": 10,
     "success": true
 }

@@ -31,6 +31,18 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/ReferenceHudLayout.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
+        "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
+        "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs"
+      ],
+      "reason": "2026-12-01 explicitly requested reference-geometry UI presentation rebuild. Existing Unity IMGUI controls bind existing Myth DTOs and commands. No mechanical/numerical rules, rewards, fog, cargo or schema change. Pre-code plan and classified local reference measurements: docs/qa/overnight-ui/PLAN.md. User authorizes sibling ui/overnight-rok/art worktrees and Codex-only publication for this task. Fresh native inspection exposed empty dissolved home shells incorrectly overriding the first tutorial cue with recovery; advice now excludes only explicit blank-commander zero-troop shells, with two production C# regressions. Server state is unchanged."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Feel.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",

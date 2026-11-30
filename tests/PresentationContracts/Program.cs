@@ -114,6 +114,7 @@ class Program
         checks+=FeelContracts.Run();
         checks+=GuidedTargetContracts.Run();
         checks+=CityExperienceContracts.Run();
+        checks+=ReferenceHudContracts.Run();
         Console.WriteLine("Presentation contracts: "+checks+" passed (production C# state/model sources; no Unity rendering).");
     }
 }

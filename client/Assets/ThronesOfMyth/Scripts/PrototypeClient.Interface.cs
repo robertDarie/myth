@@ -15,7 +15,7 @@ namespace ThronesOfMyth
         private int heroFilter;
         private bool onlyOwnedHeroes;
         private string heroSearch = "";
-        private float InterfaceScale => InterfaceLayout.Scale(Screen.width,Screen.height,interfaceScalePreference);
+        private float InterfaceScale => ReferenceHudLayout.Scale(Screen.width,Screen.height)*interfaceScalePreference;
         private float ViewWidth => Screen.width / Mathf.Max(0.01f, InterfaceScale);
         private float ViewHeight => Screen.height / Mathf.Max(0.01f, InterfaceScale);
         private Rect WindowRect => new Rect((ViewWidth - Mathf.Min(1320, ViewWidth - 72)) / 2, 112, Mathf.Min(1320, ViewWidth - 72), ViewHeight - 204);
@@ -82,6 +82,10 @@ namespace ThronesOfMyth
         }
         private void CloseInterface()
         {
+            if(referenceSearchOpen){referenceSearchOpen=false;return;}
+            if(referenceMenu){referenceMenu=false;return;}
+            if(referenceResources){referenceResources=false;return;}
+            if(referenceCityDetails){referenceCityDetails=false;return;}
             hoveredTooltip="";tooltips.Reset();GUIUtility.keyboardControl = 0; CancelScoutAim();
             if(cityExperience.BlocksWorld){if(cityExperience.CloseDestination(interfacePage,!cityModelView)==InterfacePage.City){interfacePage=InterfacePage.City;cityModelView=true;}else ExitCity();return;}
             if (interfacePage != InterfacePage.World) { interfacePage = InterfacePage.World; PlayerPrefs.Save(); }
@@ -92,18 +96,10 @@ namespace ThronesOfMyth
         {
             if (LoadingActive || cityExperience.BlocksWorld || string.IsNullOrEmpty(token) || interfacePage != InterfacePage.World) return true;
             var p = new Vector2(screenPoint.x / InterfaceScale, (Screen.height - screenPoint.y) / InterfaceScale);
-            if (p.y < InterfaceLayout.HudHeight || p.y > ViewHeight - InterfaceLayout.BottomNavH) return true;
+            if(ReferenceHudHit(p))return true;
             if(NotificationVisible&&NotificationRect.Contains(p))return true;
-            if(ActivityRect.Contains(p))return true;
-            if(!compactHud)
-            {
-                if(QuestRect.Contains(p))return true;
-                int jobs=(HasJob(me?.construction)?1:0)+(HasJob(me?.secondConstruction)?1:0)+(HasJob(me?.research)?1:0);
-                if(jobs>0&&new Rect(InterfaceLayout.ChromeX,QuestRect.yMax+8,InterfaceLayout.QuestWidth,jobs*44-4).Contains(p))return true;
-            }
-            if(MarchRail.Contains(p)||WorldToolTabsRect.Contains(p)||WorldToolBodyRect.Contains(p)||MinimapRect.Contains(p)||ActiveArmy!=null&&ActiveArmy.deployed&&MarchOrdersRect.Contains(p))return true;
             if(!string.IsNullOrEmpty(selectedId)&&ContextRect.Contains(p))return true;
-            return CityShortcutRect.Contains(p)||ZoomControlsRect.Contains(p);
+            return ActiveArmy!=null&&ActiveArmy.deployed&&MarchOrdersRect.Contains(p);
         }
         private bool HandleInterfaceKeys()
         {
@@ -232,18 +228,16 @@ namespace ThronesOfMyth
             else
             {
                 DrawCityScene();
-                DrawTopHud();
+                DrawReferenceTop();
                 if (me != null)
                 {
-                    if (interfacePage == InterfacePage.City && cityModelView && !me.IsReferenceQa) DrawImmersiveCity();
+                    if (interfacePage == InterfacePage.City && cityModelView && !me.IsReferenceQa) DrawReferenceCityActions();
                     else if (interfacePage == InterfacePage.World && !cityExperience.BlocksWorld)
                     {
-                        DrawQuestHud(); DrawMarchHud(); DrawWorldToolRail(); DrawKingdomMinimap(); DrawContextActions();DrawMarchOrders();
-                        if (theme.Button(CityShortcutRect, "City [C]", true)) OpenInterface(InterfacePage.City);
-                        theme.OneLine(new Rect(InterfaceLayout.ChromeX,ViewHeight-InterfaceLayout.FloorControlsH-18,360,18),kingdomName,theme.Eyebrow);
+                        DrawContextActions();DrawMarchOrders();
                     }
                     else if(interfacePage!=InterfacePage.World)DrawInterfaceWindow();
-                    DrawBottomNavigation();
+                    if(interfacePage==InterfacePage.World||interfacePage==InterfacePage.City){DrawReferenceQuests();DrawReferenceUtilities();}
                     DrawInterfaceToast();
                     if(me.IsReferenceQa)theme.OneLine(new Rect(270,84,ViewWidth-290,26),"EXPERIMENTAL / TEST DATA · City QA only · Military interoperability BLOCKED",theme.Eyebrow);
                 }

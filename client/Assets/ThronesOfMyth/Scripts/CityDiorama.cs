@@ -30,6 +30,8 @@ namespace ThronesOfMyth
         private Vector3 cameraCenter;
         private int physicsFrame=-1;
         private void SyncPicking(){if(physicsFrame==Time.frameCount)return;Physics.SyncTransforms();physicsFrame=Time.frameCount;}
+        public Vector2 ActionAnchor(Rect rect,string id)
+        {if(!districts.TryGetValue(id,out var t))return rect.center;var p=camera.WorldToViewportPoint(t.position);return new Vector2(rect.x+p.x*rect.width,rect.y+(1-p.y)*rect.height);}
         public void Rotate(float degrees)=>motion.Rotate(degrees);
         public void Zoom(float delta)=>motion.Magnify(delta);
         public void ResetView()=>motion.Reset();

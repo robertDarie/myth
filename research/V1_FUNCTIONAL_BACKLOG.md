@@ -1,5 +1,12 @@
 # V1 functional backlog
 
+## Reference HUD checkpoint - 2026-12-01
+
+City/kingdom edge anchors, blue/gold controls and real objective/resource bindings
+implemented; native 1280 city-switch/search/Escape exercised. Target-first dispatch
+and combined-art validation remain pending. docs/qa/overnight-ui/CHECKPOINT_1.md.
+No mechanical or numerical change.
+
 ## First Steps homecoming and campaign handoff — 2026-11-28
 
 After first-march return, cargo delivery and Citadel→campaign handoff, First Steps

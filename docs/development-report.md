@@ -1,5 +1,12 @@
 # Development report — 2026-11-21
 
+## Overnight UI checkpoint 1 - 2026-12-01
+
+Editable reference-sized city/kingdom HUD and empty-home-shell guidance fix.
+17,175 presentation checks and actual Unity compile/topology review passed.
+Native fresh Greek guest city/world/search/Escape exercised at 1280x720.
+See docs/qa/overnight-ui/CHECKPOINT_1.md for scope and remaining work.
+
 ## RoK permanent-clear kingdom fog — 2026-11-29
 
 Unexplored land stays fogged; once explored, land stays clear permanently (after scout/march recall and reconnect) and shows live public map state. Removed explored-unseen memory veil and lastKnown map markers. Enemy marches and private scout/recon details stay vision- or report-gated; march routes unchanged. Evidence: `research/parity/features/rok-permanent-clear-fog.md`, approval `research/parity/approvals/rok-permanent-clear-fog.json`, `docs/qa/WORLD_FOG_PERMANENT_CLEAR_20261129.md`. Package `dist/PermanentClearFog20261129/`. Commands: `node scripts/rok_permanent_clear_fog_check.mjs`; `python -X utf8 scripts/check_world_fog_permanent_clear.py`; exploration/core-corrections/gameplay-parity/multiplayer-readiness/scouting regressions; presentation contracts 17,154; `CombinedIntegrationReview.Validate` fingerprint `a7d641d304c77a13de7439eabdf30e61e2180fc0a928107a90a2966208f81917`; `python -X utf8 scripts/check-combined-integration.py`; `python -X utf8 scripts/check_parity.py`; full `scripts/publish-tests.json`.

@@ -143,7 +143,8 @@ namespace ThronesOfMyth
             if(city?.journeyCampaign==null||city.journeyCampaign.complete||city.cityLevel>=3||city.kills>=3||OutcomeViewed&&city.kills>0&&city.cityLevel>=2||army==null)return null;
             float dx=army.x-city.homeX,dz=army.z-city.homeZ;bool home=dx*dx+dz*dz<4;
             var step=Step(city,army,home);
-            bool wounded=army.recovery>0||home&&army.maxHealth>0&&army.health<army.maxHealth;
+            bool emptyHomeShell=army.commanderId==""&&army.troops+army.mythic==0;
+            bool wounded=!emptyHomeShell&&(army.recovery>0||home&&army.maxHealth>0&&army.health<army.maxHealth);
             if(!wounded)return step;
             // Keep the real stage number. Recovery used to report 7, so a wounded early stage looked finished and then fell backward.
             return new OpeningCue(step?.Number??8,"Recover at home","Wait for recovery; city work can continue.","city","citadel");

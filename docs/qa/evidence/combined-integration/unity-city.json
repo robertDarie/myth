@@ -1,7 +1,7 @@
 {
     "success": true,
     "unityVersion": "6000.3.0f1",
-    "sourceFingerprint": "43326cb10dfd82b7178bf459e6d7b289e07343badceef2afdc1559045d265b39",
+    "sourceFingerprint": "d0321622c8df2f4223fc10038f11197173e3f704d963dff0fea3f9b1f84264b3",
     "scope": "Actual Unity JsonUtility DTO/command integration; native input NOT TESTED",
     "independentBuildings": 11,
     "paidJobs": 1
