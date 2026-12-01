@@ -182,10 +182,13 @@ namespace ThronesOfMyth.Editor
                 pad.transform.SetParent(stage.transform, false);
                 pad.transform.localScale = new Vector3(1.4f, 1f, 1.4f);
                 var padRenderer = pad.GetComponent<Renderer>();
-                padRenderer.sharedMaterial = new Material(Shader.Find("Standard"))
+                var padMat = new Material(Shader.Find("Standard"))
                 {
-                    color = new Color(0.34f, 0.42f, 0.30f)
+                    color = new Color(0.42f, 0.50f, 0.36f)
                 };
+                padMat.SetFloat("_Metallic", 0f);
+                padMat.SetFloat("_Glossiness", 0.04f);
+                padRenderer.sharedMaterial = padMat;
                 UnityEngine.Object.DestroyImmediate(pad.GetComponent<Collider>());
 
                 var mount = new GameObject("Candidate mount").transform;
@@ -215,9 +218,18 @@ namespace ThronesOfMyth.Editor
                     : Vector3.up * 0.8f;
                 float span = any ? Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z) : 2f;
                 float size = Mathf.Max(ortho, span * 0.85f + 0.6f);
+                ApplyKingdomGalleryLighting();
                 camera = CreateCamera(new Vector3(size * 1.15f, size * 1.05f, -size * 1.15f), lookAt, size);
                 sun = CreateSun();
-                Capture(camera, shotPath, 1280, 860);
+                var fill = CreateFill();
+                try
+                {
+                    Capture(camera, shotPath, 1280, 860);
+                }
+                finally
+                {
+                    if (fill != null) UnityEngine.Object.DestroyImmediate(fill.gameObject);
+                }
 
                 entry.loaded = File.Exists(shotPath);
                 entry.triangles = tris;
@@ -269,6 +281,25 @@ namespace ThronesOfMyth.Editor
             File.WriteAllText(Path.Combine(outDir, "index.html"), html.ToString());
         }
 
+        /// <summary>
+        /// Match WorldView kingdom ambient so Meshy PBR does not render as a lone harsh key light.
+        /// </summary>
+        private static void ApplyKingdomGalleryLighting()
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.52f, 0.60f, 0.66f);
+            RenderSettings.ambientEquatorColor = new Color(0.38f, 0.44f, 0.38f);
+            RenderSettings.ambientGroundColor = new Color(0.22f, 0.20f, 0.15f);
+            // Soft fill under a warm key — closer to Meshy's IBL than a lone harsh sun.
+            RenderSettings.ambientIntensity = 0.95f;
+            RenderSettings.reflectionIntensity = 0.28f;
+            RenderSettings.fog = false;
+            QualitySettings.shadows = ShadowQuality.All;
+            QualitySettings.shadowDistance = 48f;
+            QualitySettings.shadowResolution = UnityEngine.ShadowResolution.High;
+            QualitySettings.antiAliasing = 4;
+        }
+
         private static Camera CreateCamera(Vector3 offset, Vector3 lookAt, float ortho)
         {
             var go = new GameObject("Overnight Meshy gallery camera");
@@ -278,7 +309,10 @@ namespace ThronesOfMyth.Editor
             camera.nearClipPlane = 0.1f;
             camera.farClipPlane = 160f;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color(0.10f, 0.17f, 0.21f);
+            // Softer meadow-sky backdrop; less crushed contrast than near-black.
+            camera.backgroundColor = new Color(0.28f, 0.38f, 0.42f);
+            camera.allowHDR = false;
+            camera.allowMSAA = true;
             camera.transform.position = lookAt + offset;
             camera.transform.LookAt(lookAt);
             return camera;
@@ -289,8 +323,25 @@ namespace ThronesOfMyth.Editor
             var go = new GameObject("Overnight Meshy gallery sun");
             var light = go.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.15f;
-            go.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+            light.color = new Color(1f, 0.93f, 0.76f);
+            light.intensity = 1.18f;
+            light.shadows = LightShadows.Soft;
+            light.shadowStrength = 0.48f;
+            light.shadowBias = 0.05f;
+            light.shadowNormalBias = 0.4f;
+            go.transform.rotation = Quaternion.Euler(48f, -38f, 0f);
+            return light;
+        }
+
+        private static Light CreateFill()
+        {
+            var go = new GameObject("Overnight Meshy gallery fill");
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(0.62f, 0.74f, 0.88f);
+            light.intensity = 0.34f;
+            light.shadows = LightShadows.None;
+            go.transform.rotation = Quaternion.Euler(18f, 140f, 0f);
             return light;
         }
 
@@ -298,7 +349,11 @@ namespace ThronesOfMyth.Editor
         {
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 throw new InvalidOperationException("PNG capture needs graphics-enabled Unity batch (omit -nographics).");
-            var target = new RenderTexture(width, height, 24);
+            var target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32)
+            {
+                antiAliasing = 4
+            };
+            target.Create();
             camera.targetTexture = target;
             camera.Render();
             RenderTexture.active = target;
@@ -309,6 +364,7 @@ namespace ThronesOfMyth.Editor
             camera.targetTexture = null;
             RenderTexture.active = null;
             target.Release();
+            UnityEngine.Object.DestroyImmediate(target);
             UnityEngine.Object.DestroyImmediate(image);
         }
     }

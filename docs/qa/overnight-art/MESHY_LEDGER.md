@@ -88,3 +88,4 @@ All 34 overnight kits captured through `WorldArtFactory.ImportedPbrCandidate` (l
 - Browse: `docs/qa/evidence/overnight-meshy-gallery/index.html`
 - Re-run: Unity `-executeMethod ThronesOfMyth.Editor.OvernightMeshyGalleryReview.Capture` (omit `-nographics`)
 - Gate: `python -X utf8 scripts/check_overnight_meshy_gallery.py`
+- Polish: PBR gloss/bump tuned for kingdom sun (not Meshy IBL); gallery uses ambient + fill lights

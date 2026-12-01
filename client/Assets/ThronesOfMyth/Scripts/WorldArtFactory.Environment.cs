@@ -145,32 +145,60 @@ namespace ThronesOfMyth
             var metallicSmoothness = Resources.Load<Texture2D>(folder + "_MetallicSmoothness");
             var shader = Shader.Find("Standard");
             var material = new Material(shader != null ? shader : Shader.Find("Diffuse")) { name = name + " · Meshy PBR" };
+            // Keep albedo tint neutral so Meshy basecolor reads like the source viewer.
+            material.color = Color.white;
             if (albedo != null) material.mainTexture = albedo;
             if (normal != null)
             {
                 material.SetTexture("_BumpMap", normal);
                 material.EnableKeyword("_NORMALMAP");
+                // Meshy normals are often strong for map-scale orthographic lighting; tame streaking.
+                material.SetFloat("_BumpScale", 0.62f);
             }
+            // Kingdom map lighting has little IBL versus Meshy's viewer. Full GlossMapScale=1
+            // washes stone/timber into plastic highlights; stay below Captain body (.42) for map kits.
+            float gloss = CandidateGlossScale(name);
             if (metallicSmoothness != null)
             {
                 material.SetTexture("_MetallicGlossMap", metallicSmoothness);
                 material.EnableKeyword("_METALLICGLOSSMAP");
                 material.SetFloat("_Metallic", 1f);
-                material.SetFloat("_GlossMapScale", 1f);
+                material.SetFloat("_GlossMapScale", gloss);
+            }
+            else
+            {
+                material.SetFloat("_Metallic", 0f);
+                material.SetFloat("_Glossiness", gloss * 0.35f);
             }
             if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove" || name == "DryGrassTuft"
                 || name == "NorthernPineCluster" || name == "HeatherBrushCluster")
             {
-                // Matte foliage belongs beside the painted civic palette.
-                material.color = name == "CypressGrove" ? new Color(.72f, .80f, .74f)
-                    : name == "NorthernPineCluster" ? new Color(.70f, .78f, .72f)
-                    : name == "HeatherBrushCluster" ? new Color(.82f, .78f, .86f)
-                    : name == "DryGrassTuft" ? new Color(.86f, .84f, .68f)
-                    : new Color(.78f, .84f, .76f);
-                material.SetFloat("_GlossMapScale", .25f);
+                // Soft foliage lift beside the painted civic palette — keep albedo readable.
+                material.color = name == "CypressGrove" ? new Color(.86f, .90f, .84f)
+                    : name == "NorthernPineCluster" ? new Color(.84f, .90f, .86f)
+                    : name == "HeatherBrushCluster" ? new Color(.92f, .88f, .94f)
+                    : name == "DryGrassTuft" ? new Color(.94f, .92f, .82f)
+                    : new Color(.90f, .94f, .88f);
             }
             pbrCandidateMaterials[name] = material;
             return material;
+        }
+        /// <summary>
+        /// Effective smoothness multiplier for Meshy candidates under kingdom-map lighting.
+        /// Metal accents stay a bit livelier; foliage and earth stay matte.
+        /// </summary>
+        private static float CandidateGlossScale(string name)
+        {
+            if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove" || name == "DryGrassTuft"
+                || name == "NorthernPineCluster" || name == "HeatherBrushCluster" || name == "WheatSheafStack")
+                return 0.16f;
+            if (name == "AllianceSignal" || name == "WatchfireBeacon" || name == "SupplyBeacon"
+                || name == "GoldResourceNode" || name == "ClayAmphoraStack")
+                return 0.40f;
+            if (name == "FoodResourceNode" || name == "WoodResourceNode" || name == "StoneResourceNode")
+                return 0.28f;
+            // Landmarks, rocks, walls, ruins, camps — matte stone/timber under kingdom sun.
+            return 0.28f;
         }
         public void EnvironmentModel(Transform parent, string model, Vector3 position, float scale, Color tint, float yaw)
         {
