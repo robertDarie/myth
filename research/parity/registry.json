@@ -31,6 +31,20 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Showcase.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Territory.cs"
+      ],
+      "reason": "2026-12-01 overnight Meshy world-art merge from art/overnight-kingdom: install/wire presentation-only landmark, terrain, resource, finding and biome kits on default spawns. CampData.patrolState is an existing server field used only to choose stationary camp mesh vs troop art; UseMeshyForsakenShelter stays false for roaming patrols; UseMeshyLimestoneRocks stays false for dense BorderRock. No server rules, costs, timers, unlocks, fog authority, save formats or reference numerical values change. Ledger/handoff: docs/qa/overnight-art/."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/ReferenceHudLayout.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
