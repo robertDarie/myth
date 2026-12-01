@@ -1,7 +1,7 @@
 {
     "success": true,
     "unityVersion": "6000.3.0f1",
-    "sourceFingerprint": "385541a9838e3dc9d64a6098a23a01b34b8372d5cc38ef30762e86d1d4a9e6c4",
+    "sourceFingerprint": "6330f8f39a469f0c8987dac686f173ab20d5a18dc016fca94d64f28b3eca7a30",
     "scope": "Actual compiled Unity scripts and reference snapshot/topology assertions; native input independent",
     "scripts": 97
 }
