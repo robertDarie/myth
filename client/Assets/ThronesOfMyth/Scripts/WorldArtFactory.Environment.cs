@@ -89,6 +89,12 @@ namespace ThronesOfMyth
                 : name == "SupplyBeacon" ? 2.0f
                 : name == "TwistingOak" ? 2.4f
                 : name == "LimestoneRockCluster" ? 1.6f
+                : name == "ProvinceCliffFace" ? 2.8f
+                : name == "PitStoneLedge" ? 1.8f
+                : name == "RidgeEndRock" ? 1.9f
+                : name == "DistinctScreeBoulder" ? 1.5f
+                : name == "BrushOliveCluster" ? 1.6f
+                : name == "CypressGrove" ? 2.6f
                 : 2.4f);
             if (maxAxis < 1e-5f) return;
             if (maxAxis < target * .7f || maxAxis > target * 1.45f)
@@ -136,10 +142,10 @@ namespace ThronesOfMyth
                 material.SetFloat("_Metallic", 1f);
                 material.SetFloat("_GlossMapScale", 1f);
             }
-            if (name == "TwistingOak")
+            if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove")
             {
-                // Matte olive foliage belongs beside the painted civic palette.
-                material.color = new Color(.78f, .84f, .76f);
+                // Matte foliage belongs beside the painted civic palette.
+                material.color = name == "CypressGrove" ? new Color(.72f, .80f, .74f) : new Color(.78f, .84f, .76f);
                 material.SetFloat("_GlossMapScale", .25f);
             }
             pbrCandidateMaterials[name] = material;
@@ -159,6 +165,19 @@ namespace ThronesOfMyth
                 Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint);
                 return;
             }
+            // Sparse terrain kits: pit rims, pass mouths, and meadow brush. Mass BorderRock stays off Meshy by default.
+            if (model == "PitLedge" && ImportedPbrCandidate(root, "PitStoneLedge", 1.8f)) return;
+            if (model == "RidgeRock" && ImportedPbrCandidate(root, "RidgeEndRock", 1.9f)) return;
+            if (model == "ScreeBoulder" && ImportedPbrCandidate(root, "DistinctScreeBoulder", 1.5f)) return;
+            if (model == "OliveBrush" && ImportedPbrCandidate(root, "BrushOliveCluster", 1.6f)) return;
+            if (model == "CypressGrove" && ImportedPbrCandidate(root, "CypressGrove", 2.6f)) return;
+            if (model == "PitLedge" || model == "RidgeRock" || model == "ScreeBoulder")
+            {
+                Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint);
+                return;
+            }
+            if (model == "OliveBrush") { Meadow(root, Vector3.zero, Mathf.Abs(Mathf.RoundToInt(yaw)), 1f, tint); return; }
+            if (model == "CypressGrove") { PainterTree(root, true, tint, Mathf.Abs(Mathf.RoundToInt(yaw)) % 4); return; }
             if (!Imported(root, model, tint))
             {
                 if (model == "BorderRock") Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.7f, 0), new Vector3(2, 1.4f, 1.5f), tint);

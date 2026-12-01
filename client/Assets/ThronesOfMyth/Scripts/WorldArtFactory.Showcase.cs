@@ -61,6 +61,7 @@ namespace ThronesOfMyth
         public void ProvinceRidge(Transform parent,Vector3 at,float yaw,int variant)
         {
             var root=new GameObject("Layered province escarpment").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            if(ImportedPbrCandidate(root,"ProvinceCliffFace",2.8f))return;
             var pigment=variant>40?new Color(.42f,.48f,.45f):new Color(.57f,.51f,.38f);
             for(int layer=0;layer<3;layer++)
             {

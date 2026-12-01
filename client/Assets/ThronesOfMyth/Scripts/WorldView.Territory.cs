@@ -77,7 +77,11 @@ namespace ThronesOfMyth
                 foreach(var corridor in world.corridors)if(corridor.a!=null&&corridor.b!=null&&Vector2.Distance(point,new Vector2((corridor.a.x+corridor.b.x)*.5f,(corridor.a.z+corridor.b.z)*.5f))<4){opening=true;break;}
                 float y=TerrainHeight(point);
                 // Modular wall ends mark corridor mouth edges so the ridge gap reads as a built pass, not a missing mesh.
-                if(opening!=previousOpening)art.PassWallEnd(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
+                if(opening!=previousOpening)
+                {
+                    art.PassWallEnd(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
+                    art.EnvironmentModel(parent,"RidgeRock",new Vector3(point.x,y,point.y),.35f,new Color(.56f,.53f,.44f),rotation+18);
+                }
                 else if(opening)art.PassWallStraight(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
                 if(!opening)art.ProvinceRidge(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
                 previousOpening=opening;

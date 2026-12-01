@@ -89,7 +89,16 @@ namespace ThronesOfMyth
             {
                 var p=new Vector2(2+(float)random.NextDouble()*(ReleaseVersion.WorldSize-4),2+(float)random.NextDouble()*(ReleaseVersion.WorldSize-4));
                 if(SceneryClearing(p)||p.x>44&&p.y<40)continue;
-                art.Meadow(scenery,new Vector3(p.x,TerrainHeight(p),p.y),i,.75f+(i%3)*.15f,Color.Lerp(new Color(.33f,.45f,.23f),new Color(.58f,.57f,.30f),(i%4)/4f));
+                // Sparse Meshy olive clumps every ~12 meadows; keep procedural Meadow as the density fill.
+                if(i%12==0)art.EnvironmentModel(scenery,"OliveBrush",new Vector3(p.x,TerrainHeight(p),p.y),.85f+(i%3)*.12f,Color.Lerp(new Color(.33f,.45f,.23f),new Color(.58f,.57f,.30f),(i%4)/4f),(float)(i*17%360));
+                else art.Meadow(scenery,new Vector3(p.x,TerrainHeight(p),p.y),i,.75f+(i%3)*.15f,Color.Lerp(new Color(.33f,.45f,.23f),new Color(.58f,.57f,.30f),(i%4)/4f));
+            }
+            // Tall cypress clumps for southern/woodland edges; sparse so TwistingOak/pine remain primary.
+            for(int i=0;i<18;i++)
+            {
+                var p=new Vector2(4+(float)random.NextDouble()*(ReleaseVersion.WorldSize-8),4+(float)random.NextDouble()*(ReleaseVersion.WorldSize-8));
+                if(SceneryClearing(p)||Woodland(p)<.35f)continue;
+                art.EnvironmentModel(scenery,"CypressGrove",new Vector3(p.x,TerrainHeight(p),p.y),.7f+(float)random.NextDouble()*.25f,new Color(.24f,.40f,.32f),(float)random.NextDouble()*360);
             }
             BuildRealmDressing();
             art.BatchEnvironment(scenery);
