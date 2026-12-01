@@ -1,5 +1,14 @@
 # Development report — 2026-11-21
 
+## Overnight Meshy in-engine gallery — 2026-12-01
+
+Captured all 34 overnight Meshy kits (waves 1–3) through the live
+`ImportedPbrCandidate` path used on the kingdom map. PNGs + HTML index under
+`docs/qa/evidence/overnight-meshy-gallery/`. Editor:
+`OvernightMeshyGalleryReview.Capture`. Commands:
+`python -X utf8 scripts/check_overnight_meshy_gallery.py`; Unity batch gallery
+capture (graphics on) reported `OVERNIGHT_MESHY_GALLERY_PASS` 34/34.
+
 ## Overnight UI checkpoint 2 - 2026-12-01
 
 Target-first dispatch with server preflight, real commanders/reserves/AP, recovery

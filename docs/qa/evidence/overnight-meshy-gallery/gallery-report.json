@@ -1,0 +1,347 @@
+{
+    "unityVersion": "6000.3.0f1",
+    "success": true,
+    "outputFolder": "C:/Users/rober/Documents/GitHub/myth/docs/qa/evidence/overnight-meshy-gallery",
+    "kits": [
+        {
+            "stem": "GodbreakerStronghold",
+            "wave": "wave1",
+            "spawnHint": "kind=stronghold",
+            "screenshot": "wave1_GodbreakerStronghold.png",
+            "loaded": true,
+            "triangles": 10872,
+            "bounds": "(6.10, 3.75, 6.20)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PassGateway",
+            "wave": "wave1",
+            "spawnHint": "site gate-*",
+            "screenshot": "wave1_PassGateway.png",
+            "loaded": true,
+            "triangles": 7546,
+            "bounds": "(3.39, 2.21, 3.40)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PassSeal",
+            "wave": "wave1",
+            "spawnHint": "sealed gate / corridor plug",
+            "screenshot": "wave1_PassSeal.png",
+            "loaded": true,
+            "triangles": 3994,
+            "bounds": "(3.40, 2.40, 0.94)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PassWallStraight",
+            "wave": "wave1",
+            "spawnHint": "PassWallStraight()",
+            "screenshot": "wave1_PassWallStraight.png",
+            "loaded": true,
+            "triangles": 5232,
+            "bounds": "(2.20, 0.84, 0.83)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PassWallCorner",
+            "wave": "wave1",
+            "spawnHint": "PassWallCorner()",
+            "screenshot": "wave1_PassWallCorner.png",
+            "loaded": true,
+            "triangles": 5297,
+            "bounds": "(2.20, 1.28, 2.19)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PassWallEnd",
+            "wave": "wave1",
+            "spawnHint": "PassWallEnd()",
+            "screenshot": "wave1_PassWallEnd.png",
+            "loaded": true,
+            "triangles": 3440,
+            "bounds": "(2.19, 0.74, 2.20)",
+            "detail": "ok"
+        },
+        {
+            "stem": "ForsakenCampStation",
+            "wave": "wave1",
+            "spawnHint": "forsaken-tier-N-station",
+            "screenshot": "wave1_ForsakenCampStation.png",
+            "loaded": true,
+            "triangles": 6462,
+            "bounds": "(2.40, 0.96, 1.74)",
+            "detail": "ok"
+        },
+        {
+            "stem": "AllianceSignal",
+            "wave": "wave1",
+            "spawnHint": "flag connected|inactive",
+            "screenshot": "wave1_AllianceSignal.png",
+            "loaded": true,
+            "triangles": 4835,
+            "bounds": "(0.67, 2.20, 0.76)",
+            "detail": "ok"
+        },
+        {
+            "stem": "ProvinceCliffFace",
+            "wave": "wave2",
+            "spawnHint": "ProvinceRidge()",
+            "screenshot": "wave2_ProvinceCliffFace.png",
+            "loaded": true,
+            "triangles": 6316,
+            "bounds": "(2.80, 2.66, 0.77)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PitStoneLedge",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel PitLedge",
+            "screenshot": "wave2_PitStoneLedge.png",
+            "loaded": true,
+            "triangles": 4698,
+            "bounds": "(1.80, 1.14, 0.74)",
+            "detail": "ok"
+        },
+        {
+            "stem": "RidgeEndRock",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel RidgeRock",
+            "screenshot": "wave2_RidgeEndRock.png",
+            "loaded": true,
+            "triangles": 5234,
+            "bounds": "(1.90, 1.06, 0.97)",
+            "detail": "ok"
+        },
+        {
+            "stem": "BrushOliveCluster",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel OliveBrush",
+            "screenshot": "wave2_BrushOliveCluster.png",
+            "loaded": true,
+            "triangles": 3789,
+            "bounds": "(1.60, 0.96, 1.59)",
+            "detail": "ok"
+        },
+        {
+            "stem": "DistinctScreeBoulder",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel ScreeBoulder",
+            "screenshot": "wave2_DistinctScreeBoulder.png",
+            "loaded": true,
+            "triangles": 3680,
+            "bounds": "(1.46, 1.04, 1.50)",
+            "detail": "ok"
+        },
+        {
+            "stem": "CypressGrove",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel CypressGrove",
+            "screenshot": "wave2_CypressGrove.png",
+            "loaded": true,
+            "triangles": 4192,
+            "bounds": "(1.49, 2.60, 1.47)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PassMouthScree",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel PassScree",
+            "screenshot": "wave2_PassMouthScree.png",
+            "loaded": true,
+            "triangles": 4040,
+            "bounds": "(1.81, 0.93, 2.00)",
+            "detail": "ok"
+        },
+        {
+            "stem": "DryGrassTuft",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel DryGrass",
+            "screenshot": "wave2_DryGrassTuft.png",
+            "loaded": true,
+            "triangles": 2034,
+            "bounds": "(0.94, 0.39, 0.95)",
+            "detail": "ok"
+        },
+        {
+            "stem": "PitFloorSlab",
+            "wave": "wave2",
+            "spawnHint": "EnvironmentModel PitFloor",
+            "screenshot": "wave2_PitFloorSlab.png",
+            "loaded": true,
+            "triangles": 2995,
+            "bounds": "(1.70, 0.15, 1.69)",
+            "detail": "ok"
+        },
+        {
+            "stem": "FoodResourceNode",
+            "wave": "wave3",
+            "spawnHint": "kind=node food",
+            "screenshot": "wave3_FoodResourceNode.png",
+            "loaded": true,
+            "triangles": 4740,
+            "bounds": "(1.80, 1.42, 1.63)",
+            "detail": "ok"
+        },
+        {
+            "stem": "WoodResourceNode",
+            "wave": "wave3",
+            "spawnHint": "kind=node wood",
+            "screenshot": "wave3_WoodResourceNode.png",
+            "loaded": true,
+            "triangles": 4463,
+            "bounds": "(1.80, 0.90, 1.79)",
+            "detail": "ok"
+        },
+        {
+            "stem": "StoneResourceNode",
+            "wave": "wave3",
+            "spawnHint": "kind=node stone",
+            "screenshot": "wave3_StoneResourceNode.png",
+            "loaded": true,
+            "triangles": 4987,
+            "bounds": "(1.80, 1.27, 1.80)",
+            "detail": "ok"
+        },
+        {
+            "stem": "GoldResourceNode",
+            "wave": "wave3",
+            "spawnHint": "kind=node gold",
+            "screenshot": "wave3_GoldResourceNode.png",
+            "loaded": true,
+            "triangles": 4582,
+            "bounds": "(1.80, 0.79, 1.58)",
+            "detail": "ok"
+        },
+        {
+            "stem": "NorthernPineCluster",
+            "wave": "wave3",
+            "spawnHint": "EnvironmentModel PineTree",
+            "screenshot": "wave3_NorthernPineCluster.png",
+            "loaded": true,
+            "triangles": 5077,
+            "bounds": "(2.35, 2.80, 2.12)",
+            "detail": "ok"
+        },
+        {
+            "stem": "RuinColumnPair",
+            "wave": "wave3",
+            "spawnHint": "finding ruin-*",
+            "screenshot": "wave3_RuinColumnPair.png",
+            "loaded": true,
+            "triangles": 4200,
+            "bounds": "(2.40, 2.00, 0.80)",
+            "detail": "ok"
+        },
+        {
+            "stem": "CavernMouth",
+            "wave": "wave3",
+            "spawnHint": "finding cavern-*",
+            "screenshot": "wave3_CavernMouth.png",
+            "loaded": true,
+            "triangles": 5128,
+            "bounds": "(2.80, 2.72, 2.69)",
+            "detail": "ok"
+        },
+        {
+            "stem": "SettlementHut",
+            "wave": "wave3",
+            "spawnHint": "finding settlement-*",
+            "screenshot": "wave3_SettlementHut.png",
+            "loaded": true,
+            "triangles": 4299,
+            "bounds": "(1.87, 1.90, 2.20)",
+            "detail": "ok"
+        },
+        {
+            "stem": "HeatherBrushCluster",
+            "wave": "wave3",
+            "spawnHint": "EnvironmentModel HeatherBrush",
+            "screenshot": "wave3_HeatherBrushCluster.png",
+            "loaded": true,
+            "triangles": 3080,
+            "bounds": "(1.50, 0.91, 1.48)",
+            "detail": "ok"
+        },
+        {
+            "stem": "FlatStonePlateau",
+            "wave": "wave3",
+            "spawnHint": "EnvironmentModel StonePlateau",
+            "screenshot": "wave3_FlatStonePlateau.png",
+            "loaded": true,
+            "triangles": 3474,
+            "bounds": "(2.00, 0.24, 1.57)",
+            "detail": "ok"
+        },
+        {
+            "stem": "WatchfireBeacon",
+            "wave": "wave3",
+            "spawnHint": "flag fallback after AllianceSignal",
+            "screenshot": "wave3_WatchfireBeacon.png",
+            "loaded": true,
+            "triangles": 3667,
+            "bounds": "(1.55, 2.00, 1.59)",
+            "detail": "ok"
+        },
+        {
+            "stem": "BrokenArchFragment",
+            "wave": "wave3",
+            "spawnHint": "finding ruin fallback",
+            "screenshot": "wave3_BrokenArchFragment.png",
+            "loaded": true,
+            "triangles": 3895,
+            "bounds": "(2.20, 1.56, 0.76)",
+            "detail": "ok"
+        },
+        {
+            "stem": "CoastalRockStack",
+            "wave": "wave3",
+            "spawnHint": "EnvironmentModel CoastalRock",
+            "screenshot": "wave3_CoastalRockStack.png",
+            "loaded": true,
+            "triangles": 3643,
+            "bounds": "(1.70, 1.26, 1.53)",
+            "detail": "ok"
+        },
+        {
+            "stem": "WheatSheafStack",
+            "wave": "wave3",
+            "spawnHint": "packed accent (food dressing)",
+            "screenshot": "wave3_WheatSheafStack.png",
+            "loaded": true,
+            "triangles": 1898,
+            "bounds": "(1.40, 0.84, 1.17)",
+            "detail": "ok"
+        },
+        {
+            "stem": "TimberFencePost",
+            "wave": "wave3",
+            "spawnHint": "packed accent (border prop)",
+            "screenshot": "wave3_TimberFencePost.png",
+            "loaded": true,
+            "triangles": 2215,
+            "bounds": "(0.94, 0.95, 0.49)",
+            "detail": "ok"
+        },
+        {
+            "stem": "ClayAmphoraStack",
+            "wave": "wave3",
+            "spawnHint": "packed accent (trade prop)",
+            "screenshot": "wave3_ClayAmphoraStack.png",
+            "loaded": true,
+            "triangles": 3162,
+            "bounds": "(0.96, 0.76, 0.65)",
+            "detail": "ok"
+        },
+        {
+            "stem": "MarbleBoulderField",
+            "wave": "wave3",
+            "spawnHint": "EnvironmentModel MarbleBoulder",
+            "screenshot": "wave3_MarbleBoulderField.png",
+            "loaded": true,
+            "triangles": 3621,
+            "bounds": "(1.60, 0.70, 0.98)",
+            "detail": "ok"
+        }
+    ]
+}

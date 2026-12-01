@@ -791,6 +791,15 @@
       ]
     },
     {
+      "name": "overnight Meshy gallery keeps 34 in-engine kit screenshots",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_overnight_meshy_gallery.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

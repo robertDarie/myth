@@ -79,3 +79,12 @@
 - Province cliffs; pit pockets; pass mouths; northern pine / heather / plateaus
 - Resource clearings (food/wood/stone/gold); cavern / ruin / settlement findings
 - Eastern coastal rock stacks
+
+## In-engine gallery (playtest shots)
+
+All 34 overnight kits captured through `WorldArtFactory.ImportedPbrCandidate` (live map materials + fit):
+
+- Folder: `docs/qa/evidence/overnight-meshy-gallery/`
+- Browse: `docs/qa/evidence/overnight-meshy-gallery/index.html`
+- Re-run: Unity `-executeMethod ThronesOfMyth.Editor.OvernightMeshyGalleryReview.Capture` (omit `-nographics`)
+- Gate: `python -X utf8 scripts/check_overnight_meshy_gallery.py`

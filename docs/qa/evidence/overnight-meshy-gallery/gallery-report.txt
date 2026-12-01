@@ -1,0 +1,37 @@
+OVERNIGHT_MESHY_GALLERY_PASS
+folder	C:\Users\rober\Documents\GitHub\myth\docs\qa\evidence\overnight-meshy-gallery
+kits	34	failed	0
+OK	GodbreakerStronghold	wave1_GodbreakerStronghold.png	tris~10872	ok
+OK	PassGateway	wave1_PassGateway.png	tris~7546	ok
+OK	PassSeal	wave1_PassSeal.png	tris~3994	ok
+OK	PassWallStraight	wave1_PassWallStraight.png	tris~5232	ok
+OK	PassWallCorner	wave1_PassWallCorner.png	tris~5297	ok
+OK	PassWallEnd	wave1_PassWallEnd.png	tris~3440	ok
+OK	ForsakenCampStation	wave1_ForsakenCampStation.png	tris~6462	ok
+OK	AllianceSignal	wave1_AllianceSignal.png	tris~4835	ok
+OK	ProvinceCliffFace	wave2_ProvinceCliffFace.png	tris~6316	ok
+OK	PitStoneLedge	wave2_PitStoneLedge.png	tris~4698	ok
+OK	RidgeEndRock	wave2_RidgeEndRock.png	tris~5234	ok
+OK	BrushOliveCluster	wave2_BrushOliveCluster.png	tris~3789	ok
+OK	DistinctScreeBoulder	wave2_DistinctScreeBoulder.png	tris~3680	ok
+OK	CypressGrove	wave2_CypressGrove.png	tris~4192	ok
+OK	PassMouthScree	wave2_PassMouthScree.png	tris~4040	ok
+OK	DryGrassTuft	wave2_DryGrassTuft.png	tris~2034	ok
+OK	PitFloorSlab	wave2_PitFloorSlab.png	tris~2995	ok
+OK	FoodResourceNode	wave3_FoodResourceNode.png	tris~4740	ok
+OK	WoodResourceNode	wave3_WoodResourceNode.png	tris~4463	ok
+OK	StoneResourceNode	wave3_StoneResourceNode.png	tris~4987	ok
+OK	GoldResourceNode	wave3_GoldResourceNode.png	tris~4582	ok
+OK	NorthernPineCluster	wave3_NorthernPineCluster.png	tris~5077	ok
+OK	RuinColumnPair	wave3_RuinColumnPair.png	tris~4200	ok
+OK	CavernMouth	wave3_CavernMouth.png	tris~5128	ok
+OK	SettlementHut	wave3_SettlementHut.png	tris~4299	ok
+OK	HeatherBrushCluster	wave3_HeatherBrushCluster.png	tris~3080	ok
+OK	FlatStonePlateau	wave3_FlatStonePlateau.png	tris~3474	ok
+OK	WatchfireBeacon	wave3_WatchfireBeacon.png	tris~3667	ok
+OK	BrokenArchFragment	wave3_BrokenArchFragment.png	tris~3895	ok
+OK	CoastalRockStack	wave3_CoastalRockStack.png	tris~3643	ok
+OK	WheatSheafStack	wave3_WheatSheafStack.png	tris~1898	ok
+OK	TimberFencePost	wave3_TimberFencePost.png	tris~2215	ok
+OK	ClayAmphoraStack	wave3_ClayAmphoraStack.png	tris~3162	ok
+OK	MarbleBoulderField	wave3_MarbleBoulderField.png	tris~3621	ok
