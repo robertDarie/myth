@@ -67,9 +67,9 @@
 | WatchfireBeacon | 15 | flag fallback after AllianceSignal |
 | BrokenArchFragment | 15 | ruin finding fallback |
 | CoastalRockStack | 15 | eastern shore (`CoastalRock`) |
-| WheatSheafStack | 15 | packed accent (food dressing available) |
-| TimberFencePost | 15 | packed accent (border prop) |
-| ClayAmphoraStack | 15 | packed accent (trade prop) |
+| WheatSheafStack | 15 | sparse food clearing + food-node rear (`WheatSheafStack`) |
+| TimberFencePost | 15 | sparse road-shoulder / settlement edge (`TimberFencePost`) |
+| ClayAmphoraStack | 15 | sparse settlement/trade rim + finding jars (`ClayAmphoraStack`) |
 | MarbleBoulderField | 15 | sparse rock (`MarbleBoulder`) |
 
 ## Inspect

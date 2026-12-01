@@ -52,9 +52,29 @@ namespace ThronesOfMyth
         }
         private void WorksiteDressing(Transform root,string resource)
         {
-            if(resource=="food")for(int i=0;i<3;i++)Vessel(root,new Vector3(.70f+i*.24f,0,.95f),.42f,new Color(.66f,.43f,.24f));
+            // Food clearings: one rear-edge wheat sheaf instead of a dense vessel row; keeps the gather pad clear.
+            if(resource=="food")
+            {
+                var sheaf=new GameObject("WheatSheafStack").transform;sheaf.SetParent(root,false);
+                sheaf.localPosition=new Vector3(1.12f,0,.98f);sheaf.localRotation=Quaternion.Euler(0,28f,0);
+                if(!ImportedPbrCandidate(sheaf,"WheatSheafStack",1.4f))
+                {Object.Destroy(sheaf.gameObject);for(int i=0;i<3;i++)Vessel(root,new Vector3(.70f+i*.24f,0,.95f),.42f,new Color(.66f,.43f,.24f));}
+            }
             if(resource=="wood"){CraftedRoof(root,"norse",new Vector3(.75f,1.1f,.85f),1.0f,.95f,timber);for(int side=-1;side<=1;side+=2)Pillar(root,.75f+side*.35f,.55f,.85f,.08f,1.1f,timber);}
             if(resource=="stone"||resource=="gold"||resource=="mana")Sculpt(root,"arch",new Vector3(0,.4f,-1.04f),new Vector3(.50f,.62f,.7f),stone);
+        }
+        /// <summary>
+        /// Sparse settlement-edge accents. Offset from the hut center so selection rings and click pads stay free.
+        /// </summary>
+        private void SettlementTradeAccents(Transform root)
+        {
+            var fence=new GameObject("TimberFencePost").transform;fence.SetParent(root,false);
+            fence.localPosition=new Vector3(-1.35f,0,-1.05f);fence.localRotation=Quaternion.Euler(0,12f,0);
+            if(!ImportedPbrCandidate(fence,"TimberFencePost",1.2f))Object.Destroy(fence.gameObject);
+            var jars=new GameObject("ClayAmphoraStack").transform;jars.SetParent(root,false);
+            jars.localPosition=new Vector3(1.28f,0,-.85f);jars.localRotation=Quaternion.Euler(0,-35f,0);
+            if(!ImportedPbrCandidate(jars,"ClayAmphoraStack",1.3f))
+            {Object.Destroy(jars.gameObject);Vessel(root,new Vector3(1.15f,.05f,-.8f),.4f,new Color(.62f,.32f,.18f));}
         }
         private void DisposeCraft(){foreach(var m in foliageMaterials.Values)Object.Destroy(m);foliageMaterials.Clear();foreach(var m in roofMaterials.Values)Object.Destroy(m);roofMaterials.Clear();craftMeshes.Clear();}
     }

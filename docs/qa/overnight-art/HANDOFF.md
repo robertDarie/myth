@@ -15,7 +15,7 @@ Codex owns HUD/UI on `ui/overnight-rok` and sole `origin/main` writes.
 ## Branch / commits (art)
 
 - Branch: `art/overnight-kingdom`
-- Tip: `origin/art/overnight-kingdom` (payload `b04b11e`; handoff docs may trail by a pin commit — use branch HEAD)
+- Tip: `origin/art/overnight-kingdom` (sparse accent props checkpoint; use branch HEAD)
 - Wave 1: landmarks (stronghold/pass/walls/camp/flag)
 - Wave 2: sparse terrain (cliffs/pits/rocks/veg)
 - Wave 3: resources, findings, pine/heather/plateau, coastal + accent kits
@@ -38,15 +38,24 @@ Codex owns HUD/UI on `ui/overnight-rok` and sole `origin/main` writes.
 | StonePlateau / CoastalRock / MarbleBoulder | FlatStonePlateau / CoastalRockStack / MarbleBoulderField |
 | PitLedge / RidgeRock / Scree / PassScree / PitFloor | PitStoneLedge / RidgeEndRock / DistinctScree / PassMouthScree / PitFloorSlab |
 | ProvinceRidge cliffs | ProvinceCliffFace |
+| Food clearing / food node rear | WheatSheafStack |
+| Road shoulder / settlement edge | TimberFencePost |
+| Settlement/trade rim + finding edge | ClayAmphoraStack |
 
 ## Still off by default
 
 - `UseMeshyLimestoneRocks=false` (dense BorderRock field)
 - `UseMeshyForsakenShelter=false` (moving patrols keep troops)
 
-## Packed accents without dense spawn
+## Sparse accent props (live on populated maps)
 
-WheatSheafStack, TimberFencePost, ClayAmphoraStack — installed under `Resources/Art/Candidates/` for Showcase / later dressing; not mass-spawned.
+| Prop | Placement | Find on map (xz) |
+|------|-----------|------------------|
+| WheatSheafStack | Food clearing rims + food-node rear dressing | **(21.5, 21.2)** |
+| TimberFencePost | Road shoulders / settlement edges | **(18.4, 16.8)** |
+| ClayAmphoraStack | Settlement/trade clearing rims + finding edge jars | **(63.6, 63.2)** |
+
+Keep sparse (fixed coords + site rim offsets). Colliders stripped; centers of routes and selection pads stay clear. Evidence: `docs/qa/evidence/meshy-accent-props/`.
 
 ## Codex merge notes
 

@@ -1,0 +1,28 @@
+MESHY_ACCENT_PROP_PASS
+FIND	WheatSheafStack · kingdom map xz ≈ (21.5, 21.2) on the food clearing rim near Clearings(20,23)
+FIND	TimberFencePost · kingdom map xz ≈ (18.4, 16.8) on the road shoulder toward (20,20)
+FIND	ClayAmphoraStack · kingdom map xz ≈ (63.6, 63.2) on the settlement/trade clearing rim near (65,65)
+FIND	Live markers also dress food nodes (rear sheaf) and settlement findings (edge fence + amphora)
+PASS	WheatSheafStack staged	Assets/ThronesOfMyth/Resources/Art/Candidates/WheatSheafStack
+PASS	WheatSheafStack Albedo Texture2D	Assets/ThronesOfMyth/Resources/Art/Candidates/WheatSheafStack/WheatSheafStack_Albedo.png
+PASS	WheatSheafStack Normal map	Assets/ThronesOfMyth/Resources/Art/Candidates/WheatSheafStack/WheatSheafStack_Normal.png
+PASS	TimberFencePost staged	Assets/ThronesOfMyth/Resources/Art/Candidates/TimberFencePost
+PASS	TimberFencePost Albedo Texture2D	Assets/ThronesOfMyth/Resources/Art/Candidates/TimberFencePost/TimberFencePost_Albedo.png
+PASS	TimberFencePost Normal map	Assets/ThronesOfMyth/Resources/Art/Candidates/TimberFencePost/TimberFencePost_Normal.png
+PASS	ClayAmphoraStack staged	Assets/ThronesOfMyth/Resources/Art/Candidates/ClayAmphoraStack
+PASS	ClayAmphoraStack Albedo Texture2D	Assets/ThronesOfMyth/Resources/Art/Candidates/ClayAmphoraStack/ClayAmphoraStack_Albedo.png
+PASS	ClayAmphoraStack Normal map	Assets/ThronesOfMyth/Resources/Art/Candidates/ClayAmphoraStack/ClayAmphoraStack_Normal.png
+PASS	WheatSheafStack present in context	stage=Accent context · WheatSheafStack
+PASS	WheatSheafStack selection ring retained	ring=Engraved boundary
+PASS	WheatSheafStack sparse offset	expectLocal=(1.20, 0.00, 1.00)
+PASS	wheat-sheaf-food-clearing.png	C:\Users\rober\Documents\GitHub\myth-art-overnight-kingdom\docs\qa\evidence\meshy-accent-props\wheat-sheaf-food-clearing.png
+PASS	TimberFencePost present in context	stage=Accent context · TimberFencePost
+PASS	TimberFencePost selection ring retained	ring=Engraved boundary
+PASS	TimberFencePost sparse offset	expectLocal=(-1.40, 0.00, -1.10)
+PASS	timber-fence-settlement-edge.png	C:\Users\rober\Documents\GitHub\myth-art-overnight-kingdom\docs\qa\evidence\meshy-accent-props\timber-fence-settlement-edge.png
+PASS	ClayAmphoraStack present in context	stage=Accent context · ClayAmphoraStack
+PASS	ClayAmphoraStack selection ring retained	ring=Engraved boundary
+PASS	ClayAmphoraStack sparse offset	expectLocal=(1.30, 0.00, -0.90)
+PASS	clay-amphora-settlement-trade.png	C:\Users\rober\Documents\GitHub\myth-art-overnight-kingdom\docs\qa\evidence\meshy-accent-props\clay-amphora-settlement-trade.png
+PASS	populated patch accents	accentTransforms=12
+PASS	populated-kingdom-patch.png	C:\Users\rober\Documents\GitHub\myth-art-overnight-kingdom\docs\qa\evidence\meshy-accent-props\populated-kingdom-patch.png

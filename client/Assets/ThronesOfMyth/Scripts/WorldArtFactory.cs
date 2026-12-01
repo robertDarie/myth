@@ -245,7 +245,21 @@ namespace ThronesOfMyth
             if (category == "cavern" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "CavernMouth", 2.8f)) return;
             if (category == "ruin" && UseMeshyMapLandmarks
                 && (ImportedPbrCandidate(root, "RuinColumnPair", 2.4f) || ImportedPbrCandidate(root, "BrokenArchFragment", 2.2f))) return;
-            if (category != "cavern" && category != "ruin" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "SettlementHut", 2.2f)) return;
+            if (category != "cavern" && category != "ruin")
+            {
+                bool hut = UseMeshyMapLandmarks && ImportedPbrCandidate(root, "SettlementHut", 2.2f);
+                if (!hut)
+                {
+                    Box(root, 0, 0.45f, 0, 1.8f, 0.9f, 1.4f, new Color(.45f, .32f, .18f));
+                    Box(root, 0, 1.05f, 0, 2.2f, 0.28f, 1.7f, roof);
+                    Box(root, 0, 0.4f, 0.72f, 0.35f, 0.55f, 0.08f, darkStone);
+                    Pillar(root, 0.7f, 1.15f, 0, 0.06f, 0.7f, bronze);
+                    Ball(root, 0.7f, 1.55f, 0, 0.12f, 0.12f, 0.12f, team);
+                }
+                // Fence + trade jars on the hut rim only — not the clickable center.
+                SettlementTradeAccents(root);
+                return;
+            }
             if (category == "cavern")
             {
                 Box(root, 0, 0.7f, 0, 2.4f, 1.4f, 1.6f, darkStone);
@@ -261,14 +275,6 @@ namespace ThronesOfMyth
                 Pillar(root, 0.7f, 0.55f, -0.3f, 0.24f, 0.8f, darkStone);
                 Box(root, 0.2f, 0.2f, 0.8f, 1.4f, 0.18f, 0.4f, roof);
                 Ball(root, -0.8f, 1.75f, 0.4f, 0.18f, 0.12f, 0.18f, bronze);
-            }
-            else
-            {
-                Box(root, 0, 0.45f, 0, 1.8f, 0.9f, 1.4f, new Color(.45f, .32f, .18f));
-                Box(root, 0, 1.05f, 0, 2.2f, 0.28f, 1.7f, roof);
-                Box(root, 0, 0.4f, 0.72f, 0.35f, 0.55f, 0.08f, darkStone);
-                Pillar(root, 0.7f, 1.15f, 0, 0.06f, 0.7f, bronze);
-                Ball(root, 0.7f, 1.55f, 0, 0.12f, 0.12f, 0.12f, team);
             }
         }
         /// <summary>

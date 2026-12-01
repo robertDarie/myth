@@ -200,6 +200,16 @@ namespace ThronesOfMyth
             if (model == "CoastalRock" && ImportedPbrCandidate(root, "CoastalRockStack", 1.7f)) return;
             if (model == "MarbleBoulder" && ImportedPbrCandidate(root, "MarbleBoulderField", 1.6f)) return;
             if (model == "CypressGrove" && ImportedPbrCandidate(root, "CypressGrove", 2.6f)) return;
+            // Sparse kingdom accents: food clearing rims, fence/settlement edges, settlement/trade pads.
+            if (model == "WheatSheafStack" && ImportedPbrCandidate(root, "WheatSheafStack", 1.4f)) return;
+            if (model == "TimberFencePost" && ImportedPbrCandidate(root, "TimberFencePost", 1.2f)) return;
+            if (model == "ClayAmphoraStack" && ImportedPbrCandidate(root, "ClayAmphoraStack", 1.3f)) return;
+            if (model == "WheatSheafStack" || model == "TimberFencePost" || model == "ClayAmphoraStack")
+            {
+                if (model == "ClayAmphoraStack") Vessel(root, Vector3.zero, .42f, new Color(.66f, .43f, .24f));
+                else Pillar(root, 0, .35f, 0, model == "TimberFencePost" ? .08f : .18f, model == "TimberFencePost" ? .7f : .55f, timber);
+                return;
+            }
             if (model == "PitLedge" || model == "RidgeRock" || model == "ScreeBoulder" || model == "PassScree" || model == "PitFloor")
             {
                 Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint);

@@ -1,0 +1,133 @@
+{
+    "unityVersion": "6000.3.0f1",
+    "success": true,
+    "findLocations": [
+        "WheatSheafStack · kingdom map xz ≈ (21.5, 21.2) on the food clearing rim near Clearings(20,23)",
+        "TimberFencePost · kingdom map xz ≈ (18.4, 16.8) on the road shoulder toward (20,20)",
+        "ClayAmphoraStack · kingdom map xz ≈ (63.6, 63.2) on the settlement/trade clearing rim near (65,65)",
+        "Live markers also dress food nodes (rear sheaf) and settlement findings (edge fence + amphora)"
+    ],
+    "screenshots": [
+        "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\wheat-sheaf-food-clearing.png",
+        "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\timber-fence-settlement-edge.png",
+        "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\clay-amphora-settlement-trade.png",
+        "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\populated-kingdom-patch.png"
+    ],
+    "checks": [
+        {
+            "name": "WheatSheafStack staged",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/WheatSheafStack"
+        },
+        {
+            "name": "WheatSheafStack Albedo Texture2D",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/WheatSheafStack/WheatSheafStack_Albedo.png"
+        },
+        {
+            "name": "WheatSheafStack Normal map",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/WheatSheafStack/WheatSheafStack_Normal.png"
+        },
+        {
+            "name": "TimberFencePost staged",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/TimberFencePost"
+        },
+        {
+            "name": "TimberFencePost Albedo Texture2D",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/TimberFencePost/TimberFencePost_Albedo.png"
+        },
+        {
+            "name": "TimberFencePost Normal map",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/TimberFencePost/TimberFencePost_Normal.png"
+        },
+        {
+            "name": "ClayAmphoraStack staged",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/ClayAmphoraStack"
+        },
+        {
+            "name": "ClayAmphoraStack Albedo Texture2D",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/ClayAmphoraStack/ClayAmphoraStack_Albedo.png"
+        },
+        {
+            "name": "ClayAmphoraStack Normal map",
+            "passed": true,
+            "detail": "Assets/ThronesOfMyth/Resources/Art/Candidates/ClayAmphoraStack/ClayAmphoraStack_Normal.png"
+        },
+        {
+            "name": "WheatSheafStack present in context",
+            "passed": true,
+            "detail": "stage=Accent context · WheatSheafStack"
+        },
+        {
+            "name": "WheatSheafStack selection ring retained",
+            "passed": true,
+            "detail": "ring=Engraved boundary"
+        },
+        {
+            "name": "WheatSheafStack sparse offset",
+            "passed": true,
+            "detail": "expectLocal=(1.20, 0.00, 1.00)"
+        },
+        {
+            "name": "wheat-sheaf-food-clearing.png",
+            "passed": true,
+            "detail": "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\wheat-sheaf-food-clearing.png"
+        },
+        {
+            "name": "TimberFencePost present in context",
+            "passed": true,
+            "detail": "stage=Accent context · TimberFencePost"
+        },
+        {
+            "name": "TimberFencePost selection ring retained",
+            "passed": true,
+            "detail": "ring=Engraved boundary"
+        },
+        {
+            "name": "TimberFencePost sparse offset",
+            "passed": true,
+            "detail": "expectLocal=(-1.40, 0.00, -1.10)"
+        },
+        {
+            "name": "timber-fence-settlement-edge.png",
+            "passed": true,
+            "detail": "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\timber-fence-settlement-edge.png"
+        },
+        {
+            "name": "ClayAmphoraStack present in context",
+            "passed": true,
+            "detail": "stage=Accent context · ClayAmphoraStack"
+        },
+        {
+            "name": "ClayAmphoraStack selection ring retained",
+            "passed": true,
+            "detail": "ring=Engraved boundary"
+        },
+        {
+            "name": "ClayAmphoraStack sparse offset",
+            "passed": true,
+            "detail": "expectLocal=(1.30, 0.00, -0.90)"
+        },
+        {
+            "name": "clay-amphora-settlement-trade.png",
+            "passed": true,
+            "detail": "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\clay-amphora-settlement-trade.png"
+        },
+        {
+            "name": "populated patch accents",
+            "passed": true,
+            "detail": "accentTransforms=12"
+        },
+        {
+            "name": "populated-kingdom-patch.png",
+            "passed": true,
+            "detail": "C:\\Users\\rober\\Documents\\GitHub\\myth-art-overnight-kingdom\\docs\\qa\\evidence\\meshy-accent-props\\populated-kingdom-patch.png"
+        }
+    ]
+}

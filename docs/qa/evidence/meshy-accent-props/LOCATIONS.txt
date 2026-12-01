@@ -1,0 +1,4 @@
+WheatSheafStack · kingdom map xz ≈ (21.5, 21.2) on the food clearing rim near Clearings(20,23)
+TimberFencePost · kingdom map xz ≈ (18.4, 16.8) on the road shoulder toward (20,20)
+ClayAmphoraStack · kingdom map xz ≈ (63.6, 63.2) on the settlement/trade clearing rim near (65,65)
+Live markers also dress food nodes (rear sheaf) and settlement findings (edge fence + amphora)
