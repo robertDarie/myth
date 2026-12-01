@@ -102,6 +102,20 @@ namespace ThronesOfMyth
                 if(SceneryClearing(p))continue;
                 art.EnvironmentModel(scenery,"StonePlateau",new Vector3(p.x,TerrainHeight(p),p.y),.85f+(float)random.NextDouble()*.2f,new Color(.58f,.56f,.48f),(float)random.NextDouble()*360);
             }
+            // Sparse coastal rock stacks along the eastern shore band.
+            for(int i=0;i<12;i++)
+            {
+                var p=new Vector2(42+(float)random.NextDouble()*(ReleaseVersion.WorldSize-46),4+(float)random.NextDouble()*(ReleaseVersion.WorldSize-8));
+                if(SceneryClearing(p))continue;
+                art.EnvironmentModel(scenery,"CoastalRock",new Vector3(p.x,TerrainHeight(p),p.y),.8f+(float)random.NextDouble()*.25f,new Color(.52f,.54f,.55f),(float)random.NextDouble()*360);
+            }
+            // Sparse pale marble pairs inland from the shore band.
+            for(int i=0;i<10;i++)
+            {
+                var p=new Vector2(30+(float)random.NextDouble()*18,8+(float)random.NextDouble()*(ReleaseVersion.WorldSize-16));
+                if(SceneryClearing(p))continue;
+                art.EnvironmentModel(scenery,"MarbleBoulder",new Vector3(p.x,TerrainHeight(p),p.y),.75f+(float)random.NextDouble()*.2f,new Color(.78f,.78f,.74f),(float)random.NextDouble()*360);
+            }
             // Tall cypress clumps for southern/woodland edges; sparse so TwistingOak/pine remain primary.
             for(int i=0;i<18;i++)
             {

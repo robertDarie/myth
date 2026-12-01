@@ -104,6 +104,13 @@ namespace ThronesOfMyth
                 : name == "SettlementHut" ? 2.2f
                 : name == "HeatherBrushCluster" ? 1.5f
                 : name == "FlatStonePlateau" ? 2.0f
+                : name == "WatchfireBeacon" ? 2.0f
+                : name == "BrokenArchFragment" ? 2.2f
+                : name == "CoastalRockStack" ? 1.7f
+                : name == "WheatSheafStack" ? 1.4f
+                : name == "TimberFencePost" ? 1.2f
+                : name == "ClayAmphoraStack" ? 1.3f
+                : name == "MarbleBoulderField" ? 1.6f
                 : 2.4f);
             if (maxAxis < 1e-5f) return;
             if (maxAxis < target * .7f || maxAxis > target * 1.45f)
@@ -190,6 +197,8 @@ namespace ThronesOfMyth
             if (model == "DryGrass" && ImportedPbrCandidate(root, "DryGrassTuft", 1.1f)) return;
             if (model == "HeatherBrush" && ImportedPbrCandidate(root, "HeatherBrushCluster", 1.5f)) return;
             if (model == "StonePlateau" && ImportedPbrCandidate(root, "FlatStonePlateau", 2.0f)) return;
+            if (model == "CoastalRock" && ImportedPbrCandidate(root, "CoastalRockStack", 1.7f)) return;
+            if (model == "MarbleBoulder" && ImportedPbrCandidate(root, "MarbleBoulderField", 1.6f)) return;
             if (model == "CypressGrove" && ImportedPbrCandidate(root, "CypressGrove", 2.6f)) return;
             if (model == "PitLedge" || model == "RidgeRock" || model == "ScreeBoulder" || model == "PassScree" || model == "PitFloor")
             {
@@ -197,7 +206,11 @@ namespace ThronesOfMyth
                 return;
             }
             if (model == "OliveBrush" || model == "DryGrass" || model == "HeatherBrush") { Meadow(root, Vector3.zero, Mathf.Abs(Mathf.RoundToInt(yaw)), 1f, tint); return; }
-            if (model == "StonePlateau") { Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint); return; }
+            if (model == "StonePlateau" || model == "CoastalRock" || model == "MarbleBoulder")
+            {
+                Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint);
+                return;
+            }
             if (model == "CypressGrove") { PainterTree(root, true, tint, Mathf.Abs(Mathf.RoundToInt(yaw)) % 4); return; }
             if (!Imported(root, model, tint))
             {

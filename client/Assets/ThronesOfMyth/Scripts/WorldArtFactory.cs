@@ -86,7 +86,9 @@ namespace ThronesOfMyth
                 // AllianceSignal is the dedicated non-fort landmark; SupplyBeacon remains the fallback kit.
                 bool meshy = UseMeshyMapLandmarks && (fort
                     ? ImportedPbrCandidate(root, "FrontierFort")
-                    : ImportedPbrCandidate(root, "AllianceSignal", inactive ? 1.55f : 2.2f) || ImportedPbrCandidate(root, "SupplyBeacon", inactive ? 1.55f : 2.0f));
+                    : ImportedPbrCandidate(root, "AllianceSignal", inactive ? 1.55f : 2.2f)
+                        || ImportedPbrCandidate(root, "WatchfireBeacon", inactive ? 1.55f : 2.0f)
+                        || ImportedPbrCandidate(root, "SupplyBeacon", inactive ? 1.55f : 2.0f));
                 if (!meshy)
                 {
                     Pillar(root, 0, inactive ? 1.35f : 1.75f, 0, inactive ? 0.10f : 0.13f, inactive ? 2.7f : 3.5f, bronze);
@@ -241,7 +243,8 @@ namespace ThronesOfMyth
             string category = parts[0], culture = parts.Length > 1 ? parts[1] : "greek";
             Color roof = CultureRoof(culture);
             if (category == "cavern" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "CavernMouth", 2.8f)) return;
-            if (category == "ruin" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "RuinColumnPair", 2.4f)) return;
+            if (category == "ruin" && UseMeshyMapLandmarks
+                && (ImportedPbrCandidate(root, "RuinColumnPair", 2.4f) || ImportedPbrCandidate(root, "BrokenArchFragment", 2.2f))) return;
             if (category != "cavern" && category != "ruin" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "SettlementHut", 2.2f)) return;
             if (category == "cavern")
             {
