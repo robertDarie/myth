@@ -1,0 +1,127 @@
+{
+  "scope": "Accelerated legal production commands only; no direct progression mutation",
+  "clock": "world.tick(0.25) with wall-clock for auth timestamps",
+  "player": {
+    "id": "38e29c1a-21cb-4e8c-ab26-e4be16a9faaf",
+    "name": "PlaytestHerald",
+    "civilization": "greek",
+    "cityLevel": 5,
+    "buildings": {
+      "citadel": 0,
+      "oracle": 4,
+      "academy": 3,
+      "barracks": 4,
+      "menagerie": 3,
+      "farm": 4,
+      "lumber": 4,
+      "quarry": 4,
+      "mint": 4,
+      "well": 4,
+      "infirmary": 4,
+      "vault": 4,
+      "market": 4,
+      "oathhall": 4,
+      "forge": 3,
+      "builders": 1,
+      "scoutcamp": 4
+    },
+    "technologies": {
+      "veterans": 1,
+      "columns": 1,
+      "bulwarks": 0,
+      "titanhost": 0,
+      "harvest": 3,
+      "masonry": 2,
+      "writing": 2,
+      "logistics": 3,
+      "drill": 2,
+      "vitality": 2,
+      "march": 2,
+      "beastlore": 2,
+      "veilreading": 2,
+      "drills": 2,
+      "mercy": 2,
+      "stores": 2,
+      "caravan": 2
+    },
+    "reserves": {
+      "infantry": 0,
+      "archers": 0,
+      "cavalry": 0,
+      "troops": 0,
+      "mythic": 0
+    },
+    "resources": {
+      "food": 22470,
+      "wood": 32155,
+      "stone": 33646,
+      "gold": 3940,
+      "mana": 14813,
+      "aether": 0
+    },
+    "forsakenUnlocked": 2,
+    "forsakenMax": 25,
+    "forsakenVictories": 33,
+    "kills": 33,
+    "allianceId": "ec262c2f-2646-407e-b7d2-b77a2b15de21",
+    "flags": 2,
+    "capturedGates": [],
+    "power": {
+      "city": 2780,
+      "research": 1680,
+      "heroes": 285,
+      "ready": 0,
+      "deployed": 1000,
+      "total": 5745
+    },
+    "exploredCells": 569,
+    "commander": {
+      "id": "captain",
+      "level": 13,
+      "stars": 2,
+      "skills": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "talents": {
+        "line-oath": 1,
+        "forsaken-bane": 1
+      },
+      "owned": [
+        "captain",
+        "rune-seer",
+        "tomoe",
+        "heracles"
+      ]
+    }
+  },
+  "ally": {
+    "id": "6009da85-d646-4fc1-80ef-4d5170883f2e",
+    "name": "PlaytestAlly",
+    "allianceId": "ec262c2f-2646-407e-b7d2-b77a2b15de21"
+  },
+  "sessionToken": "6f38cccd-3859-456f-8b46-fe9fe8de77c0",
+  "allySessionToken": "d5de8240-aae9-4497-93a5-100c77eae494",
+  "seconds": 14182,
+  "commands": 1754,
+  "problems": [
+    {
+      "kind": "content-limit",
+      "detail": "Forsaken unlock peaked at 2/25 after 33 recorded fights (troop power / time / visibility)."
+    },
+    {
+      "kind": "rally",
+      "detail": "Could not rally gate-east: No authorized gate route to the rally target"
+    },
+    {
+      "kind": "rally",
+      "detail": "Could not rally gate-crown-south: No authorized gate route to the rally target"
+    },
+    {
+      "kind": "rally",
+      "detail": "Could not rally gate-north: No authorized gate route to the rally target"
+    }
+  ]
+}

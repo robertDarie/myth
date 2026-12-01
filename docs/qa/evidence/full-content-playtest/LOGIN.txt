@@ -1,0 +1,18 @@
+1. Keep this host process running (or restart with: node scripts/host_full_content_playtest.mjs after the DB exists — delete DB first only if re-migrating).
+2. Launch the verified client (do NOT use PermanentClearFog20261129 or Start Thrones of Myth.cmd):
+   docs\qa\evidence\full-content-playtest\Play Thrones of Myth - Existing Host 18080.cmd
+   (resolves to dist\WindowsHost18080-b76af0b\ — source SHA b76af0be89808e8d634a18abb153e2a89de80020)
+3. On the entry screen open Account if not already signed in.
+4. Sign in with username PlaytestHerald / password PlaytestHerald!2026
+5. Ally city PlaytestAlly is in the same save if you need a second guest resume (use allySessionToken from playthrough-summary.json).
+
+CONFIRMED old-looking session cause: prior playtest docs launched
+  dist\PermanentClearFog20261129\Game\ThronesOfMyth.exe --thrones-server http://127.0.0.1:18080
+  (commit eadb2a25, 2026-11-29 art/UI). That package is preserved and must not be the normal entry.
+
+username: PlaytestHerald
+password: PlaytestHerald!2026
+server: http://127.0.0.1:18080
+recoveryCode: xndf6FPt-obARISgFn3BCtAo6IkT_-LV
+clientSha: b76af0be89808e8d634a18abb153e2a89de80020
+launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd
