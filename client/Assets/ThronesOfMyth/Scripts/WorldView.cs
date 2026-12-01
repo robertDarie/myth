@@ -92,8 +92,11 @@ namespace ThronesOfMyth
                 if(c.lastKnown)continue;
                 bool wasAlive = pieces.TryGetValue(c.id, out var previous) && previous.health > 0;
                 string campLabel = c.name + (c.health <= 0 ? " · " + c.respawn + "s" : "");
-                Put(seen, c.id, "camp", c.x, c.z, c.health > 0 ? red : Color.gray, campLabel, (float)c.health / c.maxHealth, "forsaken-tier-"+(c.recommendedTier>0?c.recommendedTier:Mathf.Clamp(1+(c.level-1)/5,1,5)));
-                pieces[c.id].compactLabel=c.health>0?"Lv "+c.level:"Reforming";pieces[c.id].icon="camp";
+                int tier = c.recommendedTier > 0 ? c.recommendedTier : Mathf.Clamp(1 + (c.level - 1) / 5, 1, 5);
+                // Stationary pause/engage/idle keep camp architecture; walking patrols keep troop silhouettes.
+                bool roaming = c.patrolState == "PATROLLING" || c.patrolState == "RETURNING";
+                Put(seen, c.id, "camp", c.x, c.z, c.health > 0 ? red : Color.gray, campLabel, (float)c.health / c.maxHealth, "forsaken-tier-" + tier + (roaming ? "-patrol" : "-station"));
+                pieces[c.id].moving = roaming; pieces[c.id].compactLabel = c.health > 0 ? "Lv " + c.level : "Reforming"; pieces[c.id].icon = "camp";
                 pieces[c.id].actor.ObserveCamp(c, wasAlive && c.health <= 0);
             }
             foreach(var n in world.nodes)

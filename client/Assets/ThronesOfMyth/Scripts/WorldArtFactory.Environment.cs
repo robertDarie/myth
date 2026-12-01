@@ -81,6 +81,11 @@ namespace ThronesOfMyth
                     || name == "StoneResourceNode" || name == "GoldResourceNode" ? 1.8f
                 : name == "ForsakenShelter" ? 2.2f
                 : name == "FrontierFort" ? 3.2f
+                : name == "GodbreakerStronghold" ? 6.2f
+                : name == "PassGateway" || name == "PassSeal" ? 3.4f
+                : name == "PassWallStraight" || name == "PassWallCorner" || name == "PassWallEnd" ? 2.2f
+                : name == "ForsakenCampStation" ? 2.4f
+                : name == "AllianceSignal" ? 2.2f
                 : name == "SupplyBeacon" ? 2.0f
                 : name == "TwistingOak" ? 2.4f
                 : name == "LimestoneRockCluster" ? 1.6f

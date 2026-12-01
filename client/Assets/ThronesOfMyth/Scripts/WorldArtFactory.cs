@@ -83,7 +83,10 @@ namespace ThronesOfMyth
                 bool connected = variant == "connected" || variant == "fort-connected";
                 bool inactive = variant.EndsWith("inactive");
                 // Inactive beacons stay slim so nearby Forsaken camps and selection rings do not stack into one blob.
-                bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, fort ? "FrontierFort" : "SupplyBeacon", fort ? (float?)null : inactive ? 1.55f : 2.0f);
+                // AllianceSignal is the dedicated non-fort landmark; SupplyBeacon remains the fallback kit.
+                bool meshy = UseMeshyMapLandmarks && (fort
+                    ? ImportedPbrCandidate(root, "FrontierFort")
+                    : ImportedPbrCandidate(root, "AllianceSignal", inactive ? 1.55f : 2.2f) || ImportedPbrCandidate(root, "SupplyBeacon", inactive ? 1.55f : 2.0f));
                 if (!meshy)
                 {
                     Pillar(root, 0, inactive ? 1.35f : 1.75f, 0, inactive ? 0.10f : 0.13f, inactive ? 2.7f : 3.5f, bronze);
@@ -118,28 +121,35 @@ namespace ThronesOfMyth
             {
                 if (variant.StartsWith("gate"))
                 {
-                    // Modular towers + lintel; sealed plugs the arch, open keeps a clear march lane.
-                    Box(root, -1.55f, 1.7f, 0, 1, 3.4f, 1.6f, stone); Box(root, 1.55f, 1.7f, 0, 1, 3.4f, 1.6f, stone);
-                    Box(root, 0, 3.45f, 0, 4.2f, 0.6f, 1.8f, darkStone);
-                    for (int i = -1; i <= 1; i += 2) Box(root, i * 1.55f, 2.25f, -0.83f, 0.4f, 1.2f, 0.06f, team);
-                    // Wall-end stubs that meet the province ridge corridor gap.
-                    for (int side = -1; side <= 1; side += 2)
+                    // Live path: WorldView Put kind=site, variant=gate-*. Dedicated Meshy gateway first.
+                    bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, "PassGateway", 3.4f);
+                    if (!meshy)
                     {
-                        Box(root, side * 2.55f, 0.55f, 0, 1.1f, 1.1f, 2.4f, darkStone);
-                        Box(root, side * 2.55f, 1.2f, 0, 0.85f, 0.35f, 2.0f, stone);
+                        // Modular towers + lintel; sealed plugs the arch, open keeps a clear march lane.
+                        Box(root, -1.55f, 1.7f, 0, 1, 3.4f, 1.6f, stone); Box(root, 1.55f, 1.7f, 0, 1, 3.4f, 1.6f, stone);
+                        Box(root, 0, 3.45f, 0, 4.2f, 0.6f, 1.8f, darkStone);
+                        for (int i = -1; i <= 1; i += 2) Box(root, i * 1.55f, 2.25f, -0.83f, 0.4f, 1.2f, 0.06f, team);
+                        // Wall-end stubs that meet the province ridge corridor gap.
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            Box(root, side * 2.55f, 0.55f, 0, 1.1f, 1.1f, 2.4f, darkStone);
+                            Box(root, side * 2.55f, 1.2f, 0, 0.85f, 0.35f, 2.0f, stone);
+                        }
+                        if (variant.Contains("sealed"))
+                        {
+                            Box(root, 0, 1.55f, 0, 2.0f, 3.0f, 0.35f, darkStone);
+                            for (int bar = 0; bar < 5; bar++) Box(root, -0.8f + bar * 0.4f, 1.55f, -0.22f, 0.12f, 2.8f, 0.12f, bronze);
+                            Box(root, 0, 0.12f, 0, 2.2f, 0.24f, 1.4f, new Color(0.28f, 0.27f, 0.22f));
+                        }
+                        else
+                        {
+                            // Open / contested: clear ground lane under the lintel, bronze threshold only.
+                            Box(root, 0, 0.06f, 0, 2.0f, 0.12f, 2.2f, new Color(0.45f, 0.40f, 0.28f));
+                            if (variant.Contains("contested")) Box(root, 0, 2.4f, -0.9f, 1.6f, 0.35f, 0.12f, team);
+                        }
                     }
-                    if (variant.Contains("sealed"))
-                    {
-                        Box(root, 0, 1.55f, 0, 2.0f, 3.0f, 0.35f, darkStone);
-                        for (int bar = 0; bar < 5; bar++) Box(root, -0.8f + bar * 0.4f, 1.55f, -0.22f, 0.12f, 2.8f, 0.12f, bronze);
-                        Box(root, 0, 0.12f, 0, 2.2f, 0.24f, 1.4f, new Color(0.28f, 0.27f, 0.22f));
-                    }
-                    else
-                    {
-                        // Open / contested: clear ground lane under the lintel, bronze threshold only.
-                        Box(root, 0, 0.06f, 0, 2.0f, 0.12f, 2.2f, new Color(0.45f, 0.40f, 0.28f));
-                        if (variant.Contains("contested")) Box(root, 0, 2.4f, -0.9f, 1.6f, 0.35f, 0.12f, team);
-                    }
+                    else if (variant.Contains("sealed")) ImportedPbrCandidate(root, "PassSeal", 3.4f);
+                    else if (variant.Contains("contested")) Box(root, 0, 2.4f, -0.9f, 1.6f, 0.35f, 0.12f, team);
                     Ring(root, 2.5f, team);
                 }
                 else Temple(root, team, variant != "shrine");
@@ -148,8 +158,9 @@ namespace ThronesOfMyth
             }
             else if (kind == "stronghold")
             {
-                // Live path: WorldView Put kind=stronghold (Godbreaker). Reuses FrontierFort mesh at a larger keep, then adds a unique bailey so labels are not required to tell it from an alliance fort.
-                bool meshy = UseMeshyMapLandmarks && ImportedPbrCandidate(root, "FrontierFort", 5.8f);
+                // Live path: WorldView Put kind=stronghold (Godbreaker). Dedicated Meshy keep first; FrontierFort+bailey is fallback only.
+                bool meshy = UseMeshyMapLandmarks && (ImportedPbrCandidate(root, "GodbreakerStronghold", 6.2f) || ImportedPbrCandidate(root, "FrontierFort", 5.8f));
+                bool dedicated = meshy && root.Find("GodbreakerStronghold · PBR candidate") != null;
                 if (!meshy)
                 {
                     Box(root, 0, 0.3f, 0, 5.8f, 0.6f, 5, darkStone);
@@ -167,9 +178,9 @@ namespace ThronesOfMyth
                     Pillar(root, 0, 2, 0.5f, 0.14f, 4, bronze);
                     for (int i = -1; i <= 1; i += 2) Soldier(root, new Vector3(i * 1.2f, 0, -2.9f), team, "greek", actor, "infantry");
                 }
-                else
+                else if (!dedicated)
                 {
-                    // Outer bailey + crowned corners: readable Godbreaker mass even when the scaled fort mesh matches alliance fort PBR.
+                    // Outer bailey only when reusing the alliance fort mesh.
                     for (int i = 0; i < 4; i++)
                     {
                         float x = i % 2 == 0 ? -2.85f : 2.85f, z = i < 2 ? -2.35f : 2.35f;
@@ -182,28 +193,39 @@ namespace ThronesOfMyth
                     Ball(root, 0, 4.55f, 0, 0.45f, 0.55f, 0.45f, team);
                 }
                 // Dual banners above the keep; alliance fort keeps a single cloth.
-                actor.banner = Box(root, 0.75f, meshy ? 5.35f : 3.3f, 0.55f, 1.2f, 0.95f, 0.08f, team);
-                Box(root, -0.85f, meshy ? 5.1f : 3.05f, -0.45f, 1.0f, 0.75f, 0.07f, team);
+                float bannerY = dedicated ? 4.85f : meshy ? 5.35f : 3.3f;
+                actor.banner = Box(root, 0.75f, bannerY, 0.55f, 1.2f, 0.95f, 0.08f, team);
+                Box(root, -0.85f, bannerY - 0.25f, -0.45f, 1.0f, 0.75f, 0.07f, team);
                 Ring(root, 3.6f, team, 0.14f);
             }
             else if (kind == "camp")
             {
-                // Live path: WorldView Put kind=camp, variant=forsaken-tier-N.
-                // Mobile patrols must stay troop silhouettes; ForsakenShelter travels and turns with the unit (VISUAL_POLISH 2026-11-27).
-                int tier=1;
-                if(variant.StartsWith("forsaken-tier-",System.StringComparison.Ordinal))int.TryParse(variant.Substring(14),out tier);
-                tier=Mathf.Clamp(tier,1,5);
-                Color cloth=Color.Lerp(new Color(0.38f,0.18f,0.16f),new Color(0.19f,0.20f,0.24f),(tier-1)/4f);
-                bool meshy = UseMeshyMapLandmarks && UseMeshyForsakenShelter && ImportedPbrCandidate(root, "ForsakenShelter");
-                int soldiers = meshy ? Mathf.Min(2, 1 + tier / 2) : Mathf.Min(5, 2 + tier);
-                for(int i=0;i<soldiers;i++)
+                // Live path: WorldView Put kind=camp, variant=forsaken-tier-N-(station|patrol).
+                // Stationary camps get ForsakenCampStation architecture; roaming patrols stay troop silhouettes.
+                // ForsakenShelter remains opt-in and off by default (travels/turns badly on patrols).
+                int tier = 1;
+                if (variant.StartsWith("forsaken-tier-", System.StringComparison.Ordinal))
+                {
+                    string rest = variant.Substring(14);
+                    int dash = rest.IndexOf('-');
+                    int.TryParse(dash >= 0 ? rest.Substring(0, dash) : rest, out tier);
+                }
+                tier = Mathf.Clamp(tier, 1, 5);
+                Color cloth = Color.Lerp(new Color(0.38f, 0.18f, 0.16f), new Color(0.19f, 0.20f, 0.24f), (tier - 1) / 4f);
+                bool stationary = variant.EndsWith("-station");
+                bool meshyStation = UseMeshyMapLandmarks && stationary && ImportedPbrCandidate(root, "ForsakenCampStation", 2.4f);
+                bool meshyShelter = !meshyStation && UseMeshyMapLandmarks && UseMeshyForsakenShelter && ImportedPbrCandidate(root, "ForsakenShelter");
+                bool meshy = meshyStation || meshyShelter;
+                int soldiers = meshyStation ? Mathf.Min(1, tier) : meshyShelter ? Mathf.Min(2, 1 + tier / 2) : Mathf.Min(5, 2 + tier);
+                for (int i = 0; i < soldiers; i++)
                 {
                     // Tight cluster so stationary camps beside beacons do not swallow the beacon mesh.
-                    var at = meshy ? new Vector3((i-.5f)*.7f,0,-0.85f) : new Vector3((i%3-1)*.55f,0,(i/3)*.55f);
-                    var rig=Soldier(root,at,cloth,"forsaken",actor,i==soldiers-1&&!meshy?"archers":"infantry");
-                    rig.root.name="Forsaken mortal · Tier "+tier;
-                    if(tier>=3)Ball(rig.body,0,1.5f,0,.43f,.24f,.43f,darkStone);
+                    var at = meshy ? new Vector3((i - .5f) * .7f, 0, -0.85f) : new Vector3((i % 3 - 1) * .55f, 0, (i / 3) * .55f);
+                    var rig = Soldier(root, at, cloth, "forsaken", actor, i == soldiers - 1 && !meshy ? "archers" : "infantry");
+                    rig.root.name = "Forsaken mortal · Tier " + tier;
+                    if (tier >= 3) Ball(rig.body, 0, 1.5f, 0, .43f, .24f, .43f, darkStone);
                 }
+                if (meshyStation) Ring(root, 1.7f, cloth, 0.08f);
             }
             if (actor.selection == null)
             {
