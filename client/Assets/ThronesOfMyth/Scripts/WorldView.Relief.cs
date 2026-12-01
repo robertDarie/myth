@@ -64,6 +64,7 @@ namespace ThronesOfMyth
                 float y=TerrainHeight(p);
                 // Sparse Meshy pit ledges; keep count low so crowded-field tris stay near the sculpt baseline.
                 art.EnvironmentModel(scenery,"PitLedge",new Vector3(p.x+.35f,y,p.y), .28f+(float)random.NextDouble()*.22f,new Color(.52f,.50f,.42f),(float)random.NextDouble()*360);
+                art.EnvironmentModel(scenery,"PitFloor",new Vector3(p.x,y+.02f,p.y),.32f+(float)random.NextDouble()*.18f,new Color(.48f,.47f,.40f),(float)random.NextDouble()*360);
                 art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x-.3f,y,p.y+.25f),.22f+(float)random.NextDouble()*.2f,new Color(.50f,.48f,.40f),(float)random.NextDouble()*360);
             }
             // Distinct scree boulders break repeated BorderRock silhouettes without enabling mass limestone kits.

@@ -95,6 +95,9 @@ namespace ThronesOfMyth
                 : name == "DistinctScreeBoulder" ? 1.5f
                 : name == "BrushOliveCluster" ? 1.6f
                 : name == "CypressGrove" ? 2.6f
+                : name == "PassMouthScree" ? 2.0f
+                : name == "DryGrassTuft" ? 1.1f
+                : name == "PitFloorSlab" ? 1.7f
                 : 2.4f);
             if (maxAxis < 1e-5f) return;
             if (maxAxis < target * .7f || maxAxis > target * 1.45f)
@@ -142,10 +145,12 @@ namespace ThronesOfMyth
                 material.SetFloat("_Metallic", 1f);
                 material.SetFloat("_GlossMapScale", 1f);
             }
-            if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove")
+            if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove" || name == "DryGrassTuft")
             {
                 // Matte foliage belongs beside the painted civic palette.
-                material.color = name == "CypressGrove" ? new Color(.72f, .80f, .74f) : new Color(.78f, .84f, .76f);
+                material.color = name == "CypressGrove" ? new Color(.72f, .80f, .74f)
+                    : name == "DryGrassTuft" ? new Color(.86f, .84f, .68f)
+                    : new Color(.78f, .84f, .76f);
                 material.SetFloat("_GlossMapScale", .25f);
             }
             pbrCandidateMaterials[name] = material;
@@ -169,14 +174,17 @@ namespace ThronesOfMyth
             if (model == "PitLedge" && ImportedPbrCandidate(root, "PitStoneLedge", 1.8f)) return;
             if (model == "RidgeRock" && ImportedPbrCandidate(root, "RidgeEndRock", 1.9f)) return;
             if (model == "ScreeBoulder" && ImportedPbrCandidate(root, "DistinctScreeBoulder", 1.5f)) return;
+            if (model == "PassScree" && ImportedPbrCandidate(root, "PassMouthScree", 2.0f)) return;
+            if (model == "PitFloor" && ImportedPbrCandidate(root, "PitFloorSlab", 1.7f)) return;
             if (model == "OliveBrush" && ImportedPbrCandidate(root, "BrushOliveCluster", 1.6f)) return;
+            if (model == "DryGrass" && ImportedPbrCandidate(root, "DryGrassTuft", 1.1f)) return;
             if (model == "CypressGrove" && ImportedPbrCandidate(root, "CypressGrove", 2.6f)) return;
-            if (model == "PitLedge" || model == "RidgeRock" || model == "ScreeBoulder")
+            if (model == "PitLedge" || model == "RidgeRock" || model == "ScreeBoulder" || model == "PassScree" || model == "PitFloor")
             {
                 Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint);
                 return;
             }
-            if (model == "OliveBrush") { Meadow(root, Vector3.zero, Mathf.Abs(Mathf.RoundToInt(yaw)), 1f, tint); return; }
+            if (model == "OliveBrush" || model == "DryGrass") { Meadow(root, Vector3.zero, Mathf.Abs(Mathf.RoundToInt(yaw)), 1f, tint); return; }
             if (model == "CypressGrove") { PainterTree(root, true, tint, Mathf.Abs(Mathf.RoundToInt(yaw)) % 4); return; }
             if (!Imported(root, model, tint))
             {

@@ -81,6 +81,7 @@ namespace ThronesOfMyth
                 {
                     art.PassWallEnd(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
                     art.EnvironmentModel(parent,"RidgeRock",new Vector3(point.x,y,point.y),.35f,new Color(.56f,.53f,.44f),rotation+18);
+                    art.EnvironmentModel(parent,"PassScree",new Vector3(point.x,y,point.y),.4f,new Color(.58f,.55f,.46f),rotation);
                 }
                 else if(opening)art.PassWallStraight(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
                 if(!opening)art.ProvinceRidge(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
