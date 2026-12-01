@@ -98,6 +98,12 @@ namespace ThronesOfMyth
                 : name == "PassMouthScree" ? 2.0f
                 : name == "DryGrassTuft" ? 1.1f
                 : name == "PitFloorSlab" ? 1.7f
+                : name == "NorthernPineCluster" ? 2.8f
+                : name == "CavernMouth" ? 2.8f
+                : name == "RuinColumnPair" ? 2.4f
+                : name == "SettlementHut" ? 2.2f
+                : name == "HeatherBrushCluster" ? 1.5f
+                : name == "FlatStonePlateau" ? 2.0f
                 : 2.4f);
             if (maxAxis < 1e-5f) return;
             if (maxAxis < target * .7f || maxAxis > target * 1.45f)
@@ -145,10 +151,13 @@ namespace ThronesOfMyth
                 material.SetFloat("_Metallic", 1f);
                 material.SetFloat("_GlossMapScale", 1f);
             }
-            if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove" || name == "DryGrassTuft")
+            if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove" || name == "DryGrassTuft"
+                || name == "NorthernPineCluster" || name == "HeatherBrushCluster")
             {
                 // Matte foliage belongs beside the painted civic palette.
                 material.color = name == "CypressGrove" ? new Color(.72f, .80f, .74f)
+                    : name == "NorthernPineCluster" ? new Color(.70f, .78f, .72f)
+                    : name == "HeatherBrushCluster" ? new Color(.82f, .78f, .86f)
                     : name == "DryGrassTuft" ? new Color(.86f, .84f, .68f)
                     : new Color(.78f, .84f, .76f);
                 material.SetFloat("_GlossMapScale", .25f);
@@ -163,6 +172,7 @@ namespace ThronesOfMyth
             // Meshy candidates keep PBR (no role-tint); parent scale/yaw/density stay caller-owned.
             if (model == "OakTree" && UseMeshyTwistingOak && ImportedPbrCandidate(root, "TwistingOak")) return;
             if(model=="OakTree"&&Imported(root,"RealmOak"+(Mathf.Abs(Mathf.RoundToInt(yaw))%2+1),tint))return;
+            if (model == "PineTree" && ImportedPbrCandidate(root, "NorthernPineCluster", 2.8f)) return;
             if(model=="OakTree"||model=="PineTree"){PainterTree(root,model=="PineTree",tint,Mathf.Abs(Mathf.RoundToInt(yaw))%4);return;}
             if (model == "BorderRock")
             {
@@ -178,13 +188,16 @@ namespace ThronesOfMyth
             if (model == "PitFloor" && ImportedPbrCandidate(root, "PitFloorSlab", 1.7f)) return;
             if (model == "OliveBrush" && ImportedPbrCandidate(root, "BrushOliveCluster", 1.6f)) return;
             if (model == "DryGrass" && ImportedPbrCandidate(root, "DryGrassTuft", 1.1f)) return;
+            if (model == "HeatherBrush" && ImportedPbrCandidate(root, "HeatherBrushCluster", 1.5f)) return;
+            if (model == "StonePlateau" && ImportedPbrCandidate(root, "FlatStonePlateau", 2.0f)) return;
             if (model == "CypressGrove" && ImportedPbrCandidate(root, "CypressGrove", 2.6f)) return;
             if (model == "PitLedge" || model == "RidgeRock" || model == "ScreeBoulder" || model == "PassScree" || model == "PitFloor")
             {
                 Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint);
                 return;
             }
-            if (model == "OliveBrush" || model == "DryGrass") { Meadow(root, Vector3.zero, Mathf.Abs(Mathf.RoundToInt(yaw)), 1f, tint); return; }
+            if (model == "OliveBrush" || model == "DryGrass" || model == "HeatherBrush") { Meadow(root, Vector3.zero, Mathf.Abs(Mathf.RoundToInt(yaw)), 1f, tint); return; }
+            if (model == "StonePlateau") { Sculpt(root, "rock" + (Mathf.Abs(Mathf.RoundToInt(yaw)) % 3), Vector3.zero, Vector3.one, tint); return; }
             if (model == "CypressGrove") { PainterTree(root, true, tint, Mathf.Abs(Mathf.RoundToInt(yaw)) % 4); return; }
             if (!Imported(root, model, tint))
             {

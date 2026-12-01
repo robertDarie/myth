@@ -240,6 +240,9 @@ namespace ThronesOfMyth
             string[] parts = (variant ?? "settlement-greek").Split('-');
             string category = parts[0], culture = parts.Length > 1 ? parts[1] : "greek";
             Color roof = CultureRoof(culture);
+            if (category == "cavern" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "CavernMouth", 2.8f)) return;
+            if (category == "ruin" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "RuinColumnPair", 2.4f)) return;
+            if (category != "cavern" && category != "ruin" && UseMeshyMapLandmarks && ImportedPbrCandidate(root, "SettlementHut", 2.2f)) return;
             if (category == "cavern")
             {
                 Box(root, 0, 0.7f, 0, 2.4f, 1.4f, 1.6f, darkStone);
