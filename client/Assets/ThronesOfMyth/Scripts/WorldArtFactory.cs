@@ -279,7 +279,7 @@ namespace ThronesOfMyth
         // Forsaken are mobile patrols. A rigid shelter rotated and travelled with the
         // unit animation and crowded nearby beacons; keep the original troop visual.
         public static bool UseMeshyForsakenShelter = false;
-        public static bool UseMeshyResourceNodes = false;
+        public static bool UseMeshyResourceNodes = true;
         /// <summary>TwistingOak through EnvironmentModel OakTree (before RealmOak). Review may disable on clipping/perf regression.</summary>
         public static bool UseMeshyTwistingOak = true;
         /// <summary>LimestoneRockCluster through EnvironmentModel BorderRock (before Sculpt). Default off after scenery review rock-only tris ~1.82× fallback field.</summary>
