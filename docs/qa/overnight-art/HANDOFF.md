@@ -15,7 +15,7 @@ Codex owns HUD/UI on `ui/overnight-rok` and sole `origin/main` writes.
 ## Branch / commits (art)
 
 - Branch: `art/overnight-kingdom`
-- Tip: verify with `git rev-parse origin/art/overnight-kingdom` after final push
+- Tip: `b04b11ef1690bba749dcac9bfb759c28b9212403` (`origin/art/overnight-kingdom`)
 - Wave 1: landmarks (stronghold/pass/walls/camp/flag)
 - Wave 2: sparse terrain (cliffs/pits/rocks/veg)
 - Wave 3: resources, findings, pine/heather/plateau, coastal + accent kits
