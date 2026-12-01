@@ -62,8 +62,17 @@ namespace ThronesOfMyth
                 var p=new Vector2(4+(float)random.NextDouble()*(ReleaseVersion.WorldSize-8),4+(float)random.NextDouble()*(ReleaseVersion.WorldSize-8));
                 if(SceneryClearing(p)||TerrainHeight(p)>-.42f)continue;
                 float y=TerrainHeight(p);
-                art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x+.35f,y,p.y), .28f+(float)random.NextDouble()*.22f,new Color(.52f,.50f,.42f),(float)random.NextDouble()*360);
+                // Sparse Meshy pit ledges; keep count low so crowded-field tris stay near the sculpt baseline.
+                art.EnvironmentModel(scenery,"PitLedge",new Vector3(p.x+.35f,y,p.y), .28f+(float)random.NextDouble()*.22f,new Color(.52f,.50f,.42f),(float)random.NextDouble()*360);
+                art.EnvironmentModel(scenery,"PitFloor",new Vector3(p.x,y+.02f,p.y),.32f+(float)random.NextDouble()*.18f,new Color(.48f,.47f,.40f),(float)random.NextDouble()*360);
                 art.EnvironmentModel(scenery,"BorderRock",new Vector3(p.x-.3f,y,p.y+.25f),.22f+(float)random.NextDouble()*.2f,new Color(.50f,.48f,.40f),(float)random.NextDouble()*360);
+            }
+            // Distinct scree boulders break repeated BorderRock silhouettes without enabling mass limestone kits.
+            for(int i=0;i<28;i++)
+            {
+                var p=new Vector2(3+(float)random.NextDouble()*(ReleaseVersion.WorldSize-6),3+(float)random.NextDouble()*(ReleaseVersion.WorldSize-6));
+                if(SceneryClearing(p))continue;
+                art.EnvironmentModel(scenery,"ScreeBoulder",new Vector3(p.x,TerrainHeight(p),p.y),.22f+(float)random.NextDouble()*.28f,new Color(.56f,.54f,.46f),(float)random.NextDouble()*360);
             }
         }
     }

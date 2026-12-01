@@ -27,12 +27,18 @@ namespace ThronesOfMyth
                 if(Mathf.Approximately(a.maxX,b.minX)||Mathf.Approximately(b.maxX,a.minX))
                 {
                     float x=Mathf.Approximately(a.maxX,b.minX)?a.maxX:b.maxX;
-                    MountainBorder(ridges,world,new Vector2(x,Mathf.Max(a.minZ,b.minZ)),new Vector2(x,Mathf.Min(a.maxZ,b.maxZ)),0);
+                    float z0=Mathf.Max(a.minZ,b.minZ),z1=Mathf.Min(a.maxZ,b.maxZ);
+                    MountainBorder(ridges,world,new Vector2(x,z0),new Vector2(x,z1),0);
+                    art.PassWallCorner(ridges,new Vector3(x,TerrainHeight(new Vector2(x,z0)),z0),0,Mathf.RoundToInt(x+z0));
+                    art.PassWallCorner(ridges,new Vector3(x,TerrainHeight(new Vector2(x,z1)),z1),180,Mathf.RoundToInt(x+z1));
                 }
                 if(Mathf.Approximately(a.maxZ,b.minZ)||Mathf.Approximately(b.maxZ,a.minZ))
                 {
                     float z=Mathf.Approximately(a.maxZ,b.minZ)?a.maxZ:b.maxZ;
-                    MountainBorder(ridges,world,new Vector2(Mathf.Max(a.minX,b.minX),z),new Vector2(Mathf.Min(a.maxX,b.maxX),z),90);
+                    float x0=Mathf.Max(a.minX,b.minX),x1=Mathf.Min(a.maxX,b.maxX);
+                    MountainBorder(ridges,world,new Vector2(x0,z),new Vector2(x1,z),90);
+                    art.PassWallCorner(ridges,new Vector3(x0,TerrainHeight(new Vector2(x0,z)),z),90,Mathf.RoundToInt(x0+z));
+                    art.PassWallCorner(ridges,new Vector3(x1,TerrainHeight(new Vector2(x1,z)),z),270,Mathf.RoundToInt(x1+z));
                 }
             }
             art.BatchEnvironment(ridges);
@@ -71,7 +77,13 @@ namespace ThronesOfMyth
                 foreach(var corridor in world.corridors)if(corridor.a!=null&&corridor.b!=null&&Vector2.Distance(point,new Vector2((corridor.a.x+corridor.b.x)*.5f,(corridor.a.z+corridor.b.z)*.5f))<4){opening=true;break;}
                 float y=TerrainHeight(point);
                 // Modular wall ends mark corridor mouth edges so the ridge gap reads as a built pass, not a missing mesh.
-                if(opening!=previousOpening)art.PassWallEnd(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
+                if(opening!=previousOpening)
+                {
+                    art.PassWallEnd(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
+                    art.EnvironmentModel(parent,"RidgeRock",new Vector3(point.x,y,point.y),.35f,new Color(.56f,.53f,.44f),rotation+18);
+                    art.EnvironmentModel(parent,"PassScree",new Vector3(point.x,y,point.y),.4f,new Color(.58f,.55f,.46f),rotation);
+                }
+                else if(opening)art.PassWallStraight(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
                 if(!opening)art.ProvinceRidge(parent,new Vector3(point.x,y,point.y),rotation,Mathf.RoundToInt(point.x+point.y));
                 previousOpening=opening;
             }

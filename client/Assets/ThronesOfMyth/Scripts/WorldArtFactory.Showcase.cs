@@ -61,6 +61,7 @@ namespace ThronesOfMyth
         public void ProvinceRidge(Transform parent,Vector3 at,float yaw,int variant)
         {
             var root=new GameObject("Layered province escarpment").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            if(ImportedPbrCandidate(root,"ProvinceCliffFace",2.8f))return;
             var pigment=variant>40?new Color(.42f,.48f,.45f):new Color(.57f,.51f,.38f);
             for(int layer=0;layer<3;layer++)
             {
@@ -73,6 +74,7 @@ namespace ThronesOfMyth
         public void PassWallEnd(Transform parent,Vector3 at,float yaw,int variant)
         {
             var root=new GameObject("Pass wall end").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            if(UseMeshyMapLandmarks&&(ImportedPbrCandidate(root,"PassWallEnd",2.2f)||ImportedPbrCandidate(root,"PassWallStraight",2.2f)))return;
             var pigment=variant>40?new Color(.40f,.46f,.43f):new Color(.54f,.49f,.36f);
             Sculpt(root,"rock"+(variant%3),new Vector3(0,.35f,0),new Vector3(1.15f,.85f,1.35f),pigment);
             Sculpt(root,"rock"+((variant+1)%3),new Vector3(.15f,.85f,-.1f),new Vector3(.85f,.55f,1.0f),Color.Lerp(pigment,new Color(.68f,.65f,.50f),.2f));
@@ -82,8 +84,27 @@ namespace ThronesOfMyth
         public void PassSeal(Transform parent,Vector3 at,float yaw)
         {
             var root=new GameObject("Sealed crossing plug").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            if(UseMeshyMapLandmarks&&ImportedPbrCandidate(root,"PassSeal",3.4f))return;
             Box(root,0,.55f,0,1.8f,1.1f,.45f,darkStone);
             for(int bar=0;bar<4;bar++)Box(root,-.6f+bar*.4f,.55f,-.28f,.1f,1.0f,.1f,bronze);
+        }
+        // Optional straight wall segment for ridge mouths; ProvinceRidge stays the default barrier fill.
+        public void PassWallStraight(Transform parent,Vector3 at,float yaw,int variant)
+        {
+            var root=new GameObject("Pass wall straight").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            if(UseMeshyMapLandmarks&&ImportedPbrCandidate(root,"PassWallStraight",2.2f))return;
+            var pigment=variant>40?new Color(.40f,.46f,.43f):new Color(.54f,.49f,.36f);
+            Box(root,0,.55f,0,2.2f,1.1f,.55f,pigment);
+            Box(root,0,1.2f,0,2.0f,.2f,.45f,timber);
+        }
+        // L-corner where axis-aligned mountain borders meet.
+        public void PassWallCorner(Transform parent,Vector3 at,float yaw,int variant)
+        {
+            var root=new GameObject("Pass wall corner").transform;root.SetParent(parent,false);root.localPosition=at;root.localRotation=Quaternion.Euler(0,yaw,0);
+            if(UseMeshyMapLandmarks&&ImportedPbrCandidate(root,"PassWallCorner",2.2f))return;
+            var pigment=variant>40?new Color(.40f,.46f,.43f):new Color(.54f,.49f,.36f);
+            Box(root,0,.55f,.4f,2.0f,1.1f,.55f,pigment);
+            Box(root,.4f,.55f,0,.55f,1.1f,2.0f,pigment);
         }
         private void ShowcaseCamp(Transform root,Color team)
         {

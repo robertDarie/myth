@@ -130,7 +130,7 @@ namespace ThronesOfMyth
     [Serializable] public sealed class SaveStatus { public bool enabled; public string lastSaved, error, backend; }
     [Serializable] public sealed class CoreReport { public string id,type,title,detail,outcome,armyId,commanderId,reason,sourceId,currencyNote; public float time,started; public ResourceAmounts resources,lost; public CargoSource[] sources; }
     [Serializable] public sealed class CargoSource { public string nodeId,name,resource; public float x,z; public int amount; }
-    [Serializable] public sealed class CampData { public bool lastKnown, terrainExplored, searchPin; public float observedAt; public string id, name,lockedReason; public int level, health, maxHealth, respawn,enemyPower,enemyTroops,enemyTier,recommendedTroops,recommendedTier,commanderXP,apCost; public float x, z; }
+    [Serializable] public sealed class CampData { public bool lastKnown, terrainExplored, searchPin; public float observedAt; public string id, name,lockedReason,patrolState; public int level, health, maxHealth, respawn,enemyPower,enemyTroops,enemyTier,recommendedTroops,recommendedTier,commanderXP,apCost; public float x, z; }
     [Serializable] public sealed class NodeData { public bool lastKnown, terrainExplored; public float observedAt; public string id, name, resource; public float x, z; public int remaining, capacity; }
     [Serializable] public sealed class ProvinceData { public string id,name,category; public float minX,maxX,minZ,maxZ; public string[] gates; }
     [Serializable] public sealed class CorridorData { public string id,gateId; public RoutePoint a,b; }
