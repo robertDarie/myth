@@ -7,11 +7,6 @@ Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Sea
 
 Native Existing Host 18080 (playtest.sqlite, not wiped): City ↔ Kingdom, Frontier Fields gather card, New Troops with Frontier Captain portrait. PlaytestHerald reserveUnits empty so cargo Recall was not completed. Evidence: docs/qa/evidence/hud-icons-20261204/. Launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd → dist/WindowsHost18080-HudIcons.
 
-## Opt-in normal Citadel level 6 — 2026-12-04
-
-Owner-approved Task7 compatibility: existing cities (including PlaytestHerald) remain on their exact legacy five-level progression; no conversion, repricing, grants or paid-job rewrite. Only new cities founded with operator THRONES_CITADEL_PLAYTEST=1 use the new persisted profile. Myth founding/level1–5 economy and construction-speed rules retained; ages start1/4/10/16/21, base marches1/5/11/17/22. New upgradeable City Wall1–5 plus scoutcamp5 gate Citadel6:36300food/36300wood/12000stone/0gold,7200base seconds. Further upgrades and general rollout remain gated.
-
-Real normal index.mjs proof used a copy of the progressed save on port8127:79paid preparation commands; missing prerequisite400/no debit; exact accepted quote; duplicate400/no debit; paid-job process restart; completed level6/Oaths/two base marches; another restart preserved results. Original source SHA256 unchanged. Preparation and7201s outage used explicitly accelerated production clocks, not observed2hour real time. Three new deterministic tests and39focused legacy/storage/kingdom regressions passed before full publication checks. Native UI/rendering/input NOT TESTED. Evidence/limitations: research/parity/features/normal-citadel-playtest.md and docs/qa/evidence/citadel-playtest-20261204/results.json.
 
 ## Overnight Meshy PBR polish + gallery — 2026-12-01
 
