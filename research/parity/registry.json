@@ -248,6 +248,5 @@
       ],
       "reason": "2026-11-28 Prompt 5: schema-29 migrateHomeFormations dissolves idle primary and secondary into reserves so pre-schema-29 standing formations cannot bypass Form march; in-field marches and cargo preserved; troop/commander ownership conserved. Aligns with owner-approved march-lifecycle-dissolve compatibility. Evidence: docs/qa/WORLD_ART_PLAYTHROUGH_20261128.md and docs/qa/evidence/world-art-pass-20261128/playthrough/dissolve-loop.json."
     }
-  ],
-  "documents": []
+  ]
 }
