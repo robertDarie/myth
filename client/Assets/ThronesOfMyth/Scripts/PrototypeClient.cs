@@ -86,9 +86,17 @@ namespace ThronesOfMyth
             if (Input.GetKeyDown(KeyCode.H)) cameraControl?.SetView(new Vector3(me.homeX,0,me.homeZ),10);
             if (Input.GetKeyDown(KeyCode.Space)) FocusGameplay(ActiveArmy.x,ActiveArmy.z);
             if (Input.GetKeyDown(KeyCode.R)) Send("return");
-            if(Input.GetMouseButtonDown(0)){if(PointerOverUI())worldPointer.Cancel();else worldPointer.Down(Input.mousePosition.x,Input.mousePosition.y);}
-            if(Input.GetMouseButton(0))worldPointer.Move(Input.mousePosition.x,Input.mousePosition.y,6*InterfaceScale);
+            // Drag and pinch belong to the map camera; never promote them into a selection/order.
+            bool mapGesture=cameraControl!=null&&cameraControl.GestureActive;
+            bool pinchChord=Input.touchCount>=2||Input.GetKey(KeyCode.LeftAlt)||Input.GetKey(KeyCode.RightAlt);
+            if(mapGesture||pinchChord){if(pinchChord)worldPointer.MarkPinch();else if(mapGesture)worldPointer.Move(Input.mousePosition.x,Input.mousePosition.y,6*InterfaceScale);}
+            else
+            {
+                if(Input.GetMouseButtonDown(0)){if(PointerOverUI())worldPointer.Cancel();else worldPointer.Down(Input.mousePosition.x,Input.mousePosition.y);}
+                if(Input.GetMouseButton(0))worldPointer.Move(Input.mousePosition.x,Input.mousePosition.y,6*InterfaceScale);
+            }
             bool leftClick=Input.GetMouseButtonUp(0)&&worldPointer.Up();
+            if(mapGesture||pinchChord)leftClick=false;
             if (PointerOverUI() || Camera.main == null)
             {
                 if (chooseScoutDestination && (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))) status = "That click landed on a panel. Left-click open ground to send the scout, or press Esc.";

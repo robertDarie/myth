@@ -1,0 +1,10 @@
+device_or_simulator=Windows landscape simulator 20:9 1600x720 cutout-left-96
+resolution=1600x720
+cutout_left_px=96
+host=http://127.0.0.1:18080
+package=dist/WindowsHost18080-HudSafeArea
+client_commit=0e3559b6a9e65add993a07529227b95c72105147
+sequence=tap-resource, close-card, drag-across-resource, pinch-zoom, tap-forsaken
+gesture_rule=drag_and_pinch_must_not_open_card_or_issue_order
+thumb_controls=Search, City/Kingdom, selected-target GATHER/ATTACK
+pinch_stand_in=Alt+vertical-drag (matches StrategyCamera desktop pinch)

@@ -18,6 +18,14 @@ namespace ThronesOfMyth
         private float InterfaceScale => ReferenceHudLayout.Scale(Screen.width,Screen.height)*interfaceScalePreference;
         private float ViewWidth => Screen.width / Mathf.Max(0.01f, InterfaceScale);
         private float ViewHeight => Screen.height / Mathf.Max(0.01f, InterfaceScale);
+        private float SafeL{get{HudSafeArea.Insets(InterfaceScale,out var l,out _,out _,out _);return l;}}
+        private float SafeR{get{HudSafeArea.Insets(InterfaceScale,out _,out var r,out _,out _);return r;}}
+        private float SafeT{get{HudSafeArea.Insets(InterfaceScale,out _,out _,out var t,out _);return t;}}
+        private float SafeB{get{HudSafeArea.Insets(InterfaceScale,out _,out _,out _,out var b);return b;}}
+        private float ContentLeft=>SafeL+8;
+        private float ContentRight=>ViewWidth-SafeR-8;
+        private float ContentTop=>SafeT+8;
+        private float ContentBottom=>ViewHeight-SafeB-8;
         private Rect WindowRect => new Rect((ViewWidth - Mathf.Min(1320, ViewWidth - 72)) / 2, 112, Mathf.Min(1320, ViewWidth - 72), ViewHeight - 204);
         private Rect U(UiRect r)=>new Rect(r.X,r.Y,r.W,r.H);
         private Rect MinimapRect => U(InterfaceLayout.Minimap(ViewWidth,ViewHeight));
@@ -29,8 +37,12 @@ namespace ThronesOfMyth
         {
             InterfaceLayout.Dock(ViewWidth,ViewHeight,PassContext,SelectionCollapsed,MarchDeployed,out var card,out var bar);
             selection=new Rect(card.X,card.Y,card.W,card.H);orders=new Rect(bar.X,bar.Y,bar.W,bar.H);
-            selection.x=ViewWidth-selection.width-100;selection.y=ViewHeight-selection.height-118;
-            orders.x=selection.x;orders.y=selection.y-orders.height-6;
+            // Keep selection/orders clear of the camera cutout and above the thumb City/Search cluster.
+            selection.x=Mathf.Min(ContentRight-selection.width,ViewWidth-selection.width-100-SafeR);
+            selection.x=Mathf.Max(ContentLeft,selection.x);
+            selection.y=Mathf.Min(ContentBottom-selection.height-100,ViewHeight-selection.height-118-SafeB);
+            selection.y=Mathf.Max(ContentTop,selection.y);
+            orders.x=selection.x;orders.y=Mathf.Max(ContentTop,selection.y-orders.height-6);
         }
         private Rect ContextRect { get { SelectionChrome(out var selection,out _); return selection; } }
         private bool QuestTall
@@ -45,7 +57,7 @@ namespace ThronesOfMyth
         private Rect ActivityRect => U(InterfaceLayout.ActivityRect);
         private Rect CityShortcutRect => new Rect(InterfaceLayout.ChromeX,ViewHeight-InterfaceLayout.FloorControlsH+4,124,44);
         private Rect ZoomControlsRect => new Rect(CityShortcutRect.xMax+8,CityShortcutRect.y,92,44);
-        private Rect NotificationRect => interfacePage==InterfacePage.World||LoadingActive||pendingOrder!=null?new Rect((ViewWidth-520)/2,InterfaceLayout.HudHeight+4,520,72):new Rect(WindowRect.x+24,WindowRect.yMax-42,Mathf.Min(640,WindowRect.width-48),34);
+        private Rect NotificationRect => interfacePage==InterfacePage.World||LoadingActive||pendingOrder!=null?new Rect(Mathf.Max(ContentLeft,(ViewWidth-520)/2),Mathf.Max(ContentTop,InterfaceLayout.HudHeight+4+SafeT),Mathf.Min(520,ContentRight-ContentLeft),72):new Rect(WindowRect.x+24,WindowRect.yMax-42,Mathf.Min(640,WindowRect.width-48),34);
         private int VisibleMarchRows => InterfaceLayout.VisibleMarchRows(me?.marchSlots??0,OwnMarches().Count);
         private bool ShowLockedMarchSummary => InterfaceLayout.ShowLockedSummary(me?.marchSlots??0);
         private float WorldToolTop => InterfaceLayout.ToolTop(ViewWidth,VisibleMarchRows,ShowLockedMarchSummary);

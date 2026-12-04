@@ -1,0 +1,1 @@
+Actual continuous native player capture; target5fps; frames=36; elapsed=7.049843; recording overhead: do not use for representative timing.

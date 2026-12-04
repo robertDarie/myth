@@ -1,6 +1,10 @@
 ﻿# Development report — 2026-11-21
 
 
+## Landscape HUD safe-area / cutout — 2026-12-04
+
+Presentation-only continuation of the painted HUD: `HudSafeArea` + `--thrones-cutout` insets City/Search/resource chrome, target cards and immersive city panels clear of a simulated left camera island at landscape 16:9 (1280×720) and 20:9 (1600×720). Draw and hit rects share the same geometry; drag and pinch (multitouch or Alt+vertical desktop stand-in) cancel selection/orders; selected GATHER/ATTACK docks in the bottom thumb zone beside City/Kingdom. Evidence: `docs/qa/evidence/hud-safearea-20261204/` (DEVICE.txt + native GameplayQA frames). Launcher: `docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd` → `dist/WindowsHost18080-HudSafeArea`. Host 18080 playtest.sqlite preserved. Commands: `python -X utf8 scripts/run_presentation_contracts.py` (17191); Unity `WindowsPlaytestBuilder.BuildClientOnlyFromCommandLine -thronesClientPackage WindowsHost18080-HudSafeArea`.
+
 ## Phone HUD painted icons + accent props — 2026-12-04
 
 Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Search/March/Recall emblems for phone-scale (720x1280) chips; Reference HUD strip uses those four ordinary resources (Aether stays in +). Restored sparse WheatSheafStack / TimberFencePost / ClayAmphoraStack map placements from 553dde7a using existing models. No reward, cost, claim, fog, route, schema or numerical change.

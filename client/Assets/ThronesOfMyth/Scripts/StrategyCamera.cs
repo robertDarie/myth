@@ -13,12 +13,15 @@ namespace ThronesOfMyth
         private bool dragging;
         private readonly MapPointerGesture leftPointer=new MapPointerGesture();
         private float wantedZoom=14;
+        private float pinchSpan=-1;
         private Rect bounds=new Rect(0,0,ReleaseVersion.WorldSize,ReleaseVersion.WorldSize);
         private static readonly Vector3 Offset=new Vector3(0,42,-30);
         public Rect MapBounds => bounds;
         public Vector3 FocusPoint => focus;
         public float MaximumZoom {get;private set;}
         public float MinimumZoom => Mathf.Min(3,MaximumZoom);
+        // True while a pan or pinch is in progress so UI selection must not fire on release.
+        public bool GestureActive => dragging||leftPointer.Dragging||leftPointer.Pinched||pinchSpan>0;
         private void Awake(){Initialize();}
         public void Initialize()
         {
@@ -65,10 +68,11 @@ namespace ThronesOfMyth
         private void Update()
         {
             bool blocked=blockInput||(inputBlocked?.Invoke()??false);
-            if(blocked){dragging=false;leftPointer.Cancel();return;}
+            if(blocked){dragging=false;pinchSpan=-1;leftPointer.Cancel();return;}
             var keys=new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
             wantedFocus+=Vector3.ClampMagnitude(keys,1)*view.orthographicSize*.8f*Time.unscaledDeltaTime;
             Scroll(Input.mouseScrollDelta.y,view.ScreenToViewportPoint(Input.mousePosition));
+            if(HandlePinch()){dragging=false;return;}
             if(Input.GetMouseButtonDown(0)){leftPointer.Down(Input.mousePosition.x,Input.mousePosition.y);previousMouse=Input.mousePosition;}
             bool leftDrag=Input.GetMouseButton(0)&&leftPointer.Move(Input.mousePosition.x,Input.mousePosition.y,6*ReferenceHudLayout.Scale(Screen.width,Screen.height));
             if(Input.GetMouseButtonUp(0))leftPointer.Up();
@@ -81,6 +85,36 @@ namespace ThronesOfMyth
                 if(CameraFootprint.GroundPoint(view,previous,out var a)&&CameraFootprint.GroundPoint(view,current,out var b))wantedFocus+=a-b;
                 previousMouse=Input.mousePosition;
             }
+        }
+        private bool HandlePinch()
+        {
+            // Real multitouch pinch.
+            if(Input.touchCount>=2)
+            {
+                var a=Input.GetTouch(0).position;var b=Input.GetTouch(1).position;
+                float span=Vector2.Distance(a,b);
+                var mid=(a+b)*.5f;
+                if(pinchSpan>0)
+                {
+                    float delta=(span-pinchSpan)/Mathf.Max(80f,Screen.dpi>0?Screen.dpi*.35f:120f);
+                    if(Mathf.Abs(delta)>.01f)ZoomBy(delta,view.ScreenToViewportPoint(mid));
+                    leftPointer.MarkPinch();
+                }
+                pinchSpan=span;return true;
+            }
+            // Desktop QA stand-in: Alt + vertical drag = pinch zoom (does not select on release).
+            if(Input.GetKey(KeyCode.LeftAlt)||Input.GetKey(KeyCode.RightAlt))
+            {
+                if(Input.GetMouseButtonDown(0)){pinchSpan=Input.mousePosition.y;leftPointer.Down(Input.mousePosition.x,Input.mousePosition.y);leftPointer.MarkPinch();previousMouse=Input.mousePosition;}
+                if(Input.GetMouseButton(0)&&pinchSpan>=0)
+                {
+                    float delta=(Input.mousePosition.y-pinchSpan)/Mathf.Max(90f,Screen.height*.12f);
+                    if(Mathf.Abs(delta)>.01f){ZoomBy(delta,view.ScreenToViewportPoint(Input.mousePosition));pinchSpan=Input.mousePosition.y;}
+                    leftPointer.MarkPinch();previousMouse=Input.mousePosition;return true;
+                }
+                if(Input.GetMouseButtonUp(0)){leftPointer.MarkPinch();leftPointer.Up();pinchSpan=-1;return true;}
+            }
+            pinchSpan=-1;return false;
         }
         private void LateUpdate(){ConstrainNow(false);}
         public void ConstrainNow(bool immediate=false,float deltaSeconds=-1)

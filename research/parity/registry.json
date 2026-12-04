@@ -31,6 +31,23 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/HudSafeArea.cs",
+        "client/Assets/ThronesOfMyth/Scripts/ReferenceHudLayout.cs",
+        "client/Assets/ThronesOfMyth/Scripts/MapPointerGesture.cs",
+        "client/Assets/ThronesOfMyth/Scripts/StrategyCamera.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceMarch.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
+        "tests/PresentationContracts/ReferenceHudContracts.cs",
+        "docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd"
+      ],
+      "reason": "2026-12-04 landscape HUD safe-area / cutout presentation: inset City/Search/resource chrome and target cards clear of simulated camera cutouts at 16:9 and 20:9; match draw vs hit rects; pinch/drag cancel selection; thumb-reach GATHER/ATTACK. No reward, cost, claim, fog, route, schema or numerical balance change."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythInterfaceTheme.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",

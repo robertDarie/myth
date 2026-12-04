@@ -75,9 +75,10 @@ namespace ThronesOfMyth
         }
         private void DrawImmersiveCity()
         {
-            theme.OneLine(new Rect(18,106,ViewWidth-CitySideWidth-50,30),me.name+" · "+me.ageName,theme.Heading);
-            if(theme.Button(new Rect(ViewWidth-CitySideWidth-18,106,CitySideWidth,32),"Return to kingdom [C / Esc]",true)){ExitCity();return;}
-            var detail=new Rect(ViewWidth-CitySideWidth-18,154,CitySideWidth,ViewHeight-292);theme.Panel(detail,false,true);
+            float top=SafeT+106,right=ViewWidth-SafeR-CitySideWidth-18;
+            theme.OneLine(new Rect(SafeL+18,top,right-(SafeL+18)-8,30),me.name+" · "+me.ageName,theme.Heading);
+            if(theme.Button(new Rect(right,top,CitySideWidth,32),"Return to kingdom [C / Esc]",true)){ExitCity();return;}
+            var detail=new Rect(right,top+48,CitySideWidth,ViewHeight-SafeT-SafeB-292);theme.Panel(detail,false,true);
             GUILayout.BeginArea(new Rect(detail.x+14,detail.y+12,detail.width-28,detail.height-24));contentScroll=GUILayout.BeginScrollView(contentScroll);
             var cue=Opening;if(OpeningPanelGuide){GUILayout.Label(cue!=null?"FIRST STEPS · "+cue.Number+" / 8":"FIRST STEPS COMPLETE",theme.Eyebrow);GUILayout.Label(cue?.Title??NextTask(CurrentChapter)?.title??"Continue your chronicle",theme.Heading);GUILayout.Label(OpeningHint(cue),theme.Small);if(theme.Action(OpeningAction(cue),!processing,"Sending your order…"))ContinueOpeningPanel();GUILayout.Space(12);}
             selectedBuilding=Mathf.Clamp(selectedBuilding,0,me.cityBuildings.Length-1);var selected=me.cityBuildings[selectedBuilding];
