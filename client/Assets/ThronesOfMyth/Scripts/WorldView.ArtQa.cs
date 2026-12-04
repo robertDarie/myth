@@ -73,12 +73,12 @@ namespace ThronesOfMyth
                 log.AppendLine("MARKER " + marker.kind + " " + marker.id + " at=" + marker.transform.position.ToString("R"));
                 foreach (var renderer in marker.GetComponentsInChildren<MeshRenderer>())
                 {
-                    log.AppendLine("renderer=" + renderer.name + " id=" + renderer.GetInstanceID() + " bounds=" + renderer.bounds + " matrix=" + renderer.localToWorldMatrix);
+                    log.AppendLine("renderer=" + renderer.name + " bounds=" + renderer.bounds + " matrix=" + renderer.localToWorldMatrix);
                     var filter = renderer.GetComponent<MeshFilter>();
                     var mesh = filter == null ? null : filter.sharedMesh;
                     if (mesh != null)
                     {
-                        log.AppendLine("mesh=" + mesh.name + " id=" + mesh.GetInstanceID() + " vertices=" + mesh.vertexCount + " submeshes=" + mesh.subMeshCount + " readable=" + mesh.isReadable);
+                        log.AppendLine("mesh=" + mesh.name + " vertices=" + mesh.vertexCount + " submeshes=" + mesh.subMeshCount + " readable=" + mesh.isReadable);
                         if (mesh.isReadable)
                         {
                             var uv = mesh.uv; var min = Vector2.positiveInfinity; var max = Vector2.negativeInfinity;
@@ -89,9 +89,9 @@ namespace ThronesOfMyth
                     foreach (var material in renderer.sharedMaterials)
                     {
                         if (material == null) continue;
-                        log.AppendLine("material=" + material.name + " id=" + material.GetInstanceID() + " shader=" + material.shader.name + " keywords=" + string.Join(",", material.shaderKeywords));
+                        log.AppendLine("material=" + material.name + " shader=" + material.shader.name + " keywords=" + string.Join(",", material.shaderKeywords));
                         foreach (string property in new[] { "_MainTex", "_BumpMap", "_MetallicGlossMap", "_DetailAlbedoMap" })
-                            if (material.HasProperty(property)) { var texture = material.GetTexture(property); log.AppendLine(property + "=" + (texture == null ? "null" : texture.name + " id=" + texture.GetInstanceID()) + " offset=" + material.GetTextureOffset(property).ToString("R") + " scale=" + material.GetTextureScale(property).ToString("R")); }
+                            if (material.HasProperty(property)) { var texture = material.GetTexture(property); log.AppendLine(property + "=" + (texture == null ? "null" : texture.name) + " offset=" + material.GetTextureOffset(property).ToString("R") + " scale=" + material.GetTextureScale(property).ToString("R")); }
                         var block = new MaterialPropertyBlock(); renderer.GetPropertyBlock(block);
                         log.AppendLine("rendererPropertyBlockEmpty=" + block.isEmpty);
                     }

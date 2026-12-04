@@ -10,6 +10,7 @@ namespace ThronesOfMyth
         private readonly Dictionary<(int,Color,bool,TextAnchor),GUIStyle> referenceTextStyles=new Dictionary<(int,Color,bool,TextAnchor),GUIStyle>();
         private GUIStyle ReferenceText(int size,Color color,bool bold=false,TextAnchor align=TextAnchor.MiddleLeft)
         {var key=(size,color,bold,align);if(referenceTextStyles.TryGetValue(key,out var cached))return cached;var s=new GUIStyle(theme.Body){fontSize=size,fontStyle=bold?FontStyle.Bold:FontStyle.Normal,alignment=align,padding=new RectOffset(0,0,0,0),wordWrap=true};s.normal.textColor=color;referenceTextStyles[key]=s;return s;}
+        private string FitRef(string text,float width,GUIStyle style)=>TextElision.Fit(text??"",width,s=>style.CalcSize(new GUIContent(s)).x);
         private GUIStyle referencePaperStyle,referenceBlueStyle,referenceGoldStyle;
         private void DisposeReferenceHud(){foreach(var s in new[]{referencePaperStyle,referenceBlueStyle,referenceGoldStyle})if(s?.normal.background!=null)Destroy(s.normal.background);referenceTextStyles.Clear();}
         private GUIStyle ReferenceSkin(Color top,Color bottom,Color edge)
@@ -66,7 +67,7 @@ namespace ThronesOfMyth
             }
             if(referenceSearchOpen&&(ReferenceSearchCardRect.Contains(p)||ReferenceSearchTray.Contains(p)||ReferenceSearchBack.Contains(p)))return true;
             if(ReferenceSwitch.Contains(p)||ReferenceSearch.Contains(p)||ReferenceMenu.Contains(p)||ReferenceMail.Contains(p))return true;
-            if(ReferenceTarget&&ReferenceThumbAction.Contains(p))return true;
+            if(ReferenceThumbAction.Contains(p)&&(ReferenceTarget||(ActiveArmy!=null&&ActiveArmy.deployed)))return true;
             if(new Rect(SafeL+8,SafeT,275,102).Contains(p)||new Rect(ViewWidth-SafeR-380,SafeT,380,80).Contains(p)||new Rect(ViewWidth-SafeR-156,SafeT+80,156,185).Contains(p))return true;
             if((referenceQuests&&new Rect(SafeL+10,SafeT+204,192,250).Contains(p))||new Rect(SafeL+10,SafeT+130,190,73).Contains(p))return true;
             if(ReferenceChatBar.Contains(p))return true;
@@ -86,7 +87,7 @@ namespace ThronesOfMyth
             var power=new Rect(l+93,t+3,171,38);MythInterfaceTheme.Fill(power,new Color(.88f,.87f,.80f,.94f));theme.Icon(new Rect(l+98,t+12,23,23),"camp",new Color(.45f,.44f,.38f));
             GUI.Label(new Rect(l+126,t+4,125,34),(me.powerBreakdown?.total??0).ToString("N0"),ReferenceText(23,new Color(.24f,.24f,.19f),true,TextAnchor.MiddleCenter));
             if(GUI.Button(new Rect(l+8,t,256,78),GUIContent.none,GUIStyle.none))OpenInterface(InterfacePage.Marches);
-            GUI.Label(new Rect(l+99,t+47,190,28),me.name,ReferenceText(14,Color.white,true));
+            var nameStyle=ReferenceText(14,Color.white,true);GUI.Label(new Rect(l+99,t+47,190,28),FitRef(me.name,190,nameStyle),nameStyle);
             theme.Hint(new Rect(l+8,t,256,100),me.name+" · "+me.ageName+" · Citadel "+me.cityLevel);
             // RoK-style ordinary resource strip: Food, Wood, Stone, Gold. Aether stays in the + panel.
             string[] ids={"food","wood","stone","gold"};float[] widths={104,104,104,104};float x=ViewWidth-r-452;
@@ -125,7 +126,9 @@ namespace ThronesOfMyth
             if(ReferenceRound(new Rect(ViewWidth-SafeR-75,SafeT+83,62,62),"chronicle","Activities"))OpenActivity();
             if(ReferenceRound(new Rect(ViewWidth-SafeR-80,SafeT+181,64,64),"scoutcamp","Scouting"))OpenInterface(InterfacePage.Exploration);
             var chat=ReferenceChatBar;MythInterfaceTheme.Fill(chat,new Color(.04f,.07f,.02f,.64f));
-            theme.Icon(new Rect(chat.x+13,chat.y+18,34,32),"chronicle",Color.white);GUI.Label(new Rect(chat.x+63,chat.y+7,chat.width-70,66),kingdomName+" · "+me.name+"\n"+(string.IsNullOrEmpty(status)?"The fallen kingdoms await.":status),ReferenceText(13,Color.white));
+            theme.Icon(new Rect(chat.x+13,chat.y+18,34,32),"chronicle",Color.white);
+            var chatStyle=ReferenceText(13,Color.white);float chatW=chat.width-70;
+            GUI.Label(new Rect(chat.x+63,chat.y+7,chatW,66),FitRef(kingdomName+" · "+me.name,chatW,chatStyle)+"\n"+(string.IsNullOrEmpty(status)?"The fallen kingdoms await.":status),chatStyle);
             if(GUI.Button(chat,GUIContent.none,GUIStyle.none))OpenInterface(InterfacePage.Chat);
             if(referenceMenu){var r=new Rect(ViewWidth-SafeR-405,ViewHeight-SafeB-432,390,327);ReferencePaper(r);var pages=new[]{InterfacePage.Heroes,InterfacePage.Marches,InterfacePage.Campaign,InterfacePage.Training,InterfacePage.Inventory,InterfacePage.Alliance,InterfacePage.Research,InterfacePage.Exploration,InterfacePage.Reports,InterfacePage.Activity,InterfacePage.Kingdom,InterfacePage.Settings,InterfacePage.Temple,InterfacePage.Forge,InterfacePage.Menu};for(int i=0;i<pages.Length;i++){var b=new Rect(r.x+10+(i%3)*126,r.y+10+(i/3)*62,119,53);if(ReferenceButton(b,GameNavigation.Title(pages[i]),false,true,14)){referenceMenu=false;OpenInterface(pages[i]);}}}
             if(referenceMenu){
@@ -140,17 +143,30 @@ namespace ThronesOfMyth
             }
             if(pendingFindReachable!=null){var b=new Rect(SafeL+216,ViewHeight-SafeB-129,210,35);if(ReferenceButton(b,guideReachableBusy?"CHECKING…":"FIND REACHABLE",false,!processing&&!guideReachableBusy)){referenceMapList=false;GuideObjective(pendingFindReachable);}}
             if(referenceSearchOpen)DrawReferenceSearch();
-            var own=OwnMarches();for(int i=0;i<own.Count;i++){var a=own[i];var r=new Rect(ViewWidth-SafeR-80,SafeT+263+i*73,68,68);if(ReferenceRound(r,"army",a.name+" · "+a.state,a.id==activeMarchId)){activeMarchId=a.id;FocusGameplay(a.x,a.z);}if(a.deployed)GUI.Label(new Rect(r.x-57,r.y+47,125,21),a.state,ReferenceText(11,Color.white,true,TextAnchor.MiddleRight));}
+            var own=OwnMarches();for(int i=0;i<own.Count;i++){var a=own[i];var label=ArmyPresentationState.Label(a);var r=new Rect(ViewWidth-SafeR-80,SafeT+263+i*73,68,68);if(ReferenceRound(r,"army",a.name+" · "+label+" · "+MarchCopy.FieldTroops(a.troops),a.id==activeMarchId)){activeMarchId=a.id;FocusGameplay(a.x,a.z);}if(a.deployed)GUI.Label(new Rect(r.x-57,r.y+47,125,21),label,ReferenceText(11,Color.white,true,TextAnchor.MiddleRight));}
         }
+        private static int CargoTotal(ArmyData army)=>army?.cargo==null?0:army.cargo.food+army.cargo.wood+army.cargo.stone+army.cargo.gold+army.cargo.mana;
         private void DrawReferenceThumbAction()
         {
-            if(!ReferenceTarget||referenceDispatch!=0)return;
+            if(referenceDispatch!=0)return;
+            var army=ActiveArmy;
+            if(army!=null&&army.deployed&&army.state=="Returning")
+            {
+                ReferenceButton(ReferenceThumbAction,"RETURNING",false,false,18);
+                return;
+            }
+            bool recallReady=army!=null&&army.deployed&&!processing&&pendingOrder==null&&(ArmyPresentationState.IsGathering(army)||CargoTotal(army)>0||(army.state=="Idle"&&army.recovery<=0));
+            if(recallReady&&(ArmyPresentationState.IsGathering(army)||CargoTotal(army)>0||!ReferenceTarget))
+            {
+                if(ReferenceButton(ReferenceThumbAction,"RECALL",true,true,20))Send(new GameCommand{type="return",marchId=army.id});
+                return;
+            }
+            if(!ReferenceTarget)return;
             var camp=Array.Find(world?.camps??System.Array.Empty<CampData>(),c=>c.id==selectedId);
             var node=Array.Find(world?.nodes??System.Array.Empty<NodeData>(),n=>n.id==selectedId);
             if(camp==null&&node==null)return;
             bool live=camp!=null?camp.health>0&&string.IsNullOrEmpty(camp.lockedReason):node.remaining>0;
-            var r=ReferenceThumbAction;
-            if(ReferenceButton(r,camp!=null?"ATTACK":"GATHER",true,live&&!processing,20))ReferenceOpenDispatch(camp!=null?"attack":"gather",selectedId);
+            if(ReferenceButton(ReferenceThumbAction,camp!=null?"ATTACK":"GATHER",true,live&&!processing,20))ReferenceOpenDispatch(camp!=null?"attack":"gather",selectedId);
         }
         private bool referenceMapList;
         private int referenceSearchCategory;

@@ -59,6 +59,7 @@ namespace ThronesOfMyth
             StartCoroutine(PreloadPresentation());
             InitializeInterface();
             playerName = PlayerPrefs.GetString("ThronesOfMyth.name", "Commander");
+            ArmFormMarchCapture();
             StartCoroutine(LoadKingdoms());
             map = gameObject.AddComponent<WorldView>();
             map.occluded = point => InterfaceBlocksPoint(new Vector3(point.x, Screen.height - point.y, 0));
@@ -76,6 +77,8 @@ namespace ThronesOfMyth
             TickCityExperience();
             if(map!=null)map.hoveredId="";
             if (cameraControl != null) cameraControl.blockInput = string.IsNullOrEmpty(token) || cityExperience.BlocksWorld || PointerOverUI();
+            TickFormMarchCaptureJoin();
+            if (formMarchCaptureArmed && me != null && !LoadingActive && !string.IsNullOrEmpty(token)) StartCoroutine(RunFormMarchCapture());
             if (me == null || LoadingActive) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { worldPointer.Cancel();CancelScoutAim(); CloseInterface(); return; }
             if (HandleCityKeys()) return;
@@ -136,7 +139,7 @@ namespace ThronesOfMyth
         private void OnGUI() => RenderStrategyInterface();
         private void DrawArmy()
         {
-            GUILayout.Label(me.ageName + " · " + world.armies.Length + " armies in kingdom", sectionStyle);
+            GUILayout.Label(MarchCopy.MarchesPage(me.ageName, me.activeMarches, me.marchSlots), sectionStyle);
             foreach (var march in OwnMarches())
             {
                 if (march.ownerId != playerId) continue;

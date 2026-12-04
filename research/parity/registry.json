@@ -31,6 +31,26 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/MarchCopy.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceMarch.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Formation.cs",
+        "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.ArtQa.cs",
+        "client/Assets/ThronesOfMyth/Scripts/FormMarchCapture.cs",
+        "tests/PresentationContracts/ReferenceHudContracts.cs",
+        "tests/PresentationContracts/PresentationContracts.csproj",
+        "scripts/form_march_recall_playtest.mjs",
+        "docs/qa/evidence/form-march-recall-20261204/README.md",
+        "docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Form March Recall.cmd"
+      ],
+      "reason": "2026-12-04 Form March / Recall presentation: clarify server activeMarches/marchSlots vs selected/field troops (0/N marches deployed can coexist with troops selected); rename New Troops→Form March and MARCH→SEND; elide long player/commander names; thumb RECALL/RETURNING. WorldView.ArtQa drops obsolete GetInstanceID dump ids so Unity 6000.6 can compile the client package. No reward, cost, claim, fog, route, schema or numerical balance change."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/HudSafeArea.cs",
         "client/Assets/ThronesOfMyth/Scripts/ReferenceHudLayout.cs",
         "client/Assets/ThronesOfMyth/Scripts/MapPointerGesture.cs",

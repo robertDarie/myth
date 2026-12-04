@@ -16,5 +16,10 @@ static class ReferenceHudContracts
  var guide=new FirstSessionGuide();var city=new ArmyData{numericVersion=1,cityLevel=1,journeyCampaign=new JourneyCampaign()};var shell=new ArmyData{commanderId="",troops=0,health=0,maxHealth=100};Check(guide.Next(city,shell).Title=="Discover your city","A dissolved empty shell must not conceal the first real tutorial action with recovery advice");guide.CityViewed=true;Check(guide.Next(city,shell).Guide=="heroes","Inspecting the city continues to the real Captain screen");
  var pointer=new MapPointerGesture();pointer.Down(10,10);pointer.Move(12,13,6);Check(pointer.Up(),"Small pointer jitter still selects the target");pointer.Down(10,10);pointer.Move(30,10,6);Check(!pointer.Up(),"Dragging the map must never select or order a march");Check(!pointer.Up(),"A release cannot replay an earlier click");pointer.Down(10,10);pointer.Cancel();Check(!pointer.Up(),"Closing a panel cancels a held selection");
  pointer.Down(40,40);pointer.MarkPinch();Check(!pointer.Up(),"A pinch must never select a resource or issue an order");
+ Check(MarchCopy.Deployed(0,2)=="0/2 marches deployed","Deployed slots use server activeMarches/marchSlots");
+ Check(MarchCopy.Selected(1000)=="1,000 troops selected","Selected troops stay a separate count from deployed marches");
+ Check(MarchCopy.FormationSubtitle(0,2,1000).Contains("0/2 marches deployed")&&MarchCopy.FormationSubtitle(0,2,1000).Contains("1,000 troops selected"),"Formation can truthfully show zero deployed marches with troops selected");
+ Check(MarchCopy.RailHeader(1,2)=="Marches\n1/2 deployed"&&MarchCopy.FieldTroops(900)=="900 troops","Rail header names marches; field buttons name troops");
+ Check(TextElision.Fit("VeryLongCommanderNameForPortrait",12,s=>s.Length)=="VeryLongCom…"&&TextElision.Fit("VeryLongCommanderNameForPortrait",12,s=>s.Length).EndsWith("…"),"Long commander names stay readable with ellipsis");
  Console.WriteLine("Reference HUD contracts: "+n+" passed.");return n;}
 }

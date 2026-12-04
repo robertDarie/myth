@@ -388,7 +388,7 @@ namespace ThronesOfMyth
         {
             var own=OwnMarches();
             var header=U(InterfaceLayout.MarchHeader(ViewWidth));
-            theme.OneLine(header,"MARCHES  "+me.activeMarches+" / "+me.marchSlots,theme.Eyebrow);
+            theme.OneLine(header,MarchCopy.HudHeader(me.activeMarches,me.marchSlots),theme.Eyebrow);
             int rows=VisibleMarchRows;
             for(int i=0;i<rows;i++)
             {

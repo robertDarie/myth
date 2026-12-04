@@ -683,6 +683,22 @@
       ]
     },
     {
+      "name": "Form March copy keeps deployed slots distinct from selected troops",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/run_presentation_contracts.py"
+      ]
+    },
+    {
+      "name": "disposable guest gather recall delivers once and frees Form March",
+      "command": [
+        "node",
+        "scripts/form_march_recall_playtest.mjs"
+      ]
+    },
+    {
       "name": "known kingdom search hides private targets and previews the same military route",
       "command": [
         "node",

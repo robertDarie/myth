@@ -1,0 +1,16 @@
+{
+  "guest": "FormMarchGuest",
+  "selectedWhileZeroDeployed": 20,
+  "marchSlots": 1,
+  "copyWhileForming": {
+    "deployed": "0/1 marches deployed",
+    "selected": "20 troops selected"
+  },
+  "returningObserved": true,
+  "deliveries": 1,
+  "deliveryOutcome": "Delivered",
+  "marchGoneOnArrival": true,
+  "nextDepartureFormAndSend": true,
+  "woodBefore": 150,
+  "woodAfter": 182
+}
