@@ -27,11 +27,10 @@ namespace ThronesOfMyth
             theme.Circle(new Rect(r.x+5,r.y+5,r.width-10,r.height-10),referenceBlue);
             theme.Circle(new Rect(r.x+9,r.y+8,r.width-18,r.height-18),selected?new Color(.08f,.63f,.85f):new Color(.03f,.50f,.71f));
             theme.Circle(new Rect(r.x+r.width*.22f,r.y+r.height*.12f,r.width*.56f,r.height*.19f),new Color(.6f,.93f,1,.20f));
-            if(icon=="menu")for(int i=0;i<3;i++){theme.Circle(new Rect(r.x+r.width*.24f,r.y+r.height*(.30f+i*.17f),6,6),Color.white);MythInterfaceTheme.Fill(new Rect(r.x+r.width*.40f,r.y+r.height*(.30f+i*.17f),r.width*.34f,6),Color.white);}
-            else if(icon=="world"){
-                var c=r.center;float u=r.width/100f;MythInterfaceTheme.Line(new Vector2(c.x-25*u,c.y-24*u),new Vector2(c.x-25*u,c.y+24*u),3*u,Color.white);MythInterfaceTheme.Line(new Vector2(c.x-25*u,c.y-24*u),new Vector2(c.x-8*u,c.y-16*u),3*u,Color.white);MythInterfaceTheme.Line(new Vector2(c.x-8*u,c.y-16*u),new Vector2(c.x+10*u,c.y-24*u),3*u,Color.white);MythInterfaceTheme.Line(new Vector2(c.x+10*u,c.y-24*u),new Vector2(c.x+27*u,c.y-15*u),3*u,Color.white);MythInterfaceTheme.Line(new Vector2(c.x+27*u,c.y-15*u),new Vector2(c.x+27*u,c.y+29*u),3*u,Color.white);for(int i=0;i<3;i++)MythInterfaceTheme.Line(new Vector2(c.x+(-25+i*17)*u,c.y+24*u),new Vector2(c.x+(-8+i*17)*u,c.y+30*u),3*u,Color.white);MythInterfaceTheme.Line(new Vector2(c.x-8*u,c.y-16*u),new Vector2(c.x-8*u,c.y+30*u),3*u,Color.white);theme.Icon(new Rect(c.x,c.y-18*u,24*u,29*u),"scoutcamp",Color.white);}
-            else if(icon=="search"){var a=new Rect(r.x+r.width*.24f,r.y+r.height*.22f,r.width*.40f,r.height*.40f);theme.Circle(a,Color.white);theme.Circle(new Rect(a.x+3,a.y+3,a.width-6,a.height-6),referenceBlue);MythInterfaceTheme.Line(new Vector2(r.x+r.width*.59f,r.y+r.height*.57f),new Vector2(r.x+r.width*.78f,r.y+r.height*.77f),4,Color.white);}
-            else theme.Icon(new Rect(r.x+r.width*.25f,r.y+r.height*.23f,r.width*.50f,r.height*.50f),icon,Color.white);
+            // Painted emblems fill most of the medallion so City/Search/March/Recall stay
+            // recognizable when the physical window is phone-sized.
+            var emblem=new Rect(r.x+r.width*.18f,r.y+r.height*.18f,r.width*.64f,r.height*.64f);
+            if(!theme.PaintedIcon(emblem,icon))theme.Icon(emblem,icon,Color.white);
             theme.Hint(r,hint);return GUI.Button(r,GUIContent.none,GUIStyle.none);
         }
         private void ReferencePaper(Rect r)
@@ -79,8 +78,9 @@ namespace ThronesOfMyth
             if(GUI.Button(new Rect(8,0,256,78),GUIContent.none,GUIStyle.none))OpenInterface(InterfacePage.Marches);
             GUI.Label(new Rect(99,47,190,28),me.name,ReferenceText(14,Color.white,true));
             theme.Hint(new Rect(8,0,256,100),me.name+" · "+me.ageName+" · Citadel "+me.cityLevel);
-            string[] ids={"food","wood","aether"};float[] widths={110,122,98};float x=ViewWidth-374;
-            for(int i=0;i<3;i++){var r=new Rect(x,0,widths[i]-4,38);MythInterfaceTheme.Fill(r,new Color(.13f,.19f,.10f,.8f));theme.Icon(new Rect(x+3,4,27,28),ids[i],i==2?new Color(.98f,.30f,.38f):new Color(.98f,.88f,.36f));GUI.Label(new Rect(x+33,0,r.width-35,38),ShortNumber(ResourceValue(ids[i])),ReferenceText(18,Color.white));theme.Hint(r,ResourceValue(ids[i])+" "+ids[i]);if(GUI.Button(r,GUIContent.none,GUIStyle.none))OpenInterface(i==2?InterfacePage.Temple:InterfacePage.Inventory);x+=widths[i];}
+            // RoK-style ordinary resource strip: Food, Wood, Stone, Gold. Aether stays in the + panel.
+            string[] ids={"food","wood","stone","gold"};float[] widths={104,104,104,104};float x=ViewWidth-452;
+            for(int i=0;i<4;i++){var r=new Rect(x,0,widths[i]-4,40);MythInterfaceTheme.Fill(r,new Color(.13f,.19f,.10f,.8f));if(!theme.PaintedIcon(new Rect(x+2,3,34,34),ids[i]))theme.Icon(new Rect(x+2,3,34,34),ids[i],new Color(.98f,.88f,.36f));GUI.Label(new Rect(x+38,0,r.width-40,40),ShortNumber(ResourceValue(ids[i])),ReferenceText(18,Color.white));theme.Hint(r,ResourceValue(ids[i])+" "+ids[i]);if(GUI.Button(r,GUIContent.none,GUIStyle.none))OpenInterface(InterfacePage.Inventory);x+=widths[i];}
             if(ReferenceButton(new Rect(ViewWidth-35,6,29,29),"+"))referenceResources=!referenceResources;
             GUI.Label(new Rect(ViewWidth-240,46,230,25),me.ageName,ReferenceText(17,Color.black,true,TextAnchor.MiddleRight));
             if(referenceResources){var r=new Rect(ViewWidth-380,43,370,180);ReferencePaper(r);for(int i=0;i<resourceIds.Length;i++){theme.Icon(new Rect(r.x+12,r.y+8+i*23,18,18),resourceIds[i],referenceBlue);GUI.Label(new Rect(r.x+42,r.y+5+i*23,310,24),resourceNames[i]+"   "+ResourceValue(resourceIds[i]).ToString("N0"),ReferenceText(14,new Color(.23f,.28f,.22f)));}}

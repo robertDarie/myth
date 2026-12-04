@@ -1,4 +1,17 @@
-# Development report — 2026-11-21
+﻿# Development report — 2026-11-21
+
+
+## Phone HUD painted icons + accent props — 2026-12-04
+
+Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Search/March/Recall emblems for phone-scale (720x1280) chips; Reference HUD strip uses those four ordinary resources (Aether stays in +). Restored sparse WheatSheafStack / TimberFencePost / ClayAmphoraStack map placements from 553dde7a using existing models. No reward, cost, claim, fog, route, schema or numerical change.
+
+Native Existing Host 18080 (playtest.sqlite, not wiped): City ↔ Kingdom, Frontier Fields gather card, New Troops with Frontier Captain portrait. PlaytestHerald reserveUnits empty so cargo Recall was not completed. Evidence: docs/qa/evidence/hud-icons-20261204/. Launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd → dist/WindowsHost18080-HudIcons.
+
+## Opt-in normal Citadel level 6 — 2026-12-04
+
+Owner-approved Task7 compatibility: existing cities (including PlaytestHerald) remain on their exact legacy five-level progression; no conversion, repricing, grants or paid-job rewrite. Only new cities founded with operator THRONES_CITADEL_PLAYTEST=1 use the new persisted profile. Myth founding/level1–5 economy and construction-speed rules retained; ages start1/4/10/16/21, base marches1/5/11/17/22. New upgradeable City Wall1–5 plus scoutcamp5 gate Citadel6:36300food/36300wood/12000stone/0gold,7200base seconds. Further upgrades and general rollout remain gated.
+
+Real normal index.mjs proof used a copy of the progressed save on port8127:79paid preparation commands; missing prerequisite400/no debit; exact accepted quote; duplicate400/no debit; paid-job process restart; completed level6/Oaths/two base marches; another restart preserved results. Original source SHA256 unchanged. Preparation and7201s outage used explicitly accelerated production clocks, not observed2hour real time. Three new deterministic tests and39focused legacy/storage/kingdom regressions passed before full publication checks. Native UI/rendering/input NOT TESTED. Evidence/limitations: research/parity/features/normal-citadel-playtest.md and docs/qa/evidence/citadel-playtest-20261204/results.json.
 
 ## Overnight Meshy PBR polish + gallery — 2026-12-01
 
@@ -221,6 +234,13 @@ Native play used the default interface preference of 1. A 1280×720 window (clie
 
 # Development report — 2026-11-20
 
+
+## Phone HUD painted icons + accent props — 2026-12-04
+
+Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Search/March/Recall emblems for phone-scale (720x1280) chips; Reference HUD strip uses those four ordinary resources (Aether stays in +). Restored sparse WheatSheafStack / TimberFencePost / ClayAmphoraStack map placements from 553dde7a using existing models. No reward, cost, claim, fog, route, schema or numerical change.
+
+Native Existing Host 18080 (playtest.sqlite, not wiped): City ↔ Kingdom, Frontier Fields gather card, New Troops with Frontier Captain portrait. PlaytestHerald reserveUnits empty so cargo Recall was not completed. Evidence: docs/qa/evidence/hud-icons-20261204/. Launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd → dist/WindowsHost18080-HudIcons.
+
 ## QA-01 — native Windows playtest
 
 The packaged Windows client from `0b7e102` joined an isolated kingdom, collected founding supplies, used one food pack, and queued one infantry batch without a second spend. Siege training stayed refused. Two clients created two cities. A fight and a hospital treatment were not completed, so those paths stay unproven. Details are in `docs/qa/QA01_NATIVE_GAMEPLAY_REPORT.md`. No gameplay rule changed.
@@ -230,6 +250,13 @@ The packaged Windows client from `0b7e102` joined an isolated kingdom, collected
 A defeat still moves the existing quarter of each class into the House of Renewal. The soldiers who stay with the commander are reported as light wounds, and permanent losses stay at zero because no verified death rule exists. A repeated treatment request does not heal twice. Schema stays 28. Native clicks were not run.
 
 # Development report — 2026-11-20
+
+
+## Phone HUD painted icons + accent props — 2026-12-04
+
+Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Search/March/Recall emblems for phone-scale (720x1280) chips; Reference HUD strip uses those four ordinary resources (Aether stays in +). Restored sparse WheatSheafStack / TimberFencePost / ClayAmphoraStack map placements from 553dde7a using existing models. No reward, cost, claim, fog, route, schema or numerical change.
+
+Native Existing Host 18080 (playtest.sqlite, not wiped): City ↔ Kingdom, Frontier Fields gather card, New Troops with Frontier Captain portrait. PlaytestHerald reserveUnits empty so cargo Recall was not completed. Evidence: docs/qa/evidence/hud-icons-20261204/. Launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd → dist/WindowsHost18080-HudIcons.
 
 ## Phase 3 — inventory order receipts
 
@@ -253,6 +280,13 @@ A repeated completion id no longer adds a second daily or alliance credit. Chest
 
 # Development report — 2026-11-19
 
+
+## Phone HUD painted icons + accent props — 2026-12-04
+
+Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Search/March/Recall emblems for phone-scale (720x1280) chips; Reference HUD strip uses those four ordinary resources (Aether stays in +). Restored sparse WheatSheafStack / TimberFencePost / ClayAmphoraStack map placements from 553dde7a using existing models. No reward, cost, claim, fog, route, schema or numerical change.
+
+Native Existing Host 18080 (playtest.sqlite, not wiped): City ↔ Kingdom, Frontier Fields gather card, New Troops with Frontier Captain portrait. PlaytestHerald reserveUnits empty so cargo Recall was not completed. Evidence: docs/qa/evidence/hud-icons-20261204/. Launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd → dist/WindowsHost18080-HudIcons.
+
 ## Cursor overnight 5 — kingdom search and march preview
 
 `node --test server/kingdom-play.test.mjs` passed. A cross-province military preview is denied without changing the save, while the scout preview still uses the physical route. An authenticated GET cannot start a march. The world list does not add hidden targets. Native UI remains NOT TESTED.
@@ -271,11 +305,25 @@ Players can search an unlocked Forsaken level from the world HUD. The result is 
 
 # Development report — 2026-11-19
 
+
+## Phone HUD painted icons + accent props — 2026-12-04
+
+Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Search/March/Recall emblems for phone-scale (720x1280) chips; Reference HUD strip uses those four ordinary resources (Aether stays in +). Restored sparse WheatSheafStack / TimberFencePost / ClayAmphoraStack map placements from 553dde7a using existing models. No reward, cost, claim, fog, route, schema or numerical change.
+
+Native Existing Host 18080 (playtest.sqlite, not wiped): City ↔ Kingdom, Frontier Fields gather card, New Troops with Frontier Captain portrait. PlaytestHerald reserveUnits empty so cargo Recall was not completed. Evidence: docs/qa/evidence/hud-icons-20261204/. Launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd → dist/WindowsHost18080-HudIcons.
+
 ## Cursor overnight 1 — scouting, fog and discovery
 
 Automatic scouts now leave the local ring and continue to the nearest fog cell that a physical corridor can reach. A fresh Greek city explored 4096/4096 cells in 4316 ticks (1079 simulated seconds, about 5.9 wall seconds) using `scout-auto` and `World.tick` only. Restart preserved 4096. Locked passes still reject armies. Settlement and cave claims fail on the second request after reload. A second city does not receive the scout report or explored list. Local scout speeds and slot counts were not changed. rokstats Scout Camp page fetched 2026-11-19 shows 25 cost levels and no scout speed or capacity; Fandom Scouting returned 403. Native client controls were adjusted and not played. `node --test server/exploration-coverage.test.mjs` passed. Remote publication was intentionally not run.
 
 # Development report — 2026-11-16
+
+
+## Phone HUD painted icons + accent props — 2026-12-04
+
+Presentation-only: MythHudIcons paints Food/Wood/Stone/Gold and City/Kingdom/Search/March/Recall emblems for phone-scale (720x1280) chips; Reference HUD strip uses those four ordinary resources (Aether stays in +). Restored sparse WheatSheafStack / TimberFencePost / ClayAmphoraStack map placements from 553dde7a using existing models. No reward, cost, claim, fog, route, schema or numerical change.
+
+Native Existing Host 18080 (playtest.sqlite, not wiped): City ↔ Kingdom, Frontier Fields gather card, New Troops with Frontier Captain portrait. PlaytestHerald reserveUnits empty so cargo Recall was not completed. Evidence: docs/qa/evidence/hud-icons-20261204/. Launcher: docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd → dist/WindowsHost18080-HudIcons.
 
 ## Task7 official reference follow-up and traceability repair
 
@@ -448,3 +496,4 @@ Combined native closure: actual Greek city, Forsaken victory50AP100XP, private i
 ## Native visual polish — 2026-11-27
 
 Played and iterated in the native Windows QA player using existing staged assets and original fallback art. Corrected candidate scale/planting, excessive foliage, mobile shelter presentation, opaque resource readability, civic consistency, construction visibility, labels and duplicate reach rings. Zero Meshy credits. Windows acceptance and explicit remaining Linux/driver limits: docs/qa/VISUAL_POLISH_2026-11-27.md.
+

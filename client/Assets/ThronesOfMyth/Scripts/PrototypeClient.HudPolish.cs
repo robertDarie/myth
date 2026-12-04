@@ -26,10 +26,18 @@ namespace ThronesOfMyth
         private void DrawMarchOrders()
         {
             var a=ActiveArmy;if(a==null||!a.deployed)return;var r=MarchOrdersRect;theme.Panel(r,false,true);
-            theme.Text(new Rect(r.x+8,r.y+4,r.width-142,38),marchStatus.Status(a),theme.Small);
+            theme.Text(new Rect(r.x+8,r.y+4,r.width-168,38),marchStatus.Status(a),theme.Small);
             bool ready=!processing&&pendingOrder==null;
-            if(theme.Button(new Rect(r.xMax-132,r.y+7,60,32),"Stop",false,ready&&a.hasOrder&&string.IsNullOrEmpty(a.assignmentKind),"Use Recall to leave an alliance assignment."))Send(new GameCommand{type="stop",marchId=a.id});
-            if(theme.Button(new Rect(r.xMax-68,r.y+7,60,32),"Recall",false,ready))Send(new GameCommand{type="return",marchId=a.id});
+            // Painted March/Recall medallions match the City/Search chips and stay legible at phone size.
+            var stop=new Rect(r.xMax-150,r.y+2,52,52);var recall=new Rect(r.xMax-88,r.y+2,52,52);
+            if(ready&&a.hasOrder&&string.IsNullOrEmpty(a.assignmentKind))
+            {
+                theme.Circle(stop,MythInterfaceTheme.Gold);theme.PaintedIcon(new Rect(stop.x+8,stop.y+8,36,36),"march");theme.Hint(stop,"Stop the current order");
+                if(GUI.Button(stop,GUIContent.none,GUIStyle.none))Send(new GameCommand{type="stop",marchId=a.id});
+            }
+            else theme.Button(new Rect(r.xMax-150,r.y+10,52,32),"Stop",false,false,"Use Recall to leave an alliance assignment.");
+            theme.Circle(recall,MythInterfaceTheme.Gold);theme.PaintedIcon(new Rect(recall.x+8,recall.y+8,36,36),"recall");theme.Hint(recall,"Recall · deliver cargo and free the march slot");
+            var old=GUI.enabled;GUI.enabled=old&&ready;if(GUI.Button(recall,GUIContent.none,GUIStyle.none)&&ready)Send(new GameCommand{type="return",marchId=a.id});GUI.enabled=old;
         }
         private void FocusGameplay(float x,float z,float zoom=10)
         {cameraControl?.SetView(new Vector3(x,0,z),zoom);ShowKingdomForTarget();}

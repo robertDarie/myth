@@ -123,8 +123,49 @@ namespace ThronesOfMyth
                 if(SceneryClearing(p)||Woodland(p)<.35f)continue;
                 art.EnvironmentModel(scenery,"CypressGrove",new Vector3(p.x,TerrainHeight(p),p.y),.7f+(float)random.NextDouble()*.25f,new Color(.24f,.40f,.32f),(float)random.NextDouble()*360);
             }
+            PlaceSparseAccentProps();
             BuildRealmDressing();
             art.BatchEnvironment(scenery);
+        }
+        /// <summary>
+        /// Fixed, sparse Meshy accents on a normally populated map. Rims only — never road centerlines
+        /// or clearing centers — so routes, picks, and selection rings stay readable.
+        /// Findable QA spots: wheat (21.5, 21.2), fence (18.4, 16.8), amphora (63.6, 63.2).
+        /// </summary>
+        private void PlaceSparseAccentProps()
+        {
+            foreach (var at in new[]
+            {
+                new Vector3(21.5f, 0, 21.2f), new Vector3(28.4f, 0, 18.6f), new Vector3(32.2f, 0, 13.7f),
+                new Vector3(51.6f, 0, 23.4f), new Vector3(25.7f, 0, 50.8f), new Vector3(11.8f, 0, 34.6f)
+            })
+            {
+                var p = new Vector2(at.x, at.z);
+                if (RoadDistance(p) < 1.2f) continue;
+                art.EnvironmentModel(scenery, "WheatSheafStack", new Vector3(at.x, TerrainHeight(p), at.z), .9f, new Color(.86f, .72f, .34f), at.x * 17f);
+            }
+            foreach (var at in new[]
+            {
+                new Vector3(18.4f, 0, 16.8f), new Vector3(21.8f, 0, 18.9f), new Vector3(38.6f, 0, 21.7f),
+                new Vector3(58.7f, 0, 21.4f), new Vector3(19.6f, 0, 38.4f), new Vector3(41.2f, 0, 58.6f),
+                new Vector3(62.4f, 0, 42.2f), new Vector3(14.2f, 0, 29.6f)
+            })
+            {
+                var p = new Vector2(at.x, at.z);
+                float road = RoadDistance(p);
+                if (road < 1.15f || road > 2.05f) continue;
+                art.EnvironmentModel(scenery, "TimberFencePost", new Vector3(at.x, TerrainHeight(p), at.z), .85f, new Color(.42f, .30f, .18f), at.z * 23f);
+            }
+            foreach (var at in new[]
+            {
+                new Vector3(63.6f, 0, 63.2f), new Vector3(20.6f, 0, 14.2f), new Vector3(48.7f, 0, 50.4f),
+                new Vector3(61.2f, 0, 56.4f), new Vector3(33.8f, 0, 30.6f)
+            })
+            {
+                var p = new Vector2(at.x, at.z);
+                if (RoadDistance(p) < 1.2f) continue;
+                art.EnvironmentModel(scenery, "ClayAmphoraStack", new Vector3(at.x, TerrainHeight(p), at.z), .9f, new Color(.62f, .36f, .22f), at.x * -19f);
+            }
         }
     }
 }

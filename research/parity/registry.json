@@ -25,9 +25,24 @@
     "research/parity/features/task7-b3-integration-hardening.md",
     "research/parity/features/combined-overnight-integration.md",
     "research/parity/features/march-lifecycle-dissolve.md",
-    "research/parity/features/rok-permanent-clear-fog.md"
+    "research/parity/features/rok-permanent-clear-fog.md",
+    "research/parity/features/normal-citadel-playtest.md"
   ],
   "exemptions": [
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",
+        "client/Assets/ThronesOfMyth/Scripts/MythInterfaceTheme.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.HudPolish.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Craft.cs"
+      ],
+      "reason": "2026-12-04 HUD icon presentation: replace circle/line resource and City/Search/March/Recall glyphs with painted Myth-brushwork emblems that read at phone size, show Food/Wood/Stone/Gold on the top strip, and wire existing WheatSheafStack/TimberFencePost/ClayAmphoraStack placements from 553dde7a onto sparse map rims. No reward, cost, claim id, season power, fog, route, schema or numerical balance change."
+    },
     {
       "kind": "bug-fix",
       "paths": [

@@ -28,8 +28,10 @@ namespace ThronesOfMyth
         private readonly Dictionary<GUIStyle, GUIStyle> singleLines = new Dictionary<GUIStyle, GUIStyle>();
         private Texture2D disk;
         private readonly MythArtwork artwork = new MythArtwork();
+        private readonly MythHudIcons hudIcons = new MythHudIcons();
         public bool ReducedMotion;
         public void Backdrop(Rect rect, float opacity = 1, bool marching = false) => artwork.Backdrop(rect, opacity, marching);
+        public bool PaintedIcon(Rect rect, string id) => hudIcons.TryDraw(rect, id);
         public void PortraitCard(Rect rect, string id, Color rarity)
         {
             Fill(rect, rarity);
@@ -248,6 +250,7 @@ namespace ThronesOfMyth
         }
         public void Icon(Rect r, string id, Color color)
         {
+            if (hudIcons.TryDraw(r, id)) return;
             var c = r.center; float u = r.width / 24;
             switch (id)
             {
@@ -327,6 +330,7 @@ namespace ThronesOfMyth
         public void Dispose()
         {
             artwork.Dispose();
+            hudIcons.Dispose();
             foreach (var texture in textures) UnityEngine.Object.Destroy(texture);
             UnityEngine.Object.Destroy(Skin);
         }

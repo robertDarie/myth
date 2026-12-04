@@ -29,11 +29,11 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
-    "sha256": "8e3f50ca48ff45d9b9811f135993464babc1caa5009af3131d83972ddfe8926a"
+    "sha256": "71d43124b9bd7d3038968077a321b41332f586077c8242a136aac8e8fa410563"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
-    "sha256": "438b1d68c752176210c550fc55f698aef1458195111c06a4dac964731a8c65a8"
+    "sha256": "76f846cdf0cc799af966d7a3183383e14cfbd4c4f77c1b1d39e436e3c61e5951"
   },
   {
     "path": "server/campaign.mjs",
@@ -41,7 +41,7 @@
   },
   {
     "path": "server/city-content.mjs",
-    "sha256": "c4b80de0eac02f4a7f6e7840a1db5af2dc62583e12ed0c6344c7f74de4b2a9b3"
+    "sha256": "39e96fd85bec679de3329acb3d549d76624cd49be0329b06e49d8b9c4769759c"
   },
   {
     "path": "server/exploration.mjs",
@@ -57,15 +57,15 @@
   },
   {
     "path": "server/http.mjs",
-    "sha256": "fc93a5df07fd67449e5243dd8db1ef311a5c61d4a61bf51889bc5cf2f2061345"
+    "sha256": "f5600cee40bf98241c46553564996327242d122aaddd8fb91e2212c875b7ed9f"
   },
   {
     "path": "server/marches.mjs",
-    "sha256": "923e4dd461e89047a90a10f7540ccbb088f15afd10b943c8bed8126d6b89d90b"
+    "sha256": "2a34ce90b8cad806430c64ef8b4d3402fb3e41af391eac707576619564e587b2"
   },
   {
     "path": "server/progression.mjs",
-    "sha256": "c79939963a86146817469106240a43ba58385a001f183ef4cde3ef6762e21647"
+    "sha256": "dc5ce90c15decc10e75761630c121c3e420228f4c66916cdd99e5a37588c678d"
   },
   {
     "path": "server/qa-reference-world.mjs",
@@ -73,7 +73,7 @@
   },
   {
     "path": "server/realms.mjs",
-    "sha256": "b17cf01d9afa5e2b106d9b14d66a03f612393e93dc7cac992c17798a23f29360"
+    "sha256": "8c0e36e15d27409609700096128f3b67136654dc62e86f0844fae2cf2164356a"
   },
   {
     "path": "server/social.mjs",
@@ -89,11 +89,11 @@
   },
   {
     "path": "server/world.mjs",
-    "sha256": "27a5f0250d8c29b83040a743cf99605358cf71fdddc4bfa247748fd0a66df87c"
+    "sha256": "b4ab309b544aef80e599ce4ff4d9d7b9455a7bf226cc58a790fb2bf22d4981ee"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
-    "sha256": "3dfa8d04fc1daaff012d84ef36ce70316e947ba065fd9d5ea909f273ee656726"
+    "sha256": "995aba81613d01aac94635b81a09199bb2605044fc8f1569cdd2feabf3eeaf9e"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs",
