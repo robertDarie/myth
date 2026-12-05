@@ -20,7 +20,7 @@
   "nativeInputVerdict": "NOT TESTED",
   "portableContracts": 16769,
   "sourceSha256": {
-    "client/Assets/ThronesOfMyth/Scripts/StrategyCamera.cs": "1f2e52080a236bee41db568cdc8886bad67ede3cf551f2475eddf964c5457591",
+    "client/Assets/ThronesOfMyth/Scripts/StrategyCamera.cs": "9fb76baa23c9b0341acd0abd20e694ee71ce37532d7a9fb7f0083fd4ffb877a2",
     "client/Assets/ThronesOfMyth/Scripts/CameraFootprint.cs": "9c2149e7d7fea3228ec6f757f27408bda8705a3583a953284bc140e9953ea5a4",
     "client/Assets/ThronesOfMyth/Scripts/MinimapGeometry.cs": "139c5a4268f014e69b3083822b1041acb4ac2f4b45b5136bc7a5e067dfd44eb9"
   },
