@@ -1,6 +1,10 @@
 ﻿# Development report — 2026-11-21
 
 
+## Android Play Internal rebuild tooling — 2026-12-05
+
+Recovered from parked stash onto `main`: `AndroidReleaseAabBuilder` (package `com.thronesofmyth.kingdom`, versionCode 2, targetSdk 36, landscape L/R only, 16 KB linker flag, optional upload-key env), `AndroidSizeReducePass` + texture overrides + `MeshyCandidatePaths`, `scripts/measure_android_play_aab.ps1`, and `client/ProjectSettings` release identity. Upload keystore env still absent on this machine (debug signing only). Device/HTTPS guest HUD capture remains a named blocker when adb/HTTPS are unavailable. Play Console upload stays with the owner.
+
 ## Form March / Recall presentation — 2026-12-04
 
 Presentation-only: `MarchCopy` labels keep server `activeMarches`/`marchSlots` distinct from selected/field troops so “0/N marches deployed” and “1,000 troops selected” can both be true before Send. Renamed New Troops→Form March and MARCH→SEND; elide long player/commander names; thumb RECALL/RETURNING. Disposable guest gather→Returning→one Delivered→dissolve→form-and-send again via `node scripts/form_march_recall_playtest.mjs`. Evidence: `docs/qa/evidence/form-march-recall-20261204/`. Launcher: `docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Form March Recall.cmd` → `dist/WindowsHost18080-FormMarch`. Host 18080 untouched. Commands: `python -X utf8 scripts/run_presentation_contracts.py` (17196); `node scripts/form_march_recall_playtest.mjs`. Publication rebound: Unity `CombinedIntegrationReview.Validate` on 6000.3.0f1 (101 scripts, fingerprint `f45854fe7747457dc31178da6beefb67247ac78e52cd629e538abbd6a7c61eac`); refreshed `docs/qa/evidence/combined-integration/unity-current.json`, `runtime-sources.json`, and `docs/qa/evidence/recovery/map-camera.json` StrategyCamera binding.
