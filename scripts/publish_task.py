@@ -171,7 +171,68 @@ def main(argv=None):
         print(error, file=sys.stderr)
         return 3
     print("origin/main " + confirmed)
+    refresh_desktop_pc(head=confirmed)
     return 0
+
+
+def refresh_desktop_pc(cwd=ROOT, head=None):
+    """Best-effort Windows Desktop package + shortcut refresh after a successful push.
+
+    Publish already succeeded; a Unity build failure here is reported but does not
+    rewrite history or block the confirmed origin/main SHA.
+    """
+    script = Path(cwd) / "scripts" / "refresh_desktop_pc.ps1"
+    if not script.is_file():
+        print("Desktop PC refresh skipped: scripts/refresh_desktop_pc.ps1 is missing.")
+        return
+    if head:
+        manifest = Path(cwd) / "dist" / "Desktop" / "manifest.json"
+        if manifest.is_file():
+            try:
+                data = json.loads(manifest.read_text(encoding="utf-8"))
+                packaged = str(data.get("commit") or "")
+                if packaged and (packaged == head or head.startswith(packaged) or packaged.startswith(head[:12])):
+                    # Rebuild skipped; still refresh the Desktop shortcut path/icon.
+                    print("Desktop package already matches " + packaged[:12] + "; refreshing shortcut only.")
+                    result = subprocess.run(
+                        [
+                            "powershell",
+                            "-NoProfile",
+                            "-ExecutionPolicy",
+                            "Bypass",
+                            "-File",
+                            str(script),
+                            "-SkipBuild",
+                        ],
+                        cwd=cwd,
+                    )
+                    if result.returncode != 0:
+                        print("Desktop shortcut refresh failed.", file=sys.stderr)
+                    else:
+                        print("Desktop shortcut refreshed.")
+                    return
+            except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                pass
+    print("Refreshing Windows Desktop package so the PC shortcut matches origin/main…")
+    result = subprocess.run(
+        [
+            "powershell",
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            str(script),
+        ],
+        cwd=cwd,
+    )
+    if result.returncode != 0:
+        print(
+            "Desktop PC refresh failed after publish (origin/main is still updated). "
+            "Re-run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/refresh_desktop_pc.ps1",
+            file=sys.stderr,
+        )
+    else:
+        print("Desktop PC package and shortcut refreshed.")
 
 
 if __name__ == "__main__":

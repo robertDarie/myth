@@ -1,6 +1,10 @@
 ﻿# Development report — 2026-11-21
 
 
+## Desktop PC package + auto-refresh — 2026-12-06
+
+Stable Windows playtest lives at `dist/Desktop` with a Desktop shortcut `Thrones of Myth.lnk` (bronze throne icon). `scripts/refresh_desktop_pc.ps1` rebuilds that package from Unity and rewrites the shortcut. `publish_task.py --push` runs the refresh after a successful `origin/main` update (best-effort; Unity failure does not undo the push). Icon sources: `client/Assets/ThronesOfMyth/Art/Branding/AppIcon.png`, `packaging/windows/ThronesOfMyth.ico`.
+
 ## Android Play Internal rebuild tooling — 2026-12-05
 
 Recovered from parked stash onto `main`: `AndroidReleaseAabBuilder` (package `com.thronesofmyth.kingdom`, versionCode 2, targetSdk 36, landscape L/R only, 16 KB linker flag, optional upload-key env), `AndroidSizeReducePass` + texture overrides + `MeshyCandidatePaths`, `scripts/measure_android_play_aab.ps1`, and `client/ProjectSettings` release identity. Upload keystore env still absent on this machine (debug signing only). Device/HTTPS guest HUD capture remains a named blocker when adb/HTTPS are unavailable. Play Console upload stays with the owner.

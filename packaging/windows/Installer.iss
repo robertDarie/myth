@@ -17,6 +17,8 @@ OutputBaseFilename=Thrones-of-Myth-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile={#PackageSource}\ThronesOfMyth.ico
+UninstallDisplayIcon={app}\ThronesOfMyth.ico
 UninstallDisplayName=Thrones of Myth Playtest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -26,7 +28,7 @@ Source: "{#PackageSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubd
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Icons]
-Name: "{group}\Thrones of Myth Playtest"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Launcher.ps1"""; WorkingDir: "{app}"
-Name: "{autodesktop}\Thrones of Myth Playtest"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Launcher.ps1"""; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{group}\Thrones of Myth Playtest"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Launcher.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\ThronesOfMyth.ico"
+Name: "{autodesktop}\Thrones of Myth Playtest"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Launcher.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\ThronesOfMyth.ico"; Tasks: desktopicon
 [Run]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\Launcher.ps1"""; Description: "Launch Thrones of Myth"; Flags: nowait postinstall skipifsilent

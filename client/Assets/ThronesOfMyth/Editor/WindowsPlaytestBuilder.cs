@@ -60,6 +60,7 @@ namespace ThronesOfMyth.Editor
             ArtReview.ValidateAssets(false);PrototypeSceneBuilder.EnsureBuildScene();
             PlayerSettings.companyName="ThronesOfMyth";PlayerSettings.productName="Thrones of Myth";
             PlayerSettings.bundleVersion=ReleaseVersion.Current;PlayerSettings.runInBackground=true;
+            ApplyDesktopAppIcon();
             using var qaProduct=new QaReferenceProductIdentity(Array.IndexOf(arguments,"-thronesQaReferenceClient")>=0);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
             if(Directory.Exists(package))Directory.Delete(package,true);
@@ -127,6 +128,7 @@ namespace ThronesOfMyth.Editor
             PlayerSettings.runInBackground = true;
             // Mono avoids requiring a separate C++/IL2CPP toolchain for this playtest.
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            ApplyDesktopAppIcon();
             AssetDatabase.SaveAssets();
 
             using var qaProduct=new QaReferenceProductIdentity(Array.IndexOf(buildArguments,"-thronesQaReferenceClient")>=0);
@@ -156,8 +158,11 @@ namespace ThronesOfMyth.Editor
             string server = Path.Combine(package, "Server"); Directory.CreateDirectory(server);
             foreach (string file in new[] { "forsaken-population.mjs", "forsaken.mjs", "numerics.mjs", "numeric-migration.mjs", "balance-reference.json", "index.mjs", "backup.mjs", "migrate.mjs", "http.mjs", "checkpoint.mjs", "spawning.mjs", "world-map.mjs", "realms.mjs", "season.mjs", "events.mjs", "diplomacy.mjs", "telemetry.mjs", "world.mjs", "inventory.mjs", "power.mjs", "content.mjs", "storage.mjs", "database.mjs", "identity.mjs", "downtime.mjs", "city.mjs", "city-policy.mjs", "city-content.mjs", "progression.mjs", "marches.mjs", "troops.mjs", "war.mjs", "social.mjs", "campaign.mjs", "navigation.mjs", "exploration.mjs", "scout-camp.mjs", "findings.mjs", "recon.mjs", "chapters.mjs", "strongholds.mjs", "activity.mjs", "kingdom.mjs", "field-logistics.mjs", "economy.mjs", "discovery.mjs" })
                 File.Copy(Path.Combine(repository, "server", file), Path.Combine(server, file), true);
-            foreach (string file in new[] { "Launcher.ps1", "Start Thrones of Myth.cmd", "README.txt" })
-                File.Copy(Path.Combine(packaging, file), Path.Combine(package, file), true);
+            foreach (string file in new[] { "Launcher.ps1", "Start Thrones of Myth.cmd", "README.txt", "ThronesOfMyth.ico" })
+            {
+                string source = Path.Combine(packaging, file);
+                if (File.Exists(source)) File.Copy(source, Path.Combine(package, file), true);
+            }
             if(Array.IndexOf(buildArguments,"-thronesQaReferenceClient")>=0)
             {
                 string launcherPath=Path.Combine(package,"Launcher.ps1");
@@ -186,6 +191,26 @@ namespace ThronesOfMyth.Editor
             }
             else Debug.Log("Optional installer skipped: install Inno Setup 6.3+ to produce a Setup.exe. The portable ZIP is ready.");
             return zip;
+        }
+
+        private static void ApplyDesktopAppIcon()
+        {
+            const string path = "Assets/ThronesOfMyth/Art/Branding/AppIcon.png";
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (texture == null)
+            {
+                Debug.LogWarning("Desktop app icon missing at " + path);
+                return;
+            }
+            // Standalone expects a full size ladder; Unity scales the same readable master.
+            foreach (IconKind kind in new[] { IconKind.Application, IconKind.Any })
+            {
+                int[] sizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Standalone, kind);
+                if (sizes == null || sizes.Length == 0) continue;
+                var icons = new Texture2D[sizes.Length];
+                for (int i = 0; i < sizes.Length; i++) icons[i] = texture;
+                PlayerSettings.SetIcons(NamedBuildTarget.Standalone, icons, kind);
+            }
         }
 
         private static string FindTool(string file)
