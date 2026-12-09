@@ -82,8 +82,10 @@ namespace ThronesOfMyth
             content=new GameObject("City districts").transform;content.SetParent(stage.transform,false);
             var cameraObject=new GameObject("City overview camera");cameraObject.transform.SetParent(stage.transform,false);camera=cameraObject.AddComponent<Camera>();camera.enabled=false;camera.cullingMask=1<<30;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.10f,.17f,.21f);camera.orthographic=true;camera.orthographicSize=8.4f;camera.nearClipPlane=.1f;camera.farClipPlane=80;camera.transform.localPosition=new Vector3(11,15,-17);camera.transform.LookAt(stage.transform.position+Vector3.up*.3f);
             bool legacyLighting=WorldArtFactory.UseLegacyLighting;
-            var lightObject=new GameObject("City light");lightObject.transform.SetParent(stage.transform,false);var light=lightObject.AddComponent<Light>();light.type=LightType.Directional;light.cullingMask=1<<30;light.intensity=legacyLighting?1.1f:.92f;light.shadows=LightShadows.Soft;light.shadowStrength=.5f;light.color=legacyLighting?new Color(1,.91f,.75f):new Color(1,.94f,.84f);lightObject.transform.localRotation=Quaternion.Euler(45,-25,0);
-            var fillObject=new GameObject("City sky fill");fillObject.transform.SetParent(stage.transform,false);var fill=fillObject.AddComponent<Light>();fill.type=LightType.Directional;fill.cullingMask=1<<30;fill.intensity=legacyLighting?.32f:.18f;fill.color=new Color(.64f,.79f,1);fillObject.transform.localRotation=Quaternion.Euler(35,145,0);
+            bool timberRoad=TimberRoadPresentation.Enabled;
+            var lightObject=new GameObject("City light");lightObject.transform.SetParent(stage.transform,false);var light=lightObject.AddComponent<Light>();light.type=LightType.Directional;light.cullingMask=1<<30;light.intensity=legacyLighting?1.1f:timberRoad?1.02f:.92f;light.shadows=LightShadows.Soft;light.shadowStrength=timberRoad?.48f:.5f;light.color=legacyLighting?new Color(1,.91f,.75f):timberRoad?TimberRoadPresentation.SunKey:new Color(1,.94f,.84f);lightObject.transform.localRotation=Quaternion.Euler(timberRoad?48f:45f,timberRoad?-32f:-25f,0);
+            var fillObject=new GameObject("City sky fill");fillObject.transform.SetParent(stage.transform,false);var fill=fillObject.AddComponent<Light>();fill.type=LightType.Directional;fill.cullingMask=1<<30;fill.intensity=legacyLighting?.32f:timberRoad?.22f:.18f;fill.color=timberRoad?TimberRoadPresentation.SkyFill:new Color(.64f,.79f,1);fillObject.transform.localRotation=Quaternion.Euler(35,145,0);
+            TimberRoadPresentation.ApplyCityLights(light,fill);
             ambient=stage.AddComponent<AudioSource>();ambient.playOnAwake=false;ambient.loop=true;ambient.spatialBlend=0;ambient.clip=Resources.Load<AudioClip>("Audio/CityAmbience");
         }
         private static void Layer(Transform root){root.gameObject.layer=30;foreach(Transform child in root)Layer(child);}
@@ -102,12 +104,19 @@ namespace ThronesOfMyth
             string key=city.civilization;foreach(var b in city.cityBuildings)key+="|"+b.id+":"+b.level;
             if(signature==key)return;signature=key;foreach(Transform child in content){child.gameObject.SetActive(false);UnityEngine.Object.Destroy(child.gameObject);}districts.Clear();cranes.Clear();hoistLoads.Clear();plotSeals.Clear();districtRings.Clear();framingPoints.Clear();fittedAspect=-1;
             // Designed city hinterland fills the viewport at every supported aspect.
-            art.Shape(content,PrimitiveType.Cube,new Vector3(0,-.5f,0),new Vector3(128,.2f,128),new Color(.27f,.36f,.26f));
-            for(int i=0;i<24;i++){float angle=i*Mathf.PI*2/24;float radius=10.8f+Mathf.Sin(i*2.3f)*1.4f;var at=new Vector3(Mathf.Sin(angle)*radius,0,Mathf.Cos(angle)*radius);art.EnvironmentModel(content,city.civilization=="norse"?"PineTree":"OakTree",at,.65f,new Color(.28f,.43f,.24f),i*37);}
-            art.Shape(content,PrimitiveType.Cube,new Vector3(0,-.35f,-12),new Vector3(1.2f,.12f,12),new Color(.60f,.54f,.40f));
-            art.CityTerrace(content,new Vector3(0,-.45f,0),new Vector3(7.8f,.28f,7.8f),new Color(.36f,.42f,.29f));
-            art.CityTerrace(content,new Vector3(0,-.17f,0),new Vector3(7.5f,.17f,7.5f),new Color(.43f,.51f,.32f));
+            bool timberRoad=TimberRoadPresentation.Enabled;
+            art.Shape(content,PrimitiveType.Cube,new Vector3(0,-.5f,0),new Vector3(128,.2f,128),timberRoad?TimberRoadPresentation.MeadowSun:new Color(.27f,.36f,.26f));
+            for(int i=0;i<24;i++){float angle=i*Mathf.PI*2/24;float radius=10.8f+Mathf.Sin(i*2.3f)*1.4f;var at=new Vector3(Mathf.Sin(angle)*radius,0,Mathf.Cos(angle)*radius);art.EnvironmentModel(content,city.civilization=="norse"?"PineTree":timberRoad&&i%3==0?"CypressGrove":"OakTree",at,.65f,timberRoad?(i%3==0?TimberRoadPresentation.Cypress:TimberRoadPresentation.OliveCrown):new Color(.28f,.43f,.24f),i*37);}
+            art.Shape(content,PrimitiveType.Cube,new Vector3(0,-.35f,-12),new Vector3(1.2f,.12f,12),timberRoad?TimberRoadPresentation.WornEarth:new Color(.60f,.54f,.40f));
+            art.CityTerrace(content,new Vector3(0,-.45f,0),new Vector3(7.8f,.28f,7.8f),timberRoad?new Color(.40f,.48f,.30f):new Color(.36f,.42f,.29f));
+            art.CityTerrace(content,new Vector3(0,-.17f,0),new Vector3(7.5f,.17f,7.5f),timberRoad?new Color(.48f,.56f,.34f):new Color(.43f,.51f,.32f));
             art.CivicDressing(content,city.civilization);
+            if(timberRoad)
+            {
+                art.Shape(content,PrimitiveType.Cube,new Vector3(0,.02f,-7.2f),new Vector3(2.4f,.08f,1.1f),TimberRoadPresentation.Ivory);
+                art.Shape(content,PrimitiveType.Cube,new Vector3(0,.55f,-7.55f),new Vector3(1.1f,1.1f,.12f),TimberRoadPresentation.DarkEntrance);
+                for(int side=-1;side<=1;side+=2)art.Shape(content,PrimitiveType.Cube,new Vector3(side*1.35f,1.35f,-6.8f),new Vector3(.08f,.7f,.28f),TimberRoadPresentation.Lapis);
+            }
             // Cross streets occupy the gaps between institutions, preserving each district.
             foreach(float z in new[]{-4.2f,-1.4f,1.4f,4.2f})Street(new Vector3(-6.2f,0,z),new Vector3(6.2f,0,z));
             foreach(float x in new[]{-4.2f,4.2f})Street(new Vector3(x,0,-6.2f),new Vector3(x,0,6.2f));

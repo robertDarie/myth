@@ -45,7 +45,23 @@ namespace ThronesOfMyth
             }
             else if(id=="well") { Pillar(root,0,.35f,0,.85f,.50f,stone);Ball(root,0,.65f,0,.45f,.15f,.45f,new Color(.30f,.69f,.78f)); }
             else if(id=="quarry") { for(int i=0;i<4;i++)Ball(root,(i%2-.5f)*.6f,.35f+i*.03f,(i/2-.5f)*.5f,.6f,.5f,.5f,stone); }
-            else if(id=="lumber") { for(int i=0;i<4;i++){var log=Pillar(root,(i%2-.5f)*.35f,.30f+i/2*.25f,0,.25f,1.0f,timber);log.localRotation=Quaternion.Euler(90,0,0);}Roof(root,1.1f,1.4f,1.2f,timber); }
+            else if(id=="lumber")
+            {
+                if(TimberRoadPresentation.Enabled)
+                {
+                    Box(root,0,.02f,-.55f,1.8f,.04f,1.1f,TimberRoadPresentation.ApronEarth);
+                    for(int i=0;i<5;i++){var log=Pillar(root,(i%3-1)*.32f,.28f+i/3*.22f,(i%2-.5f)*.2f,.22f,.95f,TimberRoadPresentation.TimberYard);log.localRotation=Quaternion.Euler(90,i*12f,0);}
+                    CraftedRoof(root,"greek",new Vector3(0,1.2f,.15f),1.55f,1.25f,TimberRoadPresentation.Terracotta);
+                    for(int side=-1;side<=1;side+=2)Pillar(root,side*.55f,.65f,.15f,.08f,1.2f,TimberRoadPresentation.TimberYard);
+                    var crane=new GameObject("District timber hoist").transform;crane.SetParent(root,false);crane.localPosition=new Vector3(.7f,0,-.35f);
+                    Pillar(crane,0,.75f,0,.08f,1.5f,TimberRoadPresentation.TimberYard);Box(crane,.4f,1.4f,0,.8f,.06f,.06f,TimberRoadPresentation.TimberYard);
+                    var arm=new GameObject("Hoist arm").transform;arm.SetParent(crane,false);arm.localPosition=new Vector3(.45f,1.35f,0);
+                    Box(arm,.15f,0,0,.45f,.05f,.05f,TimberRoadPresentation.RestrainedBronze);
+                    var load=Box(arm,.35f,-.45f,0,.24f,.18f,.24f,TimberRoadPresentation.TimberYard);
+                    var motion=root.gameObject.AddComponent<ResourceSiteMotion>();motion.resource="wood";motion.hoistArm=arm;motion.hoistLoad=load;
+                }
+                else { for(int i=0;i<4;i++){var log=Pillar(root,(i%2-.5f)*.35f,.30f+i/2*.25f,0,.25f,1.0f,timber);log.localRotation=Quaternion.Euler(90,0,0);}Roof(root,1.1f,1.4f,1.2f,timber); }
+            }
             else if(id=="oracle") { var temple=new GameObject("Temple pavilion").transform;temple.SetParent(root,false);temple.localScale=Vector3.one*.38f;Temple(temple,team,false); }
             else if(id=="menagerie"||id=="vault"||id=="oathhall"||id=="builders")InstitutionalCourt(root,id,culture,team);
             else if(id=="scoutcamp")

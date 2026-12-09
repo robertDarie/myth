@@ -25,6 +25,7 @@ namespace ThronesOfMyth
         private float Woodland(Vector2 p) => Mathf.SmoothStep(.36f,.72f,Mathf.PerlinNoise(p.x*.16f+8,p.y*.16f+31));
         private void BuildKingdomEnvironment()
         {
+            bool timberRoad=TimberRoadPresentation.Enabled;
             scenery = new GameObject("Painted realm scenery").transform;
             var ground = GameObject.Find("Ground"); if (ground == null) { ground = GameObject.CreatePrimitive(PrimitiveType.Cube); ground.name = "Ground"; }
             ground.transform.position = new Vector3(ReleaseVersion.WorldSize/2f, -0.3f, ReleaseVersion.WorldSize/2f); ground.transform.localScale = new Vector3(ReleaseVersion.WorldSize, 0.6f, ReleaseVersion.WorldSize);
@@ -34,21 +35,21 @@ namespace ThronesOfMyth
             {
                 var p = new Vector2(x / 511f * ReleaseVersion.WorldSize, y / 511f * ReleaseVersion.WorldSize); float patch = Mathf.PerlinNoise(p.x * 0.12f + 43, p.y * 0.12f + 17), grain = Mathf.PerlinNoise(p.x * 2.1f, p.y * 2.1f);
                 // Broader south/north meadow range so pan/zoom reads as fields, not one midtone carpet.
-                var south = Color.Lerp(new Color(.30f,.52f,.24f),new Color(.74f,.60f,.28f), Mathf.SmoothStep(0,1,(p.x-34)/30));
-                var north = Color.Lerp(new Color(.20f,.42f,.34f),new Color(.42f,.58f,.33f), p.x/ReleaseVersion.WorldSize);
+                var south = Color.Lerp(timberRoad?TimberRoadPresentation.MeadowSun:new Color(.30f,.52f,.24f),timberRoad?new Color(.78f,.64f,.30f):new Color(.74f,.60f,.28f), Mathf.SmoothStep(0,1,(p.x-34)/30));
+                var north = Color.Lerp(timberRoad?TimberRoadPresentation.CoolShade:new Color(.20f,.42f,.34f),timberRoad?new Color(.36f,.54f,.30f):new Color(.42f,.58f,.33f), p.x/ReleaseVersion.WorldSize);
                 var meadow = Color.Lerp(south, north, Mathf.SmoothStep(0,1,(p.y-34)/22)); float brush=Mathf.PerlinNoise(p.x*.57f+patch*3,p.y*.63f)*.10f;
                 meadow *= 0.80f + patch * 0.32f + grain * 0.07f+brush;
-                meadow=Color.Lerp(meadow,new Color(.58f,.60f,.28f),Mathf.Clamp01((patch-.58f)*2.2f)*.28f);
+                meadow=Color.Lerp(meadow,timberRoad?new Color(.62f,.64f,.30f):new Color(.58f,.60f,.28f),Mathf.Clamp01((patch-.58f)*2.2f)*.28f);
                 float vein=Mathf.Abs(Mathf.PerlinNoise(p.x*.05f+12,p.y*.08f+21)-.5f);
-                meadow=Color.Lerp(meadow,new Color(.32f,.36f,.24f),Mathf.Clamp01((.07f-vein)*5)*.34f);
+                meadow=Color.Lerp(meadow,timberRoad?new Color(.28f,.34f,.22f):new Color(.32f,.36f,.24f),Mathf.Clamp01((.07f-vein)*5)*.34f);
                 float woods=SceneryClearing(p)?0:Woodland(p);
-                meadow=Color.Lerp(meadow,new Color(.18f,.30f,.18f),woods*.55f);
+                meadow=Color.Lerp(meadow,timberRoad?new Color(.16f,.28f,.16f):new Color(.18f,.30f,.18f),woods*.55f);
                 // Stronger traveled earth: roads, shoulders, and occupation beds under clearings.
-                float roadDistance=RoadDistance(p);float road = 1 - Mathf.SmoothStep(0.55f, 1.75f, roadDistance); var earth = Color.Lerp(new Color(0.58f,0.48f,0.30f), new Color(0.84f,0.70f,0.44f), patch);
+                float roadDistance=RoadDistance(p);float road = 1 - Mathf.SmoothStep(0.55f, 1.75f, roadDistance); var earth = Color.Lerp(timberRoad?TimberRoadPresentation.WornEarth:new Color(0.58f,0.48f,0.30f), timberRoad?new Color(0.88f,0.74f,0.48f):new Color(0.84f,0.70f,0.44f), patch);
                 float shoulder=Mathf.Clamp01(1-Mathf.Abs(roadDistance-1.35f)*1.8f)*.34f;
-                meadow=Color.Lerp(meadow,new Color(.40f,.38f,.24f),shoulder);
+                meadow=Color.Lerp(meadow,timberRoad?new Color(.48f,.40f,.26f):new Color(.40f,.38f,.24f),shoulder);
                 float bed=0;foreach(var at in Clearings)bed=Mathf.Max(bed,1-Mathf.SmoothStep(1.6f,3.2f,Vector2.Distance(p,at)));
-                meadow=Color.Lerp(meadow,new Color(.50f,.44f,.30f),bed*.38f);
+                meadow=Color.Lerp(meadow,timberRoad?new Color(.58f,.48f,.32f):new Color(.50f,.44f,.30f),bed*.38f);
                 // Pit floors and basin sides: darker soil so depth reads under the same sun as Prompt 1.
                 float depth=-TerrainHeight(p);meadow=Color.Lerp(meadow,new Color(.22f,.20f,.14f),Mathf.Clamp01(depth*1.55f)*.52f);
                 earth*=.94f+Mathf.Sin(roadDistance*6)*.05f;
@@ -63,11 +64,12 @@ namespace ThronesOfMyth
             // Leave room for warm direct light on pale stone instead of adding a second
             // bright wash over it. The comparison flag restores the exact former light rig.
             bool legacyLighting=WorldArtFactory.UseLegacyLighting;
-            RenderSettings.ambientSkyColor=legacyLighting?new Color(.56f,.64f,.70f):new Color(.40f,.48f,.56f);
-            RenderSettings.ambientEquatorColor=legacyLighting?new Color(.40f,.46f,.40f):new Color(.28f,.33f,.31f);
-            RenderSettings.ambientGroundColor=legacyLighting?new Color(.24f,.22f,.16f):new Color(.16f,.15f,.13f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.34f,.44f,.45f); RenderSettings.fogStartDistance = 105; RenderSettings.fogEndDistance = 185;
-            var sun = GameObject.Find("Sun"); if (sun != null) { var light = sun.GetComponent<Light>(); if (light != null) { light.cullingMask &= ~((1 << 29) | (1 << 30) | (1 << 31)); light.color = legacyLighting?new Color(1f,.93f,.76f):new Color(1f,.95f,.85f); light.intensity = legacyLighting?1.22f:1.05f; light.shadows = LightShadows.Soft; light.shadowStrength = 0.64f; sun.transform.rotation = Quaternion.Euler(48f,-38f,0f); } }
+            RenderSettings.ambientSkyColor=legacyLighting?new Color(.56f,.64f,.70f):timberRoad?TimberRoadPresentation.SkyFill:new Color(.40f,.48f,.56f);
+            RenderSettings.ambientEquatorColor=legacyLighting?new Color(.40f,.46f,.40f):timberRoad?new Color(.34f,.40f,.34f):new Color(.28f,.33f,.31f);
+            RenderSettings.ambientGroundColor=legacyLighting?new Color(.24f,.22f,.16f):timberRoad?new Color(.18f,.16f,.12f):new Color(.16f,.15f,.13f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = timberRoad?new Color(.42f,.52f,.48f):new Color(.34f,.44f,.45f); RenderSettings.fogStartDistance = 105; RenderSettings.fogEndDistance = 185;
+            var sun = GameObject.Find("Sun"); if (sun != null) { var light = sun.GetComponent<Light>(); if (light != null) { light.cullingMask &= ~((1 << 29) | (1 << 30) | (1 << 31)); light.color = legacyLighting?new Color(1f,.93f,.76f):timberRoad?TimberRoadPresentation.SunKey:new Color(1f,.95f,.85f); light.intensity = legacyLighting?1.22f:timberRoad?1.12f:1.05f; light.shadows = LightShadows.Soft; light.shadowStrength = timberRoad?0.58f:0.64f; sun.transform.rotation = Quaternion.Euler(timberRoad?52f:48f,timberRoad?-42f:-38f,0f); } }
+            if(timberRoad)TimberRoadPresentation.ApplyKingdomAmbient();
             // Cap the desktop range without expanding low/mobile quality's smaller budget.
             QualitySettings.shadowDistance = Mathf.Min(QualitySettings.shadowDistance,120f);
             // Opt-in diagnostic only: compare the same view with shadows disabled.
@@ -82,7 +84,7 @@ namespace ThronesOfMyth
                 for (int tree = 0; tree < density; tree++)
                 {
                     var p = center + new Vector2((float)random.NextDouble()*5-2.5f,(float)random.NextDouble()*5-2.5f); if (SceneryClearing(p)||Woodland(p)<.26f) continue;
-                    bool pine = p.y > 40; var tint = pine ? new Color(0.24f,0.41f,0.34f) : p.x > 40 ? new Color(0.46f,0.52f,0.28f) : new Color(0.28f,0.48f,0.24f);
+                    bool pine = p.y > 40; var tint = pine ? (TimberRoadPresentation.Enabled?TimberRoadPresentation.Cypress:new Color(0.24f,0.41f,0.34f)) : p.x > 40 ? (TimberRoadPresentation.Enabled?TimberRoadPresentation.OliveCrown:new Color(0.46f,0.52f,0.28f)) : (TimberRoadPresentation.Enabled?new Color(0.32f,0.52f,0.26f):new Color(0.28f,0.48f,0.24f));
                     tint=Color.Lerp(tint,new Color(.56f,.59f,.30f),(cluster%4)/12f);
                     art.EnvironmentModel(scenery, pine ? "PineTree" : "OakTree", new Vector3(p.x,TerrainHeight(p),p.y), 0.75f + (float)random.NextDouble()*0.40f, tint, (float)random.NextDouble()*360);
                 }
@@ -130,6 +132,17 @@ namespace ThronesOfMyth
             }
             PlaceSparseAccentProps();
             BuildRealmDressing();
+            if(TimberRoadPresentation.Enabled)
+            {
+                // Extra olive / cypress accents around open manoeuvring clearings — never on road centerlines.
+                for(int i=0;i<28;i++)
+                {
+                    var at=Clearings[i%Clearings.Length]+new Vector2((i%5-2)*.55f,(i/5%3-1)*.55f);
+                    if(RoadDistance(at)<1.6f)continue;
+                    art.EnvironmentModel(scenery,i%3==0?"CypressGrove":"OliveBrush",new Vector3(at.x,TerrainHeight(at),at.y),.7f+(i%4)*.08f,i%3==0?TimberRoadPresentation.Cypress:TimberRoadPresentation.OliveCrown,i*19f);
+                }
+                timberAmbient=TimberRoadAmbient.Attach(scenery,art);
+            }
             art.BatchEnvironment(scenery);
         }
         /// <summary>

@@ -60,8 +60,60 @@ namespace ThronesOfMyth
                 if(!ImportedPbrCandidate(sheaf,"WheatSheafStack",1.4f))
                 {UnityEngine.Object.Destroy(sheaf.gameObject);for(int i=0;i<3;i++)Vessel(root,new Vector3(.70f+i*.24f,0,.95f),.42f,new Color(.66f,.43f,.24f));}
             }
-            if(resource=="wood"){CraftedRoof(root,"norse",new Vector3(.75f,1.1f,.85f),1.0f,.95f,timber);for(int side=-1;side<=1;side+=2)Pillar(root,.75f+side*.35f,.55f,.85f,.08f,1.1f,timber);}
+            if(resource=="wood")
+            {
+                if(TimberRoadPresentation.Enabled)TimberRoadWoodYard(root);
+                else{CraftedRoof(root,"norse",new Vector3(.75f,1.1f,.85f),1.0f,.95f,timber);for(int side=-1;side<=1;side+=2)Pillar(root,.75f+side*.35f,.55f,.85f,.08f,1.1f,timber);}
+            }
+            if(resource=="food"&&TimberRoadPresentation.Enabled)
+            {
+                Box(root,0,.02f,1.05f,1.6f,.04f,.55f,TimberRoadPresentation.WornEarth);
+                for(int i=0;i<3;i++)Vessel(root,new Vector3(-.55f+i*.45f,.02f,1.15f),.38f,new Color(.66f,.43f,.24f));
+            }
+            if(resource=="stone"&&TimberRoadPresentation.Enabled)
+            {
+                Box(root,.95f,.55f,-.2f,.08f,1.1f,.08f,timber);Box(root,1.05f,.95f,-.2f,.55f,.08f,.08f,timber);
+                Box(root,1.15f,.35f,-.2f,.35f,.18f,.28f,stone);
+            }
+            if(resource=="gold"&&TimberRoadPresentation.Enabled)
+            {
+                Box(root,.9f,.08f,.85f,.7f,.05f,.45f,new Color(.55f,.42f,.24f));
+                for(int i=0;i<3;i++)Box(root,.7f+i*.18f,.16f,.85f,.14f,.08f,.14f,new Color(.90f,.68f,.22f));
+            }
+            if(resource=="mana"&&TimberRoadPresentation.Enabled)
+            {
+                var glow=Ball(root,0,.55f,-1.05f,.28f,.28f,.28f,new Color(.55f,.42f,.90f));
+                var pulse=root.gameObject.GetComponent<ResourceSiteMotion>();
+                if(pulse==null)pulse=root.gameObject.AddComponent<ResourceSiteMotion>();
+                pulse.hoistLoad=glow;
+            }
             if(resource=="stone"||resource=="gold"||resource=="mana")Sculpt(root,"arch",new Vector3(0,.4f,-1.04f),new Vector3(.50f,.62f,.7f),stone);
+        }
+        private void TimberRoadWoodYard(Transform root)
+        {
+            // Sloping roof, triangular crane, ringed logs and open loading apron.
+            Box(root,0,.02f,-1.15f,2.2f,.04f,1.0f,TimberRoadPresentation.ApronEarth);
+            CraftedRoof(root,"greek",new Vector3(.55f,1.35f,.55f),1.55f,1.25f,TimberRoadPresentation.Terracotta);
+            for(int side=-1;side<=1;side+=2)Pillar(root,.55f+side*.55f,.7f,.55f,.09f,1.35f,TimberRoadPresentation.TimberYard);
+            Box(root,.55f,.55f,.55f,1.1f,.08f,.95f,TimberRoadPresentation.TimberYard);
+            for(int log=0;log<5;log++)
+            {
+                var at=Pillar(root,-.85f+log*.28f,.22f,-1.05f,.22f,.85f,TimberRoadPresentation.TimberYard);
+                at.localRotation=Quaternion.Euler(90,log*8f,0);
+            }
+            var crane=new GameObject("Timber yard hoist").transform;crane.SetParent(root,false);crane.localPosition=new Vector3(1.05f,0,-.55f);
+            Pillar(crane,0,.85f,0,.1f,1.7f,TimberRoadPresentation.TimberYard);
+            Box(crane,.45f,1.55f,0,.95f,.08f,.08f,TimberRoadPresentation.TimberYard);
+            Box(crane,.05f,1.55f,0,.08f,.08f,.55f,TimberRoadPresentation.TimberYard);
+            var arm=new GameObject("Hoist arm").transform;arm.SetParent(crane,false);arm.localPosition=new Vector3(.55f,1.5f,0);
+            Box(arm,.2f,0,0,.55f,.06f,.06f,TimberRoadPresentation.RestrainedBronze);
+            var load=Box(arm,.45f,-.55f,0,.28f,.22f,.28f,TimberRoadPresentation.TimberYard);
+            Box(root,1.15f,.55f,.15f,.08f,1.0f,.08f,stone);
+            var blade=Ball(root,1.15f,.95f,.15f,.42f,.08f,.42f,new Color(.62f,.64f,.68f));blade.localRotation=Quaternion.Euler(90,0,0);
+            var motion=root.gameObject.GetComponent<ResourceSiteMotion>()??root.gameObject.AddComponent<ResourceSiteMotion>();
+            motion.resource="wood";motion.hoistArm=arm;motion.hoistLoad=load;
+            motion.workProps=new[]{load};
+            Box(root,1.25f,1.55f,.55f,.04f,.45f,.28f,TimberRoadPresentation.Lapis);
         }
         /// <summary>
         /// Sparse settlement-edge accents. Offset from the hut center so selection rings and click pads stay free.

@@ -37,6 +37,12 @@ namespace ThronesOfMyth
             // Packaged client: .../dist/<pkg>/Game/ThronesOfMyth_Data → repo docs/. Editor Play Mode: client/Assets → same repo docs/.
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, Application.isEditor ? "../../../docs/qa/evidence/form-march-recall-20261204" : "../../../../docs/qa/evidence/form-march-recall-20261204"));
             Directory.CreateDirectory(folder);
+            string timberFolder=null;
+            if(TimberRoadPresentation.Enabled)
+            {
+                timberFolder=Path.GetFullPath(Path.Combine(Application.dataPath, Application.isEditor ? "../../../work/TimberRoad-QA/evidence/native-play" : "../../../../work/TimberRoad-QA/evidence/native-play"));
+                Directory.CreateDirectory(timberFolder);
+            }
             string proofPath=Path.Combine(folder,"native-capture.json");
             // A failed attempt must not leave an earlier successful proof in place.
             if(File.Exists(proofPath))File.Delete(proofPath);
@@ -66,6 +72,7 @@ namespace ThronesOfMyth
             string selectedCommander=formationHeroId;
             yield return null; yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(Path.Combine(folder, "01-formation.png"));
+            if(!string.IsNullOrEmpty(timberFolder))ScreenCapture.CaptureScreenshot(Path.Combine(timberFolder,"01-formation-world.png"));
             yield return new WaitForSecondsRealtime(0.35f);
             int beforeWood = me.wood;
             var baselineReportIDs=new HashSet<string>();
@@ -78,13 +85,20 @@ namespace ThronesOfMyth
             referenceDispatch = 0; interfacePage = InterfacePage.World;
             string recalledArmyId=null;int cargoAtRecall=0;
             deadline = Time.realtimeSinceStartup + 120f;
+            bool midCaptured=false;
             while (Time.realtimeSinceStartup < deadline)
             {
                 var army=OwnMarches().Find(a=>a.deployed&&a.commanderId==selectedCommander&&!initialMarchIDs.Contains(a.id));
+                if(army!=null&&!midCaptured&&!string.IsNullOrEmpty(timberFolder))
+                {
+                    midCaptured=true;yield return new WaitForEndOfFrame();
+                    ScreenCapture.CaptureScreenshot(Path.Combine(timberFolder,"01b-march-en-route.png"));
+                }
                 if (army != null && CargoTotal(army) > 0)
                 {
                     recalledArmyId=army.id;cargoAtRecall=CargoTotal(army);
                     activeMarchId = army.id;
+                    if(!string.IsNullOrEmpty(timberFolder)){yield return new WaitForEndOfFrame();ScreenCapture.CaptureScreenshot(Path.Combine(timberFolder,"01c-gathering-cargo.png"));}
                     Send(new GameCommand { type = "return", marchId = army.id });
                     break;
                 }
@@ -105,6 +119,11 @@ namespace ThronesOfMyth
                     var proof=new FormMarchCaptureProof{formation=true,afterDelivery=true,activeMarches=me.activeMarches,wood=me.wood,beforeWood=beforeWood,cargoAtRecall=cargoAtRecall,deliveredAmount=deliveredAmount,armyId=recalledArmyId,reportID=delivered.id,baselineReportIDs=baseline,selectedTroops=selectedTroops,reservesBefore=reservesBefore,reservesAfter=reservesAfter};
                     yield return new WaitForEndOfFrame();
                     ScreenCapture.CaptureScreenshot(Path.Combine(folder, "02-after-delivery.png"));
+                    if(!string.IsNullOrEmpty(timberFolder))
+                    {
+                        ScreenCapture.CaptureScreenshot(Path.Combine(timberFolder,"02-after-delivery.png"));
+                        File.WriteAllText(Path.Combine(timberFolder,"native-capture.json"),JsonUtility.ToJson(proof,true));
+                    }
                     yield return new WaitForSecondsRealtime(0.35f);
                     File.WriteAllText(proofPath,JsonUtility.ToJson(proof,true));
                     Debug.Log("FORM_MARCH_CAPTURE_PASS");

@@ -72,12 +72,14 @@ namespace ThronesOfMyth
         }
         private static Color Plate(string id)
         {
+            // Timber Road review keeps the same emblems with a quieter bronze plate.
+            bool timber = TimberRoadPresentation.Enabled;
             switch (id)
             {
-                case "food": return new Color(.28f, .18f, .05f, 1);
-                case "wood": return new Color(.16f, .10f, .05f, 1);
-                case "stone": return new Color(.18f, .19f, .20f, 1);
-                case "gold": return new Color(.32f, .18f, .04f, 1);
+                case "food": return timber ? new Color(.30f, .20f, .08f, 1) : new Color(.28f, .18f, .05f, 1);
+                case "wood": return timber ? new Color(.20f, .13f, .07f, 1) : new Color(.16f, .10f, .05f, 1);
+                case "stone": return timber ? new Color(.22f, .22f, .22f, 1) : new Color(.18f, .19f, .20f, 1);
+                case "gold": return timber ? new Color(.34f, .22f, .08f, 1) : new Color(.32f, .18f, .04f, 1);
                 case "city": case "builders": return new Color(.08f, .22f, .34f, 1);
                 case "world": return new Color(.08f, .2f, .28f, 1);
                 case "search": return new Color(.06f, .18f, .28f, 1);

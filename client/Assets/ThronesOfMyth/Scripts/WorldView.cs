@@ -5,12 +5,14 @@ namespace ThronesOfMyth
 {
     public sealed partial class WorldView : MonoBehaviour
     {
-        private sealed class Piece { public GameObject root; public Vector3 destination; public string label; public Color color; public float health = -1; public bool moving; public string kind, visualKey,compactLabel,icon; public bool owned,working,compactFormation,engaged;public float shieldFraction; public readonly HealthBarTrail healthTrace=new HealthBarTrail(); public ResourceSiteVisual resource; public WorldActorAnimation actor; public readonly ArmyPresentationState presentation=new ArmyPresentationState(); }
+        private sealed class Piece { public GameObject root; public Vector3 destination; public string label; public Color color; public float health = -1; public bool moving; public string kind, visualKey,compactLabel,icon; public bool owned,working,compactFormation,engaged;public float shieldFraction; public readonly HealthBarTrail healthTrace=new HealthBarTrail(); public ResourceSiteVisual resource; public ResourceSiteMotion siteMotion; public ArmyCargoVisual cargoVisual; public WorldActorAnimation actor; public readonly ArmyPresentationState presentation=new ArmyPresentationState(); }
         private readonly Dictionary<string, Piece> pieces = new Dictionary<string, Piece>();
         private readonly WorldArtFactory art = new WorldArtFactory();
         public bool reducedMotion;
         private readonly Color blue = new Color(0.2f, 0.7f, 1f), gold = new Color(0.9f, 0.7f, 0.3f), red = new Color(0.85f, 0.3f, 0.23f);
         private Transform scenery;
+        private TimberRoadAmbient timberAmbient;
+        private MarchOcclusionFade occlusionFade;
         private float synchronizedAt=-100;
         private Texture2D groundTexture;
         public string selectedId,hoveredId;
@@ -41,7 +43,12 @@ namespace ThronesOfMyth
             if (piece.visualKey != visualKey)
             {
                 if (piece.actor != null) { piece.actor.gameObject.SetActive(false); Destroy(piece.actor.gameObject); }
-                piece.actor = art.Build(piece.root.transform, kind, variant, color, mythic, units, commanderId); piece.resource=piece.actor.GetComponent<ResourceSiteVisual>(); piece.visualKey = visualKey;
+                piece.actor = art.Build(piece.root.transform, kind, variant, color, mythic, units, commanderId); piece.resource=piece.actor.GetComponent<ResourceSiteVisual>(); piece.siteMotion=piece.actor.GetComponent<ResourceSiteMotion>(); piece.cargoVisual=null; piece.visualKey = visualKey;
+                if(TimberRoadPresentation.Enabled&&kind=="army")
+                {
+                    piece.cargoVisual=piece.actor.gameObject.AddComponent<ArmyCargoVisual>();
+                    piece.cargoVisual.Ensure(art);
+                }
             }
             if (piece.actor.fire != null) piece.actor.fire.gameObject.SetActive(health != 0);
         }
@@ -106,8 +113,19 @@ namespace ThronesOfMyth
                 Put(seen,n.id,"node",n.x,n.z,n.resource=="stone"?new Color(.62f,.65f,.7f):n.resource=="mana"?new Color(.6f,.35f,.9f):n.resource=="gold"?gold:n.resource=="wood"?new Color(.3f,.55f,.25f):new Color(.75f,.62f,.35f),nodeLabel,-1,n.resource);
                 var piece=pieces[n.id];piece.compactLabel=n.remaining>0?n.remaining.ToString("N0"):"Empty";piece.icon=n.resource;
                 piece.resource?.Observe(n.remaining,n.capacity);
+                bool gatheringHere=false;
+                foreach(var army in world.armies)if(army.state=="Gathering"&&army.targetId==n.id){gatheringHere=true;break;}
+                piece.siteMotion?.Observe(n.remaining,n.capacity,gatheringHere,reducedMotion);
             }
-            foreach(var army in world.armies)if(army.state=="Gathering"&&pieces.TryGetValue(army.targetId??"",out var target)&&target.resource!=null)pieces[army.id].actor.GatheringColor(target.color);
+            foreach(var army in world.armies)
+            {
+                if(army.state=="Gathering"&&pieces.TryGetValue(army.targetId??"",out var target)&&target.resource!=null)pieces[army.id].actor.GatheringColor(target.color);
+                if(pieces.TryGetValue(army.id,out var march))
+                {
+                    bool ownedVisible=army.ownerId==ownId&&!army.lastKnown;
+                    march.cargoVisual?.Observe(army,ownedVisible,reducedMotion);
+                }
+            }
             foreach(var pass in world.passes??System.Array.Empty<SiteData>())
             {
                 string label=pass.name+" · "+(pass.locked?"SEALED":pass.militaryAccess?"ALLIANCE ACCESS":"BLOCKED CROSSING");
@@ -158,6 +176,7 @@ namespace ThronesOfMyth
         private void Update()
         {
             var camera = Camera.main;UpdateGroundCues();
+            timberAmbient?.SetReducedMotion(reducedMotion);
             // Region titles belong to the kingdom overview, above site-level zoom.
             if(topologyRoot!=null&&camera!=null)
                 foreach(var title in topologyRoot.GetComponentsInChildren<TextMesh>())
@@ -181,6 +200,13 @@ namespace ThronesOfMyth
                     else if(unitPixels>40*scale)piece.compactFormation=false;
                     piece.actor.SetWideView(piece.compactFormation);
                 }
+            }
+            if(TimberRoadPresentation.Enabled)
+            {
+                if(occlusionFade==null)occlusionFade=gameObject.AddComponent<MarchOcclusionFade>();
+                if(!string.IsNullOrEmpty(selectedId)&&pieces.TryGetValue(selectedId,out var chosen)&&chosen.kind=="army"&&!chosen.root.Equals(null))
+                    occlusionFade.Refresh(camera,chosen.root.transform.position,scenery,true);
+                else occlusionFade.Clear();
             }
         }
         private readonly WorldLabelLayout labelLayout=new WorldLabelLayout();

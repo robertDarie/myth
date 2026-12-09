@@ -31,6 +31,32 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/TimberRoadPresentation.cs",
+        "client/Assets/ThronesOfMyth/Scripts/TimberRoadAmbient.cs",
+        "client/Assets/ThronesOfMyth/Scripts/ArmyCargoVisual.cs",
+        "client/Assets/ThronesOfMyth/Scripts/ResourceSiteMotion.cs",
+        "client/Assets/ThronesOfMyth/Scripts/MarchOcclusionFade.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Craft.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.CityDistricts.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
+        "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",
+        "client/Assets/ThronesOfMyth/Scripts/FormMarchCapture.cs",
+        "client/Assets/ThronesOfMyth/Scripts/NativeGameplayRecorder.cs",
+        "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
+        "client/Assets/ThronesOfMyth/Editor/TimberRoadReviewBuild.cs",
+        "docs/qa/TIMBER_ROAD_20261209.md",
+        "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Timber Road Painted World.cmd",
+        "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Original Renderer Compare.cmd"
+      ],
+      "reason": "2026-12-09 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off): original Myth lighting/palette/materials, decorative resource hoist and owned cargo visuals, occlusion fade, city diorama light match and quieter HUD plates. Uses owned assets only; no Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/CaptainPresentation.cs",
         "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",

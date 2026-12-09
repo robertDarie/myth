@@ -1,17 +1,17 @@
 {
     "success": true,
     "unityVersion": "6000.3.0f1",
-    "utc": "2026-12-09T11:15:23.9811483Z",
+    "utc": "2026-12-09T18:23:55.5192399Z",
     "testedScope": "Actual Unity JsonUtility, Mesh.CombineMeshes, renderer state, geometry, and texture importer assertions.",
     "limitations": "Not native input, visual quality scoring, Android/device QA, frame-time measurement, shadow-distance execution, or city RenderTexture MSAA execution.",
     "sources": [
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
-            "sha256": "c9391fdd267137aa704be8da35ad9b57a216970b2f822c7bec00b43aca745f9c"
+            "sha256": "dd9a45393e400dd7d4a9199e2217361c9c220086deb099070dae6896bd7b9fad"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",
-            "sha256": "a029d26ccae01218a05b83d8d75284e9074fdd3f473306433eb69061d2ca0d67"
+            "sha256": "4bee42ddce88fea11e705d06b0c8b56ba63f847dbf5d7ef73d888d90d69b903b"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
@@ -19,11 +19,11 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Environment.cs",
-            "sha256": "eb6e6fcb42d0cc9d99a0406777493867a8fc312947cea8844edfebb0e34e19b5"
+            "sha256": "b2616981e387c493b96b2100f1db2df5905adf13e9076494d50115b8d58fe515"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
-            "sha256": "b8183fde0c9dbbc524240ff8cd96e14552ead20f198d953cfaf1a0dce0fc6f9d"
+            "sha256": "0689101858a15a8ec6243087d0eda34f0db301f5f6f8538901f00fd138c88346"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
@@ -31,11 +31,11 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
-            "sha256": "71ed358d4bcd2783097a4fffbe6170870c2623f67b3cd032a19875cf6bbc89af"
+            "sha256": "51abbbd643fd15344a87b4d193c80624bebcb0a65bf008bdaa097dc6806188ce"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
-            "sha256": "98fd6c15abea7977ab5a6b7864501e836ec4ab48e2ada858b031e7aa5616e870"
+            "sha256": "fb70d76f6337bb3074d9b2fbd8e3d74255ea20f1b705872d6689fd389147e642"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/CaptainPresentation.cs",
@@ -55,7 +55,7 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/FormMarchCapture.cs",
-            "sha256": "9b52365e336b09fe954d9fc2ffb7ccb54a3afcd0a3542a21947e8d44ae9287bb"
+            "sha256": "ec9fe05db1e7d0c6cd8ff138c8e353744b36e5fdfebd35072eb0c962067370ed"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Editor/MythArtImporter.cs",

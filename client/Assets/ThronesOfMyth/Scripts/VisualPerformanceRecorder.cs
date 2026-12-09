@@ -31,11 +31,12 @@ namespace ThronesOfMyth
         private string context;
         private string outputFile;
         private float scale;
+        private bool autoArmed,autoIgnoreFocus;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Initialize()
         {
             var arguments=Environment.GetCommandLineArgs();
-            if(Array.IndexOf(arguments,"--thrones-profile")<0)return;
+            if(Array.IndexOf(arguments,"--thrones-profile")<0&&Array.IndexOf(arguments,"--thrones-profile-auto")<0)return;
             string output=null;
             int outputArgument=Array.IndexOf(arguments,"--thrones-profile-output");
             if(outputArgument>=0)
@@ -48,8 +49,17 @@ namespace ThronesOfMyth
                 catch(Exception error){Debug.LogWarning("Visual profiler output is invalid: "+error.Message);return;}
             }
             var root=new GameObject("Opt-in visual performance recorder");DontDestroyOnLoad(root);
-            root.AddComponent<VisualPerformanceRecorder>().outputFile=output;
+            var recorder=root.AddComponent<VisualPerformanceRecorder>();
+            recorder.outputFile=output;
+            if(Array.IndexOf(arguments,"--thrones-profile-auto")>=0){recorder.autoArmed=true;recorder.autoIgnoreFocus=true;}
             Debug.Log("Visual profiler ready. F8 starts a 12-second warmup then 600 frames. Results: "+(output??Path.Combine(Application.persistentDataPath,"VisualReview")));
+        }
+        private void Start()
+        {
+            if(!autoArmed)return;
+            client=FindFirstObjectByType<PrototypeClient>();
+            if(client==null)return;
+            warmupUntil=Time.realtimeSinceStartupAsDouble+8;warming=true;
         }
         private void Update()
         {
@@ -64,8 +74,8 @@ namespace ThronesOfMyth
             }
             if(warming)
             {
-                if(client==null){warming=false;return;}
-                if(!Application.isFocused||Time.realtimeSinceStartupAsDouble<warmupUntil)return;
+                if(client==null){client=FindFirstObjectByType<PrototypeClient>();if(client==null){warming=false;return;}}
+                if((!autoIgnoreFocus&&!Application.isFocused)||Time.realtimeSinceStartupAsDouble<warmupUntil)return;
                 warming=false;count=0;mixedPages=false;configurationChanged=false;focusInterrupted=false;warningCount=0;errorCount=0;
                 captureWidth=Screen.width;captureHeight=Screen.height;captureVsync=QualitySettings.vSyncCount;captureCap=Application.targetFrameRate;page=client.ReviewPage;context=page.ToString();scale=client.ReviewUiScale;
                 captureQuality=QualitySettings.GetQualityLevel();captureAA=QualitySettings.antiAliasing;captureShadow=QualitySettings.shadowDistance;cityRenderSamples=0;
@@ -78,7 +88,7 @@ namespace ThronesOfMyth
         {
             // Start with the next full frame interval after the warmup boundary.
             if(!recording||Time.frameCount==startFrame)return;
-            if(!Application.isFocused){focusInterrupted=true;return;}
+            if(!Application.isFocused){if(!autoIgnoreFocus){focusInterrupted=true;return;}focusInterrupted=true;}
             if(Screen.width!=captureWidth||Screen.height!=captureHeight||QualitySettings.vSyncCount!=captureVsync||Application.targetFrameRate!=captureCap||QualitySettings.GetQualityLevel()!=captureQuality||QualitySettings.antiAliasing!=captureAA||Mathf.Abs(QualitySettings.shadowDistance-captureShadow)>.001f||client!=null&&Mathf.Abs(client.ReviewUiScale-scale)>.001f)configurationChanged=true;
             if(client!=null&&client.ReviewPage!=page)mixedPages=true;
             samples[count++]=Time.unscaledDeltaTime*1000;

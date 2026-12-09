@@ -1,5 +1,9 @@
 # Development report — 2026-11-21
 
+## Timber Road painted-world opt-in — 2026-12-09
+
+Presentation-only reversible look from `work/TimberRoad/` art direction. Flag `--thrones-timber-road-world` (default off). Ivory/terracotta/lapis Greek tints, timber-yard hoist, warmer meadow, resource-site motion, owned cargo cart, occlusion fade, city diorama light match, quieter HUD plates. No Meshy spend. Native Form March gather→Recall delivery passed under painted mode; Windows review at `dist/TimberRoadWorld-Review/`; Android AAB/APK debug-signed (no device). Details: [TIMBER_ROAD_20261209.md](qa/TIMBER_ROAD_20261209.md). Checkpoint: gitignored `work/TimberRoad-QA/STATUS.md`.
+
 ## Premium presentation polish — 2026-12-06 (verification through 2026-12-09)
 
 Owner-directed presentation/rendering implementation is verified on published baseline `06c324e`; final publication is pending. Original Myth culture silhouettes, the painted palette and Built-in/Gamma rendering remain. Server prices, timers, rewards, combat, fog/access authority, protocol 17 and save formats are unchanged. No paid art services are used. Existing unrelated texture metadata/ProjectSettings and the original source save are preserved.

@@ -52,18 +52,29 @@ namespace ThronesOfMyth
         }
         private void Temple(Transform p, Color team, bool grand)
         {
-            Box(p, 0, 0.15f, 0, 4, 0.3f, 3.5f, darkStone);
-            Box(p, 0, 0.38f, 0, 3.6f, 0.18f, 3.1f, stone);
+            Color body = TimberRoadPresentation.Enabled ? TimberRoadPresentation.Ivory : stone;
+            Color baseTone = TimberRoadPresentation.Enabled ? TimberRoadPresentation.Ivory * 0.88f : darkStone;
+            Color roofTone = TimberRoadPresentation.Enabled ? TimberRoadPresentation.Terracotta : bronze;
+            Color cloth = TimberRoadPresentation.Enabled ? TimberRoadPresentation.GreekBanner(team) : team * 0.5f;
+            Color trim = TimberRoadPresentation.Enabled ? TimberRoadPresentation.RestrainedBronze : bronze;
+            Box(p, 0, 0.15f, 0, 4, 0.3f, 3.5f, baseTone);
+            Box(p, 0, 0.38f, 0, 3.6f, 0.18f, 3.1f, body);
+            if (TimberRoadPresentation.Enabled)
+            {
+                Box(p, 0, 0.08f, -1.55f, 2.2f, 0.16f, 0.55f, baseTone);
+                Box(p, 0, 0.22f, -1.35f, 1.7f, 0.14f, 0.4f, body);
+                Box(p, 0, 0.95f, -1.05f, 0.85f, 1.55f, 0.12f, TimberRoadPresentation.DarkEntrance);
+            }
             for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z++)
             {
-                Pillar(p, x * 1.35f, 1.45f, z * 1.1f, 0.32f, 2, stone);
-                Box(p, x * 1.35f, 2.46f, z * 1.1f, 0.51f, 0.17f, 0.51f, bronze);
+                Pillar(p, x * 1.35f, 1.45f, z * 1.1f, 0.32f, 2, body);
+                Box(p, x * 1.35f, 2.46f, z * 1.1f, 0.51f, 0.17f, 0.51f, trim);
             }
-            Box(p, 0, 1.25f, 0.15f, 1.7f, 1.8f, 1.6f, stone);
-            Box(p, 0, 1.1f, -0.68f, 0.7f, 1.3f, 0.06f, team * 0.5f);
-            Roof(p, 2.9f, 3.6f, 3.4f, bronze);
-            Sculpt(p,"arch",new Vector3(0,.75f,-1.04f),new Vector3(.65f,.85f,.55f),bronze);
-            if (grand) { Pillar(p, 0, 3.6f, 0, 0.5f, 0.8f, bronze); Ball(p, 0, 4.1f, 0, 0.7f, 0.7f, 0.7f, team); }
+            Box(p, 0, 1.25f, 0.15f, 1.7f, 1.8f, 1.6f, body);
+            Box(p, 0, 1.1f, -0.68f, 0.7f, 1.3f, 0.06f, cloth);
+            Roof(p, 2.9f, 3.6f, 3.4f, roofTone);
+            Sculpt(p,"arch",new Vector3(0,.75f,-1.04f),new Vector3(.65f,.85f,.55f),trim);
+            if (grand) { Pillar(p, 0, 3.6f, 0, 0.5f, 0.8f, trim); Ball(p, 0, 4.1f, 0, 0.7f, 0.7f, 0.7f, team); }
         }
         public WorldActorAnimation Build(Transform parent, string kind, string variant, Color team, int mythic = 0, UnitCounts units = null, string commanderId = "")
         {
@@ -100,15 +111,24 @@ namespace ThronesOfMyth
                         || ImportedPbrCandidate(root, "SupplyBeacon", inactive ? 1.55f : 2.0f));
                 if (!meshy)
                 {
-                    Pillar(root, 0, inactive ? 1.35f : 1.75f, 0, inactive ? 0.10f : 0.13f, inactive ? 2.7f : 3.5f, bronze);
-                    actor.banner = Box(root, inactive ? 0.45f : 0.65f, inactive ? 2.2f : 2.9f, 0, inactive ? 0.9f : 1.3f, inactive ? 0.65f : 0.9f, 0.07f, team);
-                    Ball(root, 0, inactive ? 2.85f : 3.65f, 0, 0.23f, 0.23f, 0.23f, bronze);
+                    Color pole = TimberRoadPresentation.Enabled ? TimberRoadPresentation.RestrainedBronze : bronze;
+                    Color cloth = TimberRoadPresentation.Enabled ? TimberRoadPresentation.GreekBanner(team) : team;
+                    Color keep = TimberRoadPresentation.Enabled ? TimberRoadPresentation.Ivory : stone;
+                    Color keepDark = TimberRoadPresentation.Enabled ? TimberRoadPresentation.Ivory * 0.82f : darkStone;
+                    Pillar(root, 0, inactive ? 1.35f : 1.75f, 0, inactive ? 0.10f : 0.13f, inactive ? 2.7f : 3.5f, pole);
+                    actor.banner = Box(root, inactive ? 0.45f : 0.65f, inactive ? 2.2f : 2.9f, 0, inactive ? 0.9f : 1.3f, inactive ? 0.65f : 0.9f, 0.07f, cloth);
+                    Ball(root, 0, inactive ? 2.85f : 3.65f, 0, 0.23f, 0.23f, 0.23f, pole);
                     if (fort)
                     {
-                        Box(root, 0, 0.35f, 0, 3.2f, 0.7f, 3, darkStone);
-                        for (int i = 0; i < 4; i++) { float x = i % 2 == 0 ? -1.3f : 1.3f, z = i < 2 ? -1.2f : 1.2f; Box(root, x, 1.15f, z, 0.6f, 1.6f, 0.6f, stone); }
+                        Box(root, 0, 0.35f, 0, 3.2f, 0.7f, 3, keepDark);
+                        for (int i = 0; i < 4; i++) { float x = i % 2 == 0 ? -1.3f : 1.3f, z = i < 2 ? -1.2f : 1.2f; Box(root, x, 1.15f, z, 0.6f, 1.6f, 0.6f, keep); }
+                        if (TimberRoadPresentation.Enabled) CraftedRoof(root, "greek", new Vector3(0, 2.05f, 0), 3.4f, 3.1f, TimberRoadPresentation.Terracotta);
                     }
-                    else if (!inactive) Box(root, 0, 0.08f, 0, 1.1f, 0.16f, 1.1f, darkStone);
+                    else if (!inactive)
+                    {
+                        Box(root, 0, 0.08f, 0, 1.1f, 0.16f, 1.1f, keepDark);
+                        if (TimberRoadPresentation.Enabled) Ball(root, 0, 3.9f, 0, 0.34f, 0.16f, 0.34f, new Color(1f, 0.55f, 0.18f));
+                    }
                 }
                 else
                 {
