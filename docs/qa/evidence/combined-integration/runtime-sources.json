@@ -1,7 +1,7 @@
 [
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
-    "sha256": "381d711de48662618e250d050fac0eb6afb5a6efdbca17e020bc3e0bd4d51b61"
+    "sha256": "d328043cd5e7ce4caf7506671bac202b8476e21b4944d0e651a960dd023756a0"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Exploration.cs",
@@ -9,7 +9,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
-    "sha256": "64e4dfd940d213e3cc16b799885799d964f41935c59f3b2cba254435cecb5c5d"
+    "sha256": "1fc73b577e785b04bf8453b4542588e49f8b114a135e2f3ed7fe6f73e8cdedb2"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Kingdom.cs",
@@ -33,7 +33,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
-    "sha256": "438b1d68c752176210c550fc55f698aef1458195111c06a4dac964731a8c65a8"
+    "sha256": "ac8689ad4c72cc8049880b250c5d9cd8d55c773fd2b15cd0eac7eb7569cc5610"
   },
   {
     "path": "server/campaign.mjs",
@@ -93,7 +93,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
-    "sha256": "995aba81613d01aac94635b81a09199bb2605044fc8f1569cdd2feabf3eeaf9e"
+    "sha256": "71ed358d4bcd2783097a4fffbe6170870c2623f67b3cd032a19875cf6bbc89af"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs",

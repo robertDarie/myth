@@ -1,0 +1,439 @@
+{
+  "scope": "Synthetic values for the exact live World.armySnapshot field set; no player/save data.",
+  "wireFields": [
+    "allianceId",
+    "assignmentId",
+    "assignmentKind",
+    "attackSequence",
+    "attackX",
+    "attackZ",
+    "cargo",
+    "carryCapacity",
+    "civilization",
+    "commanderId",
+    "damage",
+    "defense",
+    "deployed",
+    "equippedRelic",
+    "formationActive",
+    "formationName",
+    "gather",
+    "hasOrder",
+    "heal",
+    "health",
+    "homeX",
+    "homeZ",
+    "id",
+    "lastSkill",
+    "lastSkillRole",
+    "level",
+    "maxHealth",
+    "mitigation",
+    "mythic",
+    "name",
+    "nextActive",
+    "ownerId",
+    "protectedField",
+    "pve",
+    "rage",
+    "recovery",
+    "route",
+    "secondaryCommanderId",
+    "shield",
+    "skillCasts",
+    "skillKind",
+    "speed",
+    "state",
+    "targetId",
+    "targetX",
+    "targetZ",
+    "troops",
+    "units",
+    "x",
+    "z"
+  ],
+  "scalarExpectations": [
+    {
+      "path": "allianceId",
+      "value": "synthetic-allianceId"
+    },
+    {
+      "path": "assignmentId",
+      "value": "synthetic-assignmentId"
+    },
+    {
+      "path": "assignmentKind",
+      "value": "synthetic-assignmentKind"
+    },
+    {
+      "path": "attackSequence",
+      "value": "6"
+    },
+    {
+      "path": "attackX",
+      "value": "7.25"
+    },
+    {
+      "path": "attackZ",
+      "value": "8.25"
+    },
+    {
+      "path": "cargo.food",
+      "value": "101"
+    },
+    {
+      "path": "cargo.wood",
+      "value": "102"
+    },
+    {
+      "path": "cargo.stone",
+      "value": "103"
+    },
+    {
+      "path": "cargo.gold",
+      "value": "104"
+    },
+    {
+      "path": "cargo.mana",
+      "value": "105"
+    },
+    {
+      "path": "cargo.aether",
+      "value": "106"
+    },
+    {
+      "path": "carryCapacity",
+      "value": "10"
+    },
+    {
+      "path": "civilization",
+      "value": "synthetic-civilization"
+    },
+    {
+      "path": "commanderId",
+      "value": "synthetic-commanderId"
+    },
+    {
+      "path": "damage",
+      "value": "13.25"
+    },
+    {
+      "path": "defense",
+      "value": "14.25"
+    },
+    {
+      "path": "deployed",
+      "value": "true"
+    },
+    {
+      "path": "equippedRelic",
+      "value": "synthetic-equippedRelic"
+    },
+    {
+      "path": "formationActive",
+      "value": "true"
+    },
+    {
+      "path": "formationName",
+      "value": "synthetic-formationName"
+    },
+    {
+      "path": "gather",
+      "value": "19.25"
+    },
+    {
+      "path": "hasOrder",
+      "value": "true"
+    },
+    {
+      "path": "heal",
+      "value": "21.25"
+    },
+    {
+      "path": "health",
+      "value": "22"
+    },
+    {
+      "path": "homeX",
+      "value": "23.25"
+    },
+    {
+      "path": "homeZ",
+      "value": "24.25"
+    },
+    {
+      "path": "id",
+      "value": "synthetic-id"
+    },
+    {
+      "path": "lastSkill",
+      "value": "synthetic-lastSkill"
+    },
+    {
+      "path": "lastSkillRole",
+      "value": "synthetic-lastSkillRole"
+    },
+    {
+      "path": "level",
+      "value": "28"
+    },
+    {
+      "path": "maxHealth",
+      "value": "29"
+    },
+    {
+      "path": "mitigation",
+      "value": "30.25"
+    },
+    {
+      "path": "mythic",
+      "value": "31"
+    },
+    {
+      "path": "name",
+      "value": "synthetic-name"
+    },
+    {
+      "path": "nextActive",
+      "value": "synthetic-nextActive"
+    },
+    {
+      "path": "ownerId",
+      "value": "synthetic-ownerId"
+    },
+    {
+      "path": "protectedField",
+      "value": "true"
+    },
+    {
+      "path": "pve",
+      "value": "36.25"
+    },
+    {
+      "path": "rage",
+      "value": "37"
+    },
+    {
+      "path": "recovery",
+      "value": "38.25"
+    },
+    {
+      "path": "route.0.x",
+      "value": "14.25"
+    },
+    {
+      "path": "route.0.z",
+      "value": "18.5"
+    },
+    {
+      "path": "route.1.x",
+      "value": "27.75"
+    },
+    {
+      "path": "route.1.z",
+      "value": "31.25"
+    },
+    {
+      "path": "secondaryCommanderId",
+      "value": "synthetic-secondaryCommanderId"
+    },
+    {
+      "path": "shield",
+      "value": "41"
+    },
+    {
+      "path": "skillCasts",
+      "value": "42"
+    },
+    {
+      "path": "skillKind",
+      "value": "synthetic-skillKind"
+    },
+    {
+      "path": "speed",
+      "value": "44.25"
+    },
+    {
+      "path": "state",
+      "value": "synthetic-state"
+    },
+    {
+      "path": "targetId",
+      "value": "synthetic-targetId"
+    },
+    {
+      "path": "targetX",
+      "value": "47.25"
+    },
+    {
+      "path": "targetZ",
+      "value": "48.25"
+    },
+    {
+      "path": "troops",
+      "value": "49"
+    },
+    {
+      "path": "units.infantry",
+      "value": "11"
+    },
+    {
+      "path": "units.archers",
+      "value": "12"
+    },
+    {
+      "path": "units.cavalry",
+      "value": "13"
+    },
+    {
+      "path": "units.veteranInfantry",
+      "value": "14"
+    },
+    {
+      "path": "units.veteranArchers",
+      "value": "15"
+    },
+    {
+      "path": "units.veteranCavalry",
+      "value": "16"
+    },
+    {
+      "path": "units.columnInfantry",
+      "value": "17"
+    },
+    {
+      "path": "units.columnArchers",
+      "value": "18"
+    },
+    {
+      "path": "units.columnCavalry",
+      "value": "19"
+    },
+    {
+      "path": "units.bulwarkInfantry",
+      "value": "20"
+    },
+    {
+      "path": "units.bulwarkArchers",
+      "value": "21"
+    },
+    {
+      "path": "units.bulwarkCavalry",
+      "value": "22"
+    },
+    {
+      "path": "units.titanInfantry",
+      "value": "23"
+    },
+    {
+      "path": "units.titanArchers",
+      "value": "24"
+    },
+    {
+      "path": "units.titanCavalry",
+      "value": "25"
+    },
+    {
+      "path": "x",
+      "value": "51.25"
+    },
+    {
+      "path": "z",
+      "value": "52.25"
+    }
+  ],
+  "snapshot": {
+    "version": 17,
+    "players": [
+      {
+        "id": "synthetic-city",
+        "homeFormations": [
+          {
+            "allianceId": "synthetic-allianceId",
+            "assignmentId": "synthetic-assignmentId",
+            "assignmentKind": "synthetic-assignmentKind",
+            "attackSequence": 6,
+            "attackX": 7.25,
+            "attackZ": 8.25,
+            "cargo": {
+              "food": 101,
+              "wood": 102,
+              "stone": 103,
+              "gold": 104,
+              "mana": 105,
+              "aether": 106
+            },
+            "carryCapacity": 10,
+            "civilization": "synthetic-civilization",
+            "commanderId": "synthetic-commanderId",
+            "damage": 13.25,
+            "defense": 14.25,
+            "deployed": true,
+            "equippedRelic": "synthetic-equippedRelic",
+            "formationActive": true,
+            "formationName": "synthetic-formationName",
+            "gather": 19.25,
+            "hasOrder": true,
+            "heal": 21.25,
+            "health": 22,
+            "homeX": 23.25,
+            "homeZ": 24.25,
+            "id": "synthetic-id",
+            "lastSkill": "synthetic-lastSkill",
+            "lastSkillRole": "synthetic-lastSkillRole",
+            "level": 28,
+            "maxHealth": 29,
+            "mitigation": 30.25,
+            "mythic": 31,
+            "name": "synthetic-name",
+            "nextActive": "synthetic-nextActive",
+            "ownerId": "synthetic-ownerId",
+            "protectedField": true,
+            "pve": 36.25,
+            "rage": 37,
+            "recovery": 38.25,
+            "route": [
+              {
+                "x": 14.25,
+                "z": 18.5
+              },
+              {
+                "x": 27.75,
+                "z": 31.25
+              }
+            ],
+            "secondaryCommanderId": "synthetic-secondaryCommanderId",
+            "shield": 41,
+            "skillCasts": 42,
+            "skillKind": "synthetic-skillKind",
+            "speed": 44.25,
+            "state": "synthetic-state",
+            "targetId": "synthetic-targetId",
+            "targetX": 47.25,
+            "targetZ": 48.25,
+            "troops": 49,
+            "units": {
+              "infantry": 11,
+              "archers": 12,
+              "cavalry": 13,
+              "veteranInfantry": 14,
+              "veteranArchers": 15,
+              "veteranCavalry": 16,
+              "columnInfantry": 17,
+              "columnArchers": 18,
+              "columnCavalry": 19,
+              "bulwarkInfantry": 20,
+              "bulwarkArchers": 21,
+              "bulwarkCavalry": 22,
+              "titanInfantry": 23,
+              "titanArchers": 24,
+              "titanCavalry": 25
+            },
+            "x": 51.25,
+            "z": 52.25
+          }
+        ]
+      }
+    ]
+  }
+}

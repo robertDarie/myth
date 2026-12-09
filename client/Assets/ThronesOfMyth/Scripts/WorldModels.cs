@@ -61,15 +61,43 @@ namespace ThronesOfMyth
     }
     [Serializable] public sealed class TroopTypeData { public string id, name, role, description; public float health, damage, speed, duration, orderSeconds, promotionSeconds; public int cityLevel,tier,sourceAvailable,orderAmount,promotionAmount; public string baseId,sourceId,lockedReason; public ResourceAmounts cost,orderCost,promotionCost; }
     [Serializable] public sealed class MilitaryRosterData { public bool siegeAvailable; public string siegeReason, sharedFacility; public int productionClasses, tiersPerClass; }
+    // Finite wire shape of World.armySnapshot. Home formations contain no city
+    // snapshot (and therefore no nested homeFormations) on the server.
+    [Serializable] public sealed class HomeFormationData
+    {
+        public string id,ownerId,name,civilization,commanderId,secondaryCommanderId,allianceId,state,targetId;
+        public string assignmentKind,assignmentId,skillKind,lastSkill,lastSkillRole,nextActive,equippedRelic,formationName;
+        public bool protectedField,deployed,formationActive,hasOrder;
+        public int carryCapacity,attackSequence,troops,mythic,health,rage,shield,skillCasts,level,maxHealth;
+        public float attackX,attackZ,x,z,homeX,homeZ,targetX,targetZ,recovery,defense,damage,speed,heal,gather,pve,mitigation;
+        public ResourceAmounts cargo;
+        public UnitCounts units;
+        public RoutePoint[] route;
+
+        // Explicit view conversion; methods are not serialized by JsonUtility.
+        // Copies nested mutable payloads so a presentation edit cannot change the DTO.
+        public ArmyData ToArmyData() => new ArmyData
+        {
+            id=id,ownerId=ownerId,name=name,civilization=civilization,commanderId=commanderId,secondaryCommanderId=secondaryCommanderId,
+            allianceId=allianceId,state=state,targetId=targetId,assignmentKind=assignmentKind,assignmentId=assignmentId,
+            skillKind=skillKind,lastSkill=lastSkill,lastSkillRole=lastSkillRole,nextActive=nextActive,equippedRelic=equippedRelic,formationName=formationName,
+            protectedField=protectedField,deployed=deployed,formationActive=formationActive,hasOrder=hasOrder,
+            carryCapacity=carryCapacity,attackSequence=attackSequence,troops=troops,mythic=mythic,health=health,rage=rage,shield=shield,
+            skillCasts=skillCasts,level=level,maxHealth=maxHealth,attackX=attackX,attackZ=attackZ,x=x,z=z,homeX=homeX,homeZ=homeZ,
+            targetX=targetX,targetZ=targetZ,recovery=recovery,defense=defense,damage=damage,speed=speed,heal=heal,gather=gather,pve=pve,mitigation=mitigation,
+            cargo=cargo==null?null:new ResourceAmounts{food=cargo.food,wood=cargo.wood,stone=cargo.stone,gold=cargo.gold,mana=cargo.mana,aether=cargo.aether},
+            units=units?.Copy(),route=route==null?null:Array.ConvertAll(route,point=>point==null?null:new RoutePoint{x=point.x,z=point.z})
+        };
+    }
     [Serializable] public sealed class ArmyData
     {
         public string id, ownerId, name, civilization, commanderId, secondaryCommanderId, allianceId, state, targetId, ageName, lastSkill, lastSkillRole, nextActive, skillKind, allianceRole, assignmentKind, assignmentId;
-        public bool deployed, mapVisible, lastKnown, protectedField; public float observedAt; public int activeMarches, carryCapacity; public ResourceAmounts cargo; public ArmyData[] homeFormations; public CoreReport[] reports;
+        public bool deployed, mapVisible, lastKnown, protectedField; public float observedAt; public int activeMarches, carryCapacity; public ResourceAmounts cargo; public HomeFormationData[] homeFormations; public CoreReport[] reports;
         public EconomyData economy; public int aether,numericVersion;
         public InventoryData inventory; public PowerData powerBreakdown;
         public TroopTypeData[] trainingOptions; public MilitaryRosterData militaryRoster;
         public RoutePoint[] route;
-        public float x, z, homeX, homeZ, targetX, targetZ, attackX, attackZ, recovery, damage, speed, heal, gather, trainingDuration, recruitDuration;
+        public float x, z, homeX, homeZ, targetX, targetZ, attackX, attackZ, recovery, defense, damage, speed, heal, gather, pve, mitigation, trainingDuration, recruitDuration;
         public int trainingBatch; public bool terrainExplored;
         public int health, maxHealth, gold, wood, food, troops, mythic, cityLevel, level, kills;
         public float xp;

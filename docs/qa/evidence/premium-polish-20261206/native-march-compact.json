@@ -1,0 +1,17 @@
+{
+    "formation": true,
+    "afterDelivery": true,
+    "activeMarches": 0,
+    "wood": 10096,
+    "beforeWood": 10092,
+    "cargoAtRecall": 80,
+    "deliveredAmount": 80,
+    "selectedTroops": 900,
+    "reservesBefore": 900,
+    "reservesAfter": 900,
+    "armyId": "1eceffa6-eae2-4846-8d93-dd2105bb4bdf",
+    "reportID": "bb69dc75-c62d-4b9a-ba51-ecce0539be54",
+    "baselineReportIDs": [
+        "e3bd5ec9-76a2-440f-9d31-15065a334f54"
+    ]
+}

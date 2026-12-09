@@ -7,6 +7,8 @@ namespace ThronesOfMyth
     // Authored rigs and original modular architecture share a restrained painted palette.
     public sealed partial class WorldArtFactory
     {
+        // Same-build comparison for native review; never changes gameplay or art selection.
+        internal static readonly bool UseLegacyLighting = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--thrones-legacy-lighting") >= 0;
         private Texture2D brushwork;
         private readonly Dictionary<Color, Material> materials = new Dictionary<Color, Material>();
         private readonly Color stone = new Color(0.72f, 0.69f, 0.57f), darkStone = new Color(0.35f, 0.39f, 0.36f), bronze = new Color(0.64f, 0.43f, 0.19f), timber = new Color(0.29f, 0.18f, 0.10f);
@@ -15,7 +17,14 @@ namespace ThronesOfMyth
             if (!materials.TryGetValue(color, out var material))
             {
                 material = new Material(Shader.Find("Standard")) { color = color };
-                material.SetFloat("_Glossiness", 0.06f);material.mainTexture=brushwork??(brushwork=Resources.Load<Texture2D>("Art/MythBrushwork"));material.enableInstancing=true; materials.Add(color, material);
+                // Only canonical authored palette entries receive a surface response.
+                // Team colors, effects and other painted accents keep their existing finish.
+                bool bronzeSurface = color.Equals(bronze), timberSurface = color.Equals(timber);
+                bool stoneSurface = color.Equals(stone) || color.Equals(darkStone);
+                material.name = bronzeSurface ? "Painted bronze" : timberSurface ? "Painted timber" : stoneSurface ? "Painted stone" : "Painted pigment";
+                material.SetFloat("_Metallic", bronzeSurface ? 0.30f : 0f);
+                material.SetFloat("_Glossiness", bronzeSurface ? 0.26f : timberSurface ? 0.045f : stoneSurface ? 0.025f : 0.06f);
+                material.mainTexture=brushwork??(brushwork=Resources.Load<Texture2D>("Art/MythBrushwork"));material.enableInstancing=true; materials.Add(color, material);
             }
             return material;
         }

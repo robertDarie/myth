@@ -60,11 +60,16 @@ namespace ThronesOfMyth
             material.SetFloat("_Glossiness",0.03f);material.SetFloat("_Metallic",0f);
             ground.GetComponent<Renderer>().enabled=false;BuildRelief(material);
             RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor=new Color(.56f,.64f,.70f);
-            RenderSettings.ambientEquatorColor=new Color(.40f,.46f,.40f);
-            RenderSettings.ambientGroundColor=new Color(.24f,.22f,.16f); RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.34f,.44f,.45f); RenderSettings.fogStartDistance = 105; RenderSettings.fogEndDistance = 185;
-            var sun = GameObject.Find("Sun"); if (sun != null) { var light = sun.GetComponent<Light>(); if (light != null) { light.cullingMask &= ~((1 << 30) | (1 << 31)); light.color = new Color(1f,0.93f,0.76f); light.intensity = 1.22f; light.shadows = LightShadows.Soft; light.shadowStrength = 0.64f; sun.transform.rotation = Quaternion.Euler(48f,-38f,0f); } }
-            QualitySettings.shadowDistance = 120;
+            // Leave room for warm direct light on pale stone instead of adding a second
+            // bright wash over it. The comparison flag restores the exact former light rig.
+            bool legacyLighting=WorldArtFactory.UseLegacyLighting;
+            RenderSettings.ambientSkyColor=legacyLighting?new Color(.56f,.64f,.70f):new Color(.40f,.48f,.56f);
+            RenderSettings.ambientEquatorColor=legacyLighting?new Color(.40f,.46f,.40f):new Color(.28f,.33f,.31f);
+            RenderSettings.ambientGroundColor=legacyLighting?new Color(.24f,.22f,.16f):new Color(.16f,.15f,.13f);
+            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = new Color(.34f,.44f,.45f); RenderSettings.fogStartDistance = 105; RenderSettings.fogEndDistance = 185;
+            var sun = GameObject.Find("Sun"); if (sun != null) { var light = sun.GetComponent<Light>(); if (light != null) { light.cullingMask &= ~((1 << 29) | (1 << 30) | (1 << 31)); light.color = legacyLighting?new Color(1f,.93f,.76f):new Color(1f,.95f,.85f); light.intensity = legacyLighting?1.22f:1.05f; light.shadows = LightShadows.Soft; light.shadowStrength = 0.64f; sun.transform.rotation = Quaternion.Euler(48f,-38f,0f); } }
+            // Cap the desktop range without expanding low/mobile quality's smaller budget.
+            QualitySettings.shadowDistance = Mathf.Min(QualitySettings.shadowDistance,120f);
             // Opt-in diagnostic only: compare the same view with shadows disabled.
             if(System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"--thrones-no-shadows")>=0)
             {QualitySettings.shadows=ShadowQuality.Disable;Debug.Log("Shadow diagnostic active · "+SystemInfo.graphicsDeviceName+" · "+SystemInfo.graphicsDeviceVersion);}

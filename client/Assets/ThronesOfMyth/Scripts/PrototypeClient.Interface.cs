@@ -11,7 +11,7 @@ namespace ThronesOfMyth
         private float interfaceScalePreference = 1, toastUntil, lastSnapshotAt;
         private bool compactHud, labelsEnabled = true, advancedConnection, reducedMotion, selectionDockCollapsed;
         private string previousToast = "";
-        private Vector2 contentScroll, rosterScroll;
+        private Vector2 contentScroll, rosterScroll, kingdomEntryScroll;
         private int heroFilter;
         private bool onlyOwnedHeroes;
         private string heroSearch = "";
@@ -237,6 +237,12 @@ namespace ThronesOfMyth
             marchStatus.Begin(world);theme.BeginTooltips();theme.ReducedMotion = reducedMotion;theme.ApplyScale(InterfaceScale);
             cityDiorama?.SetVisible(cityExperience.BlocksWorld && !LoadingActive && me!=null,cityExperience.Blend);
             commanderPreview?.SetVisible(interfacePage == InterfacePage.Heroes && !LoadingActive && showCommanderModel);
+            if(captainPresentation!=null)
+            {
+                var heroes=world?.commanders;
+                var selected=heroes!=null&&heroes.Length>0?Array.Find(heroes,hero=>hero.id==inspectedHeroId)??heroes[0]:null;
+                captainPresentation.SetVisible(interfacePage==InterfacePage.Heroes&&!LoadingActive&&!showCommanderModel&&!preferCaptainStudy&&selected?.id=="captain");
+            }
             if (map != null) map.reducedMotion = reducedMotion;
             if(cameraControl!=null)cameraControl.reducedMotion=reducedMotion;
             if (!LoadingActive && world != null && interfacePage == InterfacePage.World && !cityExperience.BlocksWorld) { DrawMarchRoute(); map.labelScale = InterfaceScale; if (labelsEnabled) map.DrawLabels(Camera.main,theme); }
@@ -261,6 +267,7 @@ namespace ThronesOfMyth
                     if(referenceDispatch==1)DrawReferenceDispatch();
                     else if(referenceDispatch==0&&!referenceExplore&&(interfacePage==InterfacePage.World||interfacePage==InterfacePage.City)){if(!referenceSearchOpen)DrawReferenceQuests();DrawReferenceUtilities();}
                     if(referenceExplore&&interfacePage==InterfacePage.World)DrawReferenceExplore();
+                    DrawReferenceResourcePanel();
                     DrawInterfaceToast();
                     if(me.IsReferenceQa)theme.OneLine(new Rect(270,84,ViewWidth-290,26),"EXPERIMENTAL / TEST DATA · City QA only · Military interoperability BLOCKED",theme.Eyebrow);
                 }
@@ -286,9 +293,11 @@ namespace ThronesOfMyth
             var brand = new GUIStyle(theme.Title) { fontSize = 58 };
             theme.Text(new Rect(116, centerY + 8, 650, 140), "THRONES\nOF MYTH", brand);
             theme.Text(new Rect(120, centerY + 170, 480, 100), "Raise a civilization. Command heroes and beasts.\nReclaim the thrones of the gods.", theme.Heading);
-            var panel = new Rect(ViewWidth - 594, Mathf.Max(24, centerY - 390), 514, 780);
+            float panelHeight=Mathf.Min(780,ViewHeight-SafeT-SafeB-48);
+            var panel = new Rect(ViewWidth-SafeR-594, Mathf.Max(SafeT+24,centerY-panelHeight*.5f),514,panelHeight);
             theme.Panel(panel);
             GUILayout.BeginArea(new Rect(panel.x + 30, panel.y + 24, panel.width - 60, panel.height - 48));
+            kingdomEntryScroll=GUILayout.BeginScrollView(kingdomEntryScroll);
             GUILayout.Label("YOUR LEGEND BEGINS", theme.Eyebrow);
             GUILayout.Label("Enter your kingdom", theme.Title);
             GUILayout.Space(12); GUILayout.Label("KINGDOM", theme.Eyebrow);
@@ -322,6 +331,7 @@ namespace ThronesOfMyth
             GUILayout.Space(18); advancedConnection = GUILayout.Toggle(advancedConnection, "Connection settings");
             if (advancedConnection) { GUILayout.Label("Server address", theme.Small); serverUrl = GUILayout.TextField(serverUrl, 160, GUILayout.Height(30)); GUILayout.Label("Kingdom invitation code (private tests)", theme.Small); kingdomJoinCode = GUILayout.PasswordField(kingdomJoinCode, '*', 128, GUILayout.Height(30)); }
             if (status != previousToast || !string.IsNullOrEmpty(status)) GUILayout.Label(status, theme.Small);
+            GUILayout.EndScrollView();
             GUILayout.EndArea();
             theme.Text(new Rect(120, ViewHeight - 55, 600, 25), "THRONES OF MYTH  ·  "+ReleaseIdentity.Label, theme.Eyebrow);
         }

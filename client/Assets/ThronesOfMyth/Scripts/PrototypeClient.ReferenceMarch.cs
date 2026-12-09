@@ -68,7 +68,7 @@ namespace ThronesOfMyth
         }
         private void DrawReferenceDispatch()
         {
-            var rail=new Rect(ViewWidth-SafeR-130,SafeT+5,125,ViewHeight-SafeT-SafeB-16);MythInterfaceTheme.Fill(rail,new Color(.20f,.25f,.10f,.75f));
+            var rail=new Rect(ViewWidth-SafeR-130,SafeT+5,125,ViewHeight-SafeT-SafeB-16);MythInterfaceTheme.Fill(rail,referenceSurface);
             GUI.Label(new Rect(rail.x+7,rail.y+10,111,55),MarchCopy.RailHeader(me.activeMarches,me.marchSlots),ReferenceText(17,Color.white,true,TextAnchor.MiddleCenter));
             var tip=new Rect(Mathf.Max(ContentLeft,rail.x-248),SafeT+22,214,167);ReferencePaper(tip);GUI.Label(new Rect(tip.x+17,tip.y+16,180,61),"Form a march from city reserves. Deployed slots and selected troops are separate counts.",ReferenceText(16,new Color(.38f,.31f,.22f),false,TextAnchor.MiddleCenter));
             if(ReferenceButton(new Rect(tip.x+15,tip.y+88,184,66),"Form March",false,me.activeMarches<me.marchSlots))
@@ -89,21 +89,45 @@ namespace ThronesOfMyth
         }
         private void DrawReferenceFormation()
         {
-            var r=U(ReferenceHudLayout.FormationIn(ViewWidth,ViewHeight,SafeL,SafeR,SafeT,SafeB));ReferencePaper(r);MythInterfaceTheme.Fill(new Rect(r.x+1,r.y+54,r.width-2,r.height-66),new Color(.015f,.37f,.51f));
-            GUI.Label(new Rect(r.x+24,r.y+7,r.width-80,32),"Form March",ReferenceText(25,new Color(.43f,.43f,.36f),true,TextAnchor.MiddleCenter));
-            GUI.Label(new Rect(r.x+24,r.y+36,r.width-80,20),MarchCopy.FormationSubtitle(me.activeMarches,me.marchSlots,formationUnits.Total+formationMythic),ReferenceText(14,new Color(.43f,.43f,.36f),true,TextAnchor.MiddleCenter));
+            var r=U(ReferenceHudLayout.FormationIn(ViewWidth,ViewHeight,SafeL,SafeR,SafeT,SafeB));ReferencePaper(r);MythInterfaceTheme.Fill(new Rect(r.x+1,r.y+54,r.width-2,r.height-66),referenceSurface);
+            GUI.Label(new Rect(r.x+24,r.y+7,r.width-80,32),"Form March",ReferenceText(25,referenceInk,true,TextAnchor.MiddleCenter));
+            GUI.Label(new Rect(r.x+24,r.y+36,r.width-80,20),MarchCopy.FormationSubtitle(me.activeMarches,me.marchSlots,formationUnits.Total+formationMythic),ReferenceText(14,referenceInk,true,TextAnchor.MiddleCenter));
             if(ReferenceButton(new Rect(r.xMax-55,r.y+8,39,39),"×")){ReferenceBack();return;}
-            var hero=Array.Find(world.commanders,h=>h.id==formationHeroId);var ink=new Color(.85f,.96f,.98f);
+            var hero=Array.Find(world.commanders,h=>h.id==formationHeroId);var ink=MythInterfaceTheme.Cream;
             float leftW=Mathf.Min(352,(r.width-80)*.4f);float rightX=r.x+58+leftW;float rightW=Mathf.Max(280,r.xMax-rightX-24);
-            if(hero!=null){theme.PortraitCard(new Rect(r.x+58,r.y+90,leftW,Mathf.Min(477,r.height-220)),hero.id,RarityColor(hero.color));var heroStyle=ReferenceText(23,ink,true,TextAnchor.MiddleCenter);GUI.Label(new Rect(r.x+58,r.yMax-122,leftW,38),FitRef(hero.name,leftW-8,heroStyle),heroStyle);}
-            if(ReferenceButton(new Rect(r.x+58,r.yMax-74,leftW,43),"CHANGE COMMANDER")){
+            const string checkingFooter="Checking the current target and authorized route…";
+            const string invalidFooter="Choose an available commander and ready troops within capacity.";
+            const string readyFooter="Unselected troops stay in your city. Deployed marches stay separate from this selection.";
+            var footerStyle=ReferenceText(13,ink);
+            // Reserve every status at the readable font size so validity changes
+            // cannot move the action row or push text out into the cream rail.
+            referenceMeasure.text=checkingFooter;float footerHeight=Mathf.Max(24,footerStyle.CalcHeight(referenceMeasure,rightW));
+            referenceMeasure.text=invalidFooter;footerHeight=Mathf.Max(footerHeight,footerStyle.CalcHeight(referenceMeasure,rightW));
+            referenceMeasure.text=readyFooter;footerHeight=Mathf.Max(footerHeight,footerStyle.CalcHeight(referenceMeasure,rightW));
+            var footer=new Rect(rightX,r.yMax-16-footerHeight,rightW,footerHeight);
+            referenceMeasure.text="ALL READY";
+            var allReadyStyle=ReferenceText(18,MythInterfaceTheme.Cream,true,TextAnchor.MiddleCenter);
+            float allReadyWidth=Mathf.Min(rightW,Mathf.Max(125,allReadyStyle.CalcSize(referenceMeasure).x+20));
+            float allReadyHeight=Mathf.Max(27,allReadyStyle.lineHeight+8);
+            float actionY=footer.y-8-69,allReadyY=actionY-8-allReadyHeight;
+            var heroStyle=ReferenceText(23,ink,true,TextAnchor.MiddleCenter);
+            float heroNameHeight=Mathf.Max(38,heroStyle.lineHeight+4),heroNameY=actionY-8-heroNameHeight;
+            if(hero!=null){theme.PortraitCard(new Rect(r.x+58,r.y+90,leftW,Mathf.Max(1,Mathf.Min(477,heroNameY-8-(r.y+90)))),hero.id,Color.Lerp(referenceGold,RarityColor(hero.color),.25f));GUI.Label(new Rect(r.x+58,heroNameY,leftW,heroNameHeight),FitRef(hero.name,leftW-8,heroStyle),heroStyle);}
+            if(ReferenceButton(new Rect(r.x+58,actionY,leftW,69),"CHANGE COMMANDER")){
                 int next=Array.IndexOf(me.ownedCommanders,formationHeroId);for(int j=1;j<=me.ownedCommanders.Length;j++){string id=me.ownedCommanders[(next+j)%me.ownedCommanders.Length];if(!OwnMarches().Exists(a=>a.deployed&&a.commanderId==id)){formationHeroId=id;break;}}
             }
-            var view=new Rect(rightX,r.y+125,rightW,Mathf.Min(345,r.height-280));formationTroopScroll=GUI.BeginScrollView(view,formationTroopScroll,new Rect(0,0,Mathf.Max(280,rightW-20),Math.Max(345,(world.troopTypes.Length+1)*86)));
+            var progress=Array.Find(me.heroProgress,h=>h.id==formationHeroId);int cap=progress?.marchTroopCap>0?progress.marchTroopCap:me.marchTroopCap;
+            var camp=Array.Find(world.camps,c=>c.id==referenceDestination);int ap=referenceOrder=="attack"?(camp?.apCost??me.economy.rules.campAP):0;
+            var summaryStyle=ReferenceText(18,ink,true);
+            referenceMeasure.text=MarchCopy.Selected(formationUnits.Total+formationMythic)+" · capacity "+cap.ToString("N0")+"\nAP "+me.economy.ap+" / "+me.economy.apCap+"   ·   Cost "+ap;
+            float summaryHeight=Mathf.Max(56,Mathf.Max(summaryStyle.lineHeight*2+4,summaryStyle.CalcHeight(referenceMeasure,rightW)));
+            var summary=new Rect(rightX,allReadyY-8-summaryHeight,rightW,summaryHeight);
+            float viewTop=r.y+125;
+            var view=new Rect(rightX,viewTop,rightW,Mathf.Max(1,Mathf.Min(345,summary.y-12-viewTop)));formationTroopScroll=GUI.BeginScrollView(view,formationTroopScroll,new Rect(0,0,Mathf.Max(280,rightW-20),Math.Max(345,(world.troopTypes.Length+1)*86)));
             for(int i=0;i<=world.troopTypes.Length;i++){
                 bool myth=i==world.troopTypes.Length;var t=myth?null:world.troopTypes[i];string id=myth?"mythic":t.id;
                 int available=myth?me.reserveMythic:me.reserveUnits.Get(id),count=myth?formationMythic:formationUnits.Get(id);var row=new Rect(0,i*86,Mathf.Max(280,rightW-24),81);
-                MythInterfaceTheme.Fill(row,new Color(.015f,.29f,.42f));theme.Circle(new Rect(9,row.y+10,46,46),referenceGold);GUI.Label(new Rect(9,row.y+10,46,46),myth?"M":t.tier.ToString(),ReferenceText(22,Color.white,true,TextAnchor.MiddleCenter));
+                MythInterfaceTheme.Fill(row,Color.Lerp(referenceBlue,referenceSurface,.30f));theme.Circle(new Rect(9,row.y+10,46,46),referenceGold);GUI.Label(new Rect(9,row.y+10,46,46),myth?"M":t.tier.ToString(),ReferenceText(22,referenceInk,true,TextAnchor.MiddleCenter));
                 GUI.Label(new Rect(67,row.y+3,Mathf.Max(120,row.width-180),30),myth?"Mythic escort":t.name+" · T"+t.tier,ReferenceText(17,ink,true));
                 GUI.Label(new Rect(67,row.y+31,Mathf.Max(120,row.width-180),24),"Ready "+available.ToString("N0"),ReferenceText(14,ink));
                 count=Mathf.RoundToInt(GUI.HorizontalSlider(new Rect(67,row.y+61,Mathf.Max(120,row.width-190),17),count,0,Math.Max(1,available)));count=Mathf.Clamp(count,0,available);
@@ -111,14 +135,12 @@ namespace ThronesOfMyth
                 string edited=GUI.TextField(new Rect(row.xMax-120,row.y+26,105,36),entry,7);if(edited!=entry&&int.TryParse(edited,out int parsed))count=Mathf.Clamp(parsed,0,available);formationEntries[key]=count.ToString();
                 if(myth)formationMythic=count;else formationUnits.Set(id,count);
             }GUI.EndScrollView();
-            var progress=Array.Find(me.heroProgress,h=>h.id==formationHeroId);int cap=progress?.marchTroopCap>0?progress.marchTroopCap:me.marchTroopCap;
-            var camp=Array.Find(world.camps,c=>c.id==referenceDestination);int ap=referenceOrder=="attack"?(camp?.apCost??me.economy.rules.campAP):0;
-            GUI.Label(new Rect(rightX,r.yMax-175,rightW,56),MarchCopy.Selected(formationUnits.Total+formationMythic)+" · capacity "+cap.ToString("N0")+"\nAP "+me.economy.ap+" / "+me.economy.apCap+"   ·   Cost "+ap,ReferenceText(18,ink,true));
-            if(ReferenceButton(new Rect(rightX,r.yMax-112,125,27),"ALL READY"))ReferenceAllReady();
-            if(ReferenceButton(new Rect(rightX+50,r.yMax-80,168,69),"CLEAR")){formationUnits=new UnitCounts();formationMythic=0;formationEntries.Clear();}
+            GUI.Label(summary,MarchCopy.Selected(formationUnits.Total+formationMythic)+" · capacity "+cap.ToString("N0")+"\nAP "+me.economy.ap+" / "+me.economy.apCap+"   ·   Cost "+ap,summaryStyle);
+            if(ReferenceButton(new Rect(rightX,allReadyY,allReadyWidth,allReadyHeight),"ALL READY"))ReferenceAllReady();
+            if(ReferenceButton(new Rect(rightX+50,actionY,168,69),"CLEAR")){formationUnits=new UnitCounts();formationMythic=0;formationEntries.Clear();}
             bool valid=hero!=null&&formationUnits.Total+formationMythic>0&&(cap<=0||formationUnits.Total<=cap)&&!OwnMarches().Exists(a=>a.deployed&&a.commanderId==formationHeroId)&&me.activeMarches<me.marchSlots&&me.economy.ap>=ap;
-            if(ReferenceButton(new Rect(r.xMax-271,r.yMax-80,247,69),referenceSending?"CHECKING…":"SEND",true,valid&&!processing&&!referenceSending))StartCoroutine(ReferenceValidateDeparture(true));
-            GUI.Label(new Rect(rightX,r.yMax-28,rightW,24),referenceSending?"Checking the current target and authorized route…":!valid?"Choose an available commander and ready troops within capacity.":"Unselected troops stay in your city. Deployed marches stay separate from this selection.",ReferenceText(13,ink));
+            if(ReferenceButton(new Rect(r.xMax-271,actionY,247,69),referenceSending?"CHECKING…":"SEND",true,valid&&!processing&&!referenceSending))StartCoroutine(ReferenceValidateDeparture(true));
+            GUI.Label(footer,referenceSending?checkingFooter:!valid?invalidFooter:readyFooter,footerStyle);
         }
         private IEnumerator ReferenceValidateDeparture(bool create)
         {

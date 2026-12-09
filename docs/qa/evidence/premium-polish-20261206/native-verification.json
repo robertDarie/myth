@@ -1,0 +1,142 @@
+{
+  "scope": "Windows standalone normal-server presentation acceptance; copied saves only",
+  "version": "0.45.0",
+  "protocol": 17,
+  "sourceSaveUnchanged": true,
+  "originalSourceSha256": "ad78ab75630f906e68c2a58ffb5fc42d525b2e4b4abbb6c6926fc96e1afe06a6",
+  "ports": [
+    8130,
+    8131,
+    8132
+  ],
+  "preferences": {
+    "originalProfileNameRestored": true,
+    "applicationDisplayPreferencesRestored": 4,
+    "sessionCredentialsUntouched": true
+  },
+  "build": {
+    "unity": "6000.3.0f1",
+    "exitCode": 0,
+    "exeBytes": 667648,
+    "assemblySha256": "aa43589a4b967e4f15b66a61648498bd0fdfe6e2e5cdffa7fd1e6aeeb45e18d8",
+    "zipBytes": 534409700,
+    "zipSha256": "9394a8e9df02e2c4421636d828e466f87ca2390479af29003bf4d6d7fa225f55"
+  },
+  "cityUpgrade": {
+    "from": 1,
+    "to": 2,
+    "rules": "existing five-level progression preserved",
+    "baseCost": {
+      "wood": 100,
+      "stone": 40,
+      "gold": 75
+    },
+    "baseSeconds": 20,
+    "restartBefore": {
+      "cityLevel": 2,
+      "stone": 110,
+      "gold": 925,
+      "construction": null
+    },
+    "restartAfter": {
+      "cityLevel": 2,
+      "stone": 110,
+      "gold": 925,
+      "construction": null
+    }
+  },
+  "nativeInputs": {
+    "compactEntryScroll": true,
+    "compactResourcePopoverReadable": true,
+    "coveredHeroControlBlocked": true,
+    "compactSize": [
+      852,
+      393
+    ],
+    "simulatedCutouts": {
+      "left": 44,
+      "right": 44
+    },
+    "inspectorScrollZoom": true,
+    "inspectorPickSacredGrove": true,
+    "inspectorFit": true,
+    "commanderHallLightingIsolation": true,
+    "formationFooterAndActionSeparationDesktopAndCompact": true,
+    "allReadyReadableCompact": true
+  },
+  "marchProof": "native-march-capture.json",
+  "marchServerConfirmation": "native-march-server-confirmation.json",
+  "compactMarchProof": "native-march-compact.json",
+  "screenshots": [
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/after-delivery-compact-cutout.png",
+      "sha256": "3dfae1e3b32f00ddbed07af2172421d1c623e8a743221657834d3fe777856bd3"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/after-delivery.png",
+      "sha256": "ef0a83257f42e7362612dcc243238734e0b09ae688336d57cf7adba1854f448a"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/city-details-feedback.jpg",
+      "sha256": "b6080c8203abce65eaeb1f4e07081d1f7145752c984446f24916c8520058ea3b"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/city-inspector-pick.jpg",
+      "sha256": "a911a7d1491325f929bf0846921da6991d3f765c3b8bb6b3ba5d4506cfd4529f"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/city-inspector-zoom.jpg",
+      "sha256": "735a58aef0d8b63b711db4d54c25cb9786f2928abb32e44a597a8eea06b2125e"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/city-upgrade-complete.jpg",
+      "sha256": "a9e7da6f9a6f0fa6719c5f66e0761458d1a9abc5f1c5789ea774a7431e982267"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/city-working.jpg",
+      "sha256": "ccf89a64699a617ff62a9e37a6fd93810a3f298de69d171c5d50130ed8816d85"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/city.jpg",
+      "sha256": "c5e673874bc4800de73b2eb1cb8d38453398dee3294b50647276450afab3ce16"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/commander.jpg",
+      "sha256": "72b0c4b8340d303e10790ce130f9e55f93551a6a207c5257ec238a2de6764ad8"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/compact-cutout-entry-bottom.jpg",
+      "sha256": "dfe4e6826b2cbc5e61caa142bdd82a3164a0a586b15ffb9766501552f40caa76"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/compact-cutout-entry-top.jpg",
+      "sha256": "b46184f211bed09796b4ba18f5d7e24bb6b449e2f749157396fdbf95c20ca459"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/compact-cutout-resources.jpg",
+      "sha256": "39c1393edd5125e4a2f10ea67273cb433bf03a43ff50a6f711ac8f78d2a00eac"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/entry.jpg",
+      "sha256": "fc98b53dccceb06cd2483ed16a65ef1bf09d6ddc241fb40f2703445171d735f1"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/formation-compact-cutout.png",
+      "sha256": "f34a9aadf610b10fb34314886dbb7f94af4053b6265d7a7086a56113a4c961e1"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/formation.png",
+      "sha256": "ca4b901260284277aefd21aeaf3252e862ad77a09d30787cbf8e85ecc3c928a1"
+    },
+    {
+      "path": "docs/qa/evidence/premium-polish-20261206/after/world.jpg",
+      "sha256": "3eabeeea41773ee5649b05964c1ecc2ae447d56ca6235d6a5ff5c50b2f43c6e6"
+    }
+  ],
+  "limitations": [
+    "Desktop cutout simulation, not physical Android QA.",
+    "Stationary frame samples are dated and not busy-battle/device-matrix or speedup proof.",
+    "Reduced-motion and color-vision matrices were not re-exercised in native acceptance.",
+    "No claim of a fault-free game, AAA completion or complete mechanical parity."
+  ]
+}

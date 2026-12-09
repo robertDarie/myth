@@ -1,0 +1,148 @@
+{
+    "success": true,
+    "unityVersion": "6000.3.0f1",
+    "utc": "2026-12-09T11:15:23.9811483Z",
+    "testedScope": "Actual Unity JsonUtility, Mesh.CombineMeshes, renderer state, geometry, and texture importer assertions.",
+    "limitations": "Not native input, visual quality scoring, Android/device QA, frame-time measurement, shadow-distance execution, or city RenderTexture MSAA execution.",
+    "sources": [
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
+            "sha256": "c9391fdd267137aa704be8da35ad9b57a216970b2f822c7bec00b43aca745f9c"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",
+            "sha256": "a029d26ccae01218a05b83d8d75284e9074fdd3f473306433eb69061d2ca0d67"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
+            "sha256": "29ab0419ce7ac7cf12bc3d93e61d4a4e3148c85b84853d8e950ff467d9093139"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Environment.cs",
+            "sha256": "eb6e6fcb42d0cc9d99a0406777493867a8fc312947cea8844edfebb0e34e19b5"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
+            "sha256": "b8183fde0c9dbbc524240ff8cd96e14552ead20f198d953cfaf1a0dce0fc6f9d"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
+            "sha256": "ac8689ad4c72cc8049880b250c5d9cd8d55c773fd2b15cd0eac7eb7569cc5610"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
+            "sha256": "71ed358d4bcd2783097a4fffbe6170870c2623f67b3cd032a19875cf6bbc89af"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
+            "sha256": "98fd6c15abea7977ab5a6b7864501e836ec4ab48e2ada858b031e7aa5616e870"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/CaptainPresentation.cs",
+            "sha256": "36a9a0fd195965a3d38d3f71e651f22ac41f78a03e5eff086ba76f61bc62fc2f"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+            "sha256": "1fc73b577e785b04bf8453b4542588e49f8b114a135e2f3ed7fe6f73e8cdedb2"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
+            "sha256": "d328043cd5e7ce4caf7506671bac202b8476e21b4944d0e651a960dd023756a0"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceMarch.cs",
+            "sha256": "09974419b4613ff274df4096e1d3354b6bab93f8ece2588b8dcf4e30c6b2c706"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Scripts/FormMarchCapture.cs",
+            "sha256": "9b52365e336b09fe954d9fc2ffb7ccb54a3afcd0a3542a21947e8d44ae9287bb"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Editor/MythArtImporter.cs",
+            "sha256": "207ffe9eec4b605adcd125e9fde861dad3faeb1b6883d95daf155062a34bf2c0"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Editor/MythPbrVariantAssets.cs",
+            "sha256": "1af9d8070439a97de3119efb11d0591b84183ed31a83678da550c5dd97698d22"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Resources/Art/WorldPbrVariants.mat",
+            "sha256": "7a50940cdd4e66f5e4782deab5034a527233e047aa43bd8dc45362c8d3d27e6b"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Resources/Art/WorldNormalVariants.mat",
+            "sha256": "3af7a6040f09452580cf2e638d1c6cfb8a26585d3f8f8b0aacfa7e42ed0e6fae"
+        },
+        {
+            "path": "client/Assets/ThronesOfMyth/Editor/PremiumPolishReview.cs",
+            "sha256": "3ed27ea5d2d88e23135eefba52d486492c0ca2494d68cdcdc0d472a8ec0fd5ae"
+        },
+        {
+            "path": "scripts/generate_premium_polish_fixture.mjs",
+            "sha256": "222b6967430bb1acd5a160c72bf24d6475a7463257c0efa9858e6deb35ccfe5a"
+        },
+        {
+            "path": "docs/qa/evidence/premium-polish-20261206/home-formation-fixture.json",
+            "sha256": "8f999b068840793eb32f780413d7bc03f688b8f6ec19f16994835887ace9148b"
+        },
+        {
+            "path": "server/world.mjs",
+            "sha256": "27a5f0250d8c29b83040a743cf99605358cf71fdddc4bfa247748fd0a66df87c"
+        }
+    ],
+    "checks": [
+        {
+            "name": "world-pbr-shader-variants-preserved",
+            "passed": true
+        },
+        {
+            "name": "dto-no-recursive-serialization-warning",
+            "passed": true
+        },
+        {
+            "name": "dto-wire-field-set",
+            "passed": true
+        },
+        {
+            "name": "dto-roundtrip-all-fields",
+            "passed": true
+        },
+        {
+            "name": "dto-conversion-and-copy-isolation",
+            "passed": true
+        },
+        {
+            "name": "city-and-captain-preview-isolation",
+            "passed": true
+        },
+        {
+            "name": "scenery-triangle-material-transform-conservation",
+            "passed": true
+        },
+        {
+            "name": "scenery-bounds-render-state-and-colliders",
+            "passed": true
+        },
+        {
+            "name": "scenery-local-cells-and-idempotence",
+            "passed": true
+        },
+        {
+            "name": "scenery-unsafe-fallbacks",
+            "passed": true
+        },
+        {
+            "name": "world-map-texture-sampling",
+            "passed": true
+        },
+        {
+            "name": "interface-texture-sampling-preserved",
+            "passed": true
+        }
+    ],
+    "dtoFieldCount": 50,
+    "meshTrianglesBefore": 8,
+    "meshTrianglesAfter": 8,
+    "combinedRenderers": 6,
+    "unsafeOriginalsRetained": 11
+}

@@ -13,6 +13,7 @@ namespace ThronesOfMyth
         private string cityExperienceServer="",cityExperienceOwner="";
         private float CitySideWidth=>Mathf.Clamp(ViewWidth*.25f,280,340);
         private Rect CityCanvas=>new Rect(0,0,ViewWidth,ViewHeight);
+        private Rect CityCameraControls=>new Rect(SafeL+18,ViewHeight-SafeB-156,488,30);
         private void BeginCity()
         {
             if(me==null||LoadingActive)return;
@@ -106,14 +107,14 @@ namespace ThronesOfMyth
             if(theme.Action("Train / promote troops",!processing,""))OpenInterface(InterfacePage.Training);
             if(theme.Action("Inventory & speedups",!processing,""))OpenInterface(InterfacePage.Inventory);
             GUILayout.EndScrollView();GUILayout.EndArea();
-            float y=ViewHeight-124;
-            if(theme.Button(new Rect(18,y,68,30),"↶ [Q]"))cityDiorama?.Rotate(-30);
-            if(theme.Button(new Rect(92,y,68,30),"↷ [E]"))cityDiorama?.Rotate(30);
-            if(theme.Button(new Rect(166,y,54,30),"−"))cityDiorama?.Zoom(-.15f);
-            if(theme.Button(new Rect(226,y,54,30),"+"))cityDiorama?.Zoom(.15f);
-            if(theme.Button(new Rect(286,y,94,30),"Fit [Home]"))cityDiorama?.ResetView();
-            if(theme.Button(new Rect(386,y,120,30),"District list")){cityModelView=false;contentScroll=Vector2.zero;}
-            theme.OneLine(new Rect(18,y-23,CityCanvas.width-28,20),"Select a building · Scroll to zoom · Tab / Shift+Tab select districts",theme.Small);
+            var controls=CityCameraControls;float x=controls.x,y=controls.y;
+            if(theme.Button(new Rect(x,y,68,30),"↶ [Q]"))cityDiorama?.Rotate(-30);
+            if(theme.Button(new Rect(x+74,y,68,30),"↷ [E]"))cityDiorama?.Rotate(30);
+            if(theme.Button(new Rect(x+148,y,54,30),"−"))cityDiorama?.Zoom(-.15f);
+            if(theme.Button(new Rect(x+208,y,54,30),"+"))cityDiorama?.Zoom(.15f);
+            if(theme.Button(new Rect(x+268,y,94,30),"Fit [Home]"))cityDiorama?.ResetView();
+            if(theme.Button(new Rect(x+368,y,120,30),"District list")){cityModelView=false;contentScroll=Vector2.zero;}
+            theme.OneLine(new Rect(x,y-23,CityCanvas.width-28,20),"Select a building · Scroll to zoom · Tab / Shift+Tab select districts",theme.Small);
         }
         private void CityQueueLink(QueueJob job)
         {

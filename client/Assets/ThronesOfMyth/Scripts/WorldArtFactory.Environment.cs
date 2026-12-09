@@ -158,11 +158,14 @@ namespace ThronesOfMyth
             // Kingdom map lighting has little IBL versus Meshy's viewer. Full GlossMapScale=1
             // washes stone/timber into plastic highlights; stay below Captain body (.42) for map kits.
             float gloss = CandidateGlossScale(name);
+            // These are fallback scalars, not texture multipliers in Standard. Keep
+            // untextured variants matte if a platform lacks the mapped shader variant.
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_Glossiness", gloss * 0.35f);
             if (metallicSmoothness != null)
             {
                 material.SetTexture("_MetallicGlossMap", metallicSmoothness);
                 material.EnableKeyword("_METALLICGLOSSMAP");
-                material.SetFloat("_Metallic", 1f);
                 material.SetFloat("_GlossMapScale", gloss);
             }
             else
@@ -173,6 +176,12 @@ namespace ThronesOfMyth
             if (name == "TwistingOak" || name == "BrushOliveCluster" || name == "CypressGrove" || name == "DryGrassTuft"
                 || name == "NorthernPineCluster" || name == "HeatherBrushCluster")
             {
+                // Bark and leaves are dielectrics. The generated kit packs a metalness
+                // channel even on foliage; using it turns the canopy into reflective foil.
+                material.SetTexture("_MetallicGlossMap", null);
+                material.DisableKeyword("_METALLICGLOSSMAP");
+                material.SetFloat("_Metallic", 0f);
+                material.SetFloat("_Glossiness", 0.10f);
                 // Soft foliage lift beside the painted civic palette — keep albedo readable.
                 material.color = name == "CypressGrove" ? new Color(.86f, .90f, .84f)
                     : name == "NorthernPineCluster" ? new Color(.84f, .90f, .86f)
@@ -258,23 +267,99 @@ namespace ThronesOfMyth
         }
         public void BatchEnvironment(Transform root)
         {
-            var groups = new Dictionary<Material, List<CombineInstance>>();
+            if (root == null) return;
+            // A local culling budget, not a reference-game value. Material-only batches
+            // span the whole 256-unit kingdom and remain visible when most trees do not.
+            const float cellSize = 32f;
+            const string batchName = "Batched kingdom scenery";
+            var groups = new Dictionary<(Material material, Vector2Int cell, MeshTopology topology), List<(MeshRenderer source, List<CombineInstance> instances)>>();
+            var originals = new List<MeshRenderer>();
+            bool SameState(MeshRenderer a, MeshRenderer b) =>
+                a.gameObject.layer == b.gameObject.layer && a.gameObject.isStatic == b.gameObject.isStatic
+                && a.shadowCastingMode == b.shadowCastingMode && a.receiveShadows == b.receiveShadows
+                && a.renderingLayerMask == b.renderingLayerMask && a.rendererPriority == b.rendererPriority
+                && a.sortingLayerID == b.sortingLayerID && a.sortingOrder == b.sortingOrder
+                && a.allowOcclusionWhenDynamic == b.allowOcclusionWhenDynamic
+                && a.motionVectorGenerationMode == b.motionVectorGenerationMode
+                && a.lightProbeUsage == b.lightProbeUsage && a.reflectionProbeUsage == b.reflectionProbeUsage
+                && a.probeAnchor == b.probeAnchor && a.lightProbeProxyVolumeOverride == b.lightProbeProxyVolumeOverride
+                && a.staticShadowCaster == b.staticShadowCaster
+#if UNITY_EDITOR
+                && a.receiveGI == b.receiveGI
+#endif
+                ;
             foreach (var filter in root.GetComponentsInChildren<MeshFilter>())
             {
-                var renderer = filter.GetComponent<MeshRenderer>(); if (renderer == null || filter.sharedMesh == null || !filter.sharedMesh.isReadable) continue;
+                var renderer = filter.GetComponent<MeshRenderer>();
+                var mesh = filter.sharedMesh;
+                if (renderer == null || !renderer.enabled || renderer.forceRenderingOff || !renderer.gameObject.activeInHierarchy
+                    || mesh == null || !mesh.isReadable || renderer.isPartOfStaticBatch) continue;
+                // Originals stay disabled after batching; generated replacements must
+                // also be ignored if the same root is visited again or receives new art.
+                if (mesh.name == batchName && authoredMeshes.Contains(mesh)) continue;
+                // Keep features with per-renderer data or visibility on their original
+                // renderer rather than silently flattening their lighting/LOD/overrides.
+                if (renderer.HasPropertyBlock() || renderer.additionalVertexStreams != null || renderer.GetComponentInParent<LODGroup>() != null
+                    || renderer.lightmapIndex >= 0 && renderer.lightmapIndex < 0xfffe
+                    || renderer.realtimeLightmapIndex >= 0 && renderer.realtimeLightmapIndex < 0xfffe) continue;
                 var source = renderer.sharedMaterials;
-                for (int i = 0; i < source.Length && i < filter.sharedMesh.subMeshCount; i++)
+                if (source.Length != mesh.subMeshCount || source.Length == 0) continue;
+                bool compatible = true;
+                foreach (var material in source)
+                    if (material == null || material.renderQueue >= (int)UnityEngine.Rendering.RenderQueue.Transparent) { compatible = false; break; }
+                var matrix = root.worldToLocalMatrix * filter.transform.localToWorldMatrix;
+                // Mirrored instances need individual winding/culling treatment.
+                if (!compatible || matrix.determinant <= 0f) continue;
+                var center = renderer.bounds.center;
+                var cell = new Vector2Int(Mathf.FloorToInt(center.x / cellSize), Mathf.FloorToInt(center.z / cellSize));
+                for (int i = 0; i < source.Length; i++)
                 {
-                    if (!groups.TryGetValue(source[i], out var batch)) groups[source[i]] = batch = new List<CombineInstance>();
-                    batch.Add(new CombineInstance { mesh = filter.sharedMesh, subMeshIndex = i, transform = root.worldToLocalMatrix * filter.transform.localToWorldMatrix });
+                    var key = (source[i], cell, mesh.GetTopology(i));
+                    if (!groups.TryGetValue(key, out var states)) groups[key] = states = new List<(MeshRenderer source, List<CombineInstance> instances)>();
+                    int state = states.FindIndex(batch => SameState(batch.source, renderer));
+                    if (state < 0) { state = states.Count; states.Add((renderer, new List<CombineInstance>())); }
+                    states[state].instances.Add(new CombineInstance { mesh = mesh, subMeshIndex = i, transform = matrix });
                 }
-                renderer.enabled = false;
+                originals.Add(renderer);
             }
-            foreach (var group in groups)
+            var combinedMeshes = new List<Mesh>();
+            var replacements = new List<GameObject>();
+            try
             {
-                var mesh = new Mesh { name = "Batched kingdom scenery", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mesh.CombineMeshes(group.Value.ToArray()); authoredMeshes.Add(mesh);
-                var obj = new GameObject(mesh.name); obj.transform.SetParent(root, false); obj.AddComponent<MeshFilter>().sharedMesh = mesh; obj.AddComponent<MeshRenderer>().sharedMaterial = group.Key;
+                foreach (var group in groups) foreach (var state in group.Value)
+                {
+                    var mesh = new Mesh { name = batchName, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                    combinedMeshes.Add(mesh);
+                    mesh.CombineMeshes(state.instances.ToArray(), true, true, false);
+                    mesh.RecalculateBounds();
+                    var obj = new GameObject(batchName + " · " + group.Key.cell.x + "," + group.Key.cell.y);
+                    replacements.Add(obj); obj.transform.SetParent(root, false);
+                    obj.layer = state.source.gameObject.layer; obj.isStatic = state.source.gameObject.isStatic;
+                    obj.AddComponent<MeshFilter>().sharedMesh = mesh;
+                    var renderer = obj.AddComponent<MeshRenderer>(); renderer.sharedMaterial = group.Key.material;
+                    renderer.shadowCastingMode = state.source.shadowCastingMode; renderer.receiveShadows = state.source.receiveShadows;
+                    renderer.renderingLayerMask = state.source.renderingLayerMask; renderer.rendererPriority = state.source.rendererPriority;
+                    renderer.sortingLayerID = state.source.sortingLayerID; renderer.sortingOrder = state.source.sortingOrder;
+                    renderer.allowOcclusionWhenDynamic = state.source.allowOcclusionWhenDynamic;
+                    renderer.motionVectorGenerationMode = state.source.motionVectorGenerationMode;
+                    renderer.lightProbeUsage = state.source.lightProbeUsage; renderer.reflectionProbeUsage = state.source.reflectionProbeUsage;
+                    renderer.probeAnchor = state.source.probeAnchor; renderer.lightProbeProxyVolumeOverride = state.source.lightProbeProxyVolumeOverride;
+                    renderer.staticShadowCaster = state.source.staticShadowCaster;
+#if UNITY_EDITOR
+                    // This authoring setting is stripped from the player API.
+                    renderer.receiveGI = state.source.receiveGI;
+#endif
+                }
             }
+            catch
+            {
+                foreach (var obj in replacements) Object.Destroy(obj);
+                foreach (var mesh in combinedMeshes) Object.Destroy(mesh);
+                throw;
+            }
+            authoredMeshes.AddRange(combinedMeshes);
+            // Only renderer visibility changes; source transforms and colliders survive.
+            foreach (var renderer in originals) renderer.enabled = false;
         }
     }
 }

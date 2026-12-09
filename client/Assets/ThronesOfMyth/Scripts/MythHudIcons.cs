@@ -156,7 +156,17 @@ namespace ThronesOfMyth
                     if (hx > 0 && hy > 0 && Mathf.Abs(hx - hy) < .055f && hx < .28f) cover = 1;
                     return new Color(.95f, .97f, 1f, cover);
                 }
-                case "march": case "army": case "heroes":
+                case "heroes":
+                {
+                    // A helmet and cheek guards remain distinct from the march banners.
+                    bool helmet = dx * dx / .042f + (v - .56f) * (v - .56f) / .053f < 1f;
+                    bool cheeks = Mathf.Abs(dx) > .10f && Mathf.Abs(dx) < .20f && v > .23f && v < .52f;
+                    bool crest = Mathf.Abs(dx) < .055f && v > .74f && v < .88f;
+                    if (crest) return new Color(.70f,.32f,.22f,1);
+                    if (helmet && Mathf.Abs(dx) < .16f && v > .48f && v < .53f) return new Color(.10f,.18f,.21f,1);
+                    return new Color(.91f,.74f,.43f,helmet || cheeks ? 1 : 0);
+                }
+                case "march": case "army":
                 {
                     float cover = 0;
                     if (Mathf.Abs(dx) < .035f && v > .22f && v < .82f) cover = 1;
@@ -196,14 +206,20 @@ namespace ThronesOfMyth
                 }
                 case "chronicle":
                 {
-                    float cover = Mathf.Abs(dx) < .2f && v > .22f && v < .8f ? 1 : 0;
-                    return new Color(.95f, .90f, .72f, cover);
+                    bool page = Mathf.Abs(dx) < .27f && v > .20f + Mathf.Abs(dx)*.15f && v < .81f - Mathf.Abs(dx)*.12f;
+                    if (!page) return Color.clear;
+                    if (Mathf.Abs(dx) < .025f) return new Color(.71f,.49f,.24f,1);
+                    for (int line=0;line<3;line++)
+                        if (Mathf.Abs(v-(.38f+line*.12f))<.018f && Mathf.Abs(dx)>.065f && Mathf.Abs(dx)<.215f)
+                            return new Color(.21f,.30f,.32f,1);
+                    return new Color(.95f,.90f,.72f,1);
                 }
                 case "scoutcamp":
                 {
-                    float cover = Mathf.Abs(dx) < .035f && v > .25f && v < .8f ? 1 : 0;
-                    if (dx * dx / .008f + (v - .28f) * (v - .28f) / .012f < 1f) cover = 1;
-                    return new Color(1f, .72f, .28f, cover);
+                    bool posts = Mathf.Abs(Mathf.Abs(dx)-.14f)<.035f && v>.22f && v<.64f;
+                    bool platform = Mathf.Abs(dx)<.23f && (Mathf.Abs(v-.32f)<.035f || Mathf.Abs(v-.63f)<.035f);
+                    bool roof = v>.68f && v<.87f && Mathf.Abs(dx)<(.90f-v)*1.25f;
+                    return new Color(.93f,.77f,.46f,posts || platform || roof ? 1 : 0);
                 }
                 default:
                     return new Color(MythInterfaceTheme.Gold.r, MythInterfaceTheme.Gold.g, MythInterfaceTheme.Gold.b, r < .3f ? 1 : 0);

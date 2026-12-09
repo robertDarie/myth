@@ -31,11 +31,28 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/CaptainPresentation.cs",
+        "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
+        "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",
+        "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Environment.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs"
+      ],
+      "reason": "2026-12-06 premium presentation polish, verification resumed 2026-12-08: original Myth HUD hierarchy/physical text readability, scene key/fill/gradient ambient, bounded city render antialiasing, material response and spatial static-scenery culling. The city/commander preview stages remain isolated; compact entry content scrolls and the resource popover uses a shared visible/hit rectangle above underlying HUD buttons. WorldModels uses a finite HomeFormationData wire DTO to remove JsonUtility recursive-type depth warnings; presentation view copies retain existing fields and mutable payload isolation. VisualPerformanceRecorder extends the existing opt-in local frame-observation helper; ordinary play creates no recorder and sends no telemetry. Existing server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Static batching preserves transforms/materials/topology/render flags and source colliders; unsupported flattening stays on original renderers. Scope/research/acceptance: docs/qa/PREMIUM_POLISH_20261206.md. Actual source-bound Unity checks and a bounded native World frame sample are recorded; remaining native scenarios and publication still require completion. No global parity, performance improvement or studio-equivalent completion claim."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/MarchCopy.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceMarch.cs",
+        "client/Assets/ThronesOfMyth/Scripts/FormMarchCapture.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Formation.cs",
         "client/Assets/ThronesOfMyth/Scripts/FirstSessionGuide.cs",
         "client/Assets/ThronesOfMyth/Scripts/WorldView.ArtQa.cs",
@@ -46,7 +63,7 @@
         "docs/qa/evidence/form-march-recall-20261204/README.md",
         "docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Form March Recall.cmd"
       ],
-      "reason": "2026-12-04 Form March / Recall presentation: clarify server activeMarches/marchSlots vs selected/field troops (0/N marches deployed can coexist with troops selected); rename New Troops→Form March and MARCH→SEND; elide long player/commander names; thumb RECALL/RETURNING. WorldView.ArtQa drops obsolete GetInstanceID dump ids so Unity 6000.6 can compile the client package. No reward, cost, claim, fog, route, schema or numerical balance change."
+      "reason": "2026-12-04 Form March / Recall presentation: clarify server activeMarches/marchSlots vs selected/field troops (0/N marches deployed can coexist with troops selected); rename New Troops\u2192Form March and MARCH\u2192SEND; elide long player/commander names; thumb RECALL/RETURNING. WorldView.ArtQa drops obsolete GetInstanceID dump ids so Unity 6000.6 can compile the client package. No reward, cost, claim, fog, route, schema or numerical balance change."
     },
     {
       "kind": "bug-fix",
@@ -60,6 +77,7 @@
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceHud.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceMarch.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.ReferenceMarch.cs",
         "tests/PresentationContracts/ReferenceHudContracts.cs",
         "docs/qa/evidence/full-content-playtest/Play Thrones of Myth - Existing Host 18080.cmd"
       ],
@@ -218,6 +236,7 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.CityExperience.cs",
         "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
         "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
         "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.CityDistricts.cs",

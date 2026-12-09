@@ -5,7 +5,8 @@ namespace ThronesOfMyth
     // The Frontier Captain's skeletal presentation. Pose buttons are inspection only.
     public sealed class CaptainPresentation : System.IDisposable
     {
-        private const int Layer = 30;
+        // Keep commander portraits independent from the city diorama on layer 30.
+        private const int Layer = 29;
         private readonly GameObject stage;
         private readonly Camera camera;
         private readonly RenderTexture texture;
@@ -23,7 +24,7 @@ namespace ThronesOfMyth
         public CaptainPresentation()
         {
             var source = Resources.Load<GameObject>("Commanders/FrontierCaptain/FrontierCaptainPresentation");
-            stage = new GameObject("Frontier Captain stage") { hideFlags = HideFlags.HideAndDontSave };
+            stage = new GameObject("Frontier Captain stage") { hideFlags = HideFlags.HideAndDontSave, layer = Layer };
             stage.transform.position = new Vector3(4200f, 0f, 4200f);
             figure = UnityEngine.Object.Instantiate(source, stage.transform).transform;
             figure.localPosition = Vector3.zero;
@@ -47,6 +48,7 @@ namespace ThronesOfMyth
             foreach (var skin in figure.GetComponentsInChildren<SkinnedMeshRenderer>()) skin.updateWhenOffscreen = true;
 
             var cameraObject = new GameObject("Frontier Captain camera");
+            cameraObject.layer = Layer;
             cameraObject.transform.SetParent(stage.transform, false);
             camera = cameraObject.AddComponent<Camera>();
             camera.enabled = false;
@@ -81,6 +83,7 @@ namespace ThronesOfMyth
 
         public void Draw(Rect rect, MythInterfaceTheme theme, bool reducedMotion)
         {
+            SetVisible(true);
             float shownYaw = reviewLock ? reviewYaw : yaw;
             figure.localRotation = Quaternion.Euler(0f, shownYaw, 0f);
             camera.transform.localPosition = new Vector3(0f, 1.22f, 4.55f);
@@ -122,10 +125,24 @@ namespace ThronesOfMyth
 
         public void Dispose()
         {
+            stage.SetActive(false);
             camera.targetTexture = null;
             texture.Release();
-            UnityEngine.Object.Destroy(texture);
-            UnityEngine.Object.Destroy(stage);
+            DestroyPreviewObject(texture);
+            DestroyPreviewObject(stage);
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if(stage.activeSelf==visible)return;
+            stage.SetActive(visible);
+            if(visible)renderedAt=-1;
+        }
+
+        private static void DestroyPreviewObject(UnityEngine.Object value)
+        {
+            if(Application.isPlaying)UnityEngine.Object.Destroy(value);
+            else UnityEngine.Object.DestroyImmediate(value);
         }
 
         private void BuildCourt()
@@ -162,7 +179,7 @@ namespace ThronesOfMyth
             disc.transform.localScale = new Vector3(diameter, height, diameter);
             disc.layer = Layer;
             disc.GetComponent<MeshRenderer>().sharedMaterial = material;
-            UnityEngine.Object.Destroy(disc.GetComponent<Collider>());
+            DestroyPreviewObject(disc.GetComponent<Collider>());
         }
 
         private GameObject Block(string name, Vector3 position, Vector3 scale, Material material)
@@ -174,7 +191,7 @@ namespace ThronesOfMyth
             block.transform.localScale = scale;
             block.layer = Layer;
             block.GetComponent<MeshRenderer>().sharedMaterial = material;
-            UnityEngine.Object.Destroy(block.GetComponent<Collider>());
+            DestroyPreviewObject(block.GetComponent<Collider>());
             return block;
         }
 

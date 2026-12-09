@@ -1,0 +1,17 @@
+{
+  "source": "actual isolated normal-server saved state",
+  "port": 8131,
+  "newReportNotBaseline": true,
+  "reportID": "15c24aac-48c0-4166-8702-b37179c63162",
+  "armyId": "5a6aa170-a388-4114-ae0e-436ea798497f",
+  "outcome": "Delivered",
+  "resources": {
+    "food": 80,
+    "wood": 0,
+    "stone": 0,
+    "gold": 0,
+    "mana": 0
+  },
+  "matchingReports": 1,
+  "reserveInfantry": 900
+}
