@@ -8,7 +8,15 @@ namespace ThronesOfMyth
         private readonly Dictionary<Color,Material> roofMaterials=new Dictionary<Color,Material>();
         private Material RoofMaterial(Color tint)
         {
-            if(!roofMaterials.TryGetValue(tint,out var material)){material=new Material(MaterialFor(tint));material.name="Painted fired tiles";material.mainTexture=Resources.Load<Texture2D>("Art/RoofTiles");roofMaterials[tint]=material;}return material;
+            if(!roofMaterials.TryGetValue(tint,out var material))
+            {
+                material=new Material(MaterialFor(tint));material.name="Painted fired tiles";
+                var painted=TimberRoadPresentation.Enabled?TimberRoadPresentation.TerracottaRoofMap:null;
+                material.mainTexture=painted!=null?painted:Resources.Load<Texture2D>("Art/RoofTiles");
+                if(painted!=null)material.mainTextureScale=new Vector2(2.8f,2.8f);
+                roofMaterials[tint]=material;
+            }
+            return material;
         }
         private Transform Craft(Transform parent,string key,CraftGeometry data,Vector3 at,Vector3 scale,Material material)
         {
@@ -73,33 +81,47 @@ namespace ThronesOfMyth
             if(resource=="stone"&&TimberRoadPresentation.Enabled)
             {
                 Box(root,.95f,.55f,-.2f,.08f,1.1f,.08f,timber);Box(root,1.05f,.95f,-.2f,.55f,.08f,.08f,timber);
-                Box(root,1.15f,.35f,-.2f,.35f,.18f,.28f,stone);
+                var block=Box(root,1.15f,.35f,-.2f,.35f,.18f,.28f,stone);
+                var stoneArm=new GameObject("Quarry boom").transform;stoneArm.SetParent(root,false);stoneArm.localPosition=new Vector3(1.05f,.95f,-.2f);
+                Box(stoneArm,.2f,0,0,.5f,.06f,.06f,timber);
+                var suspended=Box(stoneArm,.4f,-.4f,0,.28f,.16f,.22f,stone);
+                var stoneMotion=root.gameObject.GetComponent<ResourceSiteMotion>()??root.gameObject.AddComponent<ResourceSiteMotion>();
+                stoneMotion.resource="stone";stoneMotion.hoistArm=stoneArm;stoneMotion.hoistLoad=suspended;stoneMotion.workProps=new[]{block};
             }
             if(resource=="gold"&&TimberRoadPresentation.Enabled)
             {
                 Box(root,.9f,.08f,.85f,.7f,.05f,.45f,new Color(.55f,.42f,.24f));
-                for(int i=0;i<3;i++)Box(root,.7f+i*.18f,.16f,.85f,.14f,.08f,.14f,new Color(.90f,.68f,.22f));
+                var ingots=new Transform[3];
+                for(int i=0;i<3;i++)ingots[i]=Box(root,.7f+i*.18f,.16f,.85f,.14f,.08f,.14f,new Color(.90f,.68f,.22f));
+                var goldMotion=root.gameObject.GetComponent<ResourceSiteMotion>()??root.gameObject.AddComponent<ResourceSiteMotion>();
+                goldMotion.resource="gold";goldMotion.workProps=ingots;goldMotion.hoistLoad=ingots[1];
             }
             if(resource=="mana"&&TimberRoadPresentation.Enabled)
             {
                 var glow=Ball(root,0,.55f,-1.05f,.28f,.28f,.28f,new Color(.55f,.42f,.90f));
                 var pulse=root.gameObject.GetComponent<ResourceSiteMotion>();
                 if(pulse==null)pulse=root.gameObject.AddComponent<ResourceSiteMotion>();
-                pulse.hoistLoad=glow;
+                pulse.resource="mana";pulse.hoistLoad=glow;
             }
             if(resource=="stone"||resource=="gold"||resource=="mana")Sculpt(root,"arch",new Vector3(0,.4f,-1.04f),new Vector3(.50f,.62f,.7f),stone);
         }
         private void TimberRoadWoodYard(Transform root)
         {
-            // Sloping roof, triangular crane, ringed logs and open loading apron.
+            // Sloping roof, triangular crane, individually readable logs and open loading apron.
             Box(root,0,.02f,-1.15f,2.2f,.04f,1.0f,TimberRoadPresentation.ApronEarth);
             CraftedRoof(root,"greek",new Vector3(.55f,1.35f,.55f),1.55f,1.25f,TimberRoadPresentation.Terracotta);
             for(int side=-1;side<=1;side+=2)Pillar(root,.55f+side*.55f,.7f,.55f,.09f,1.35f,TimberRoadPresentation.TimberYard);
             Box(root,.55f,.55f,.55f,1.1f,.08f,.95f,TimberRoadPresentation.TimberYard);
-            for(int log=0;log<5;log++)
+            var yardLogs=new Transform[6];
+            for(int log=0;log<6;log++)
             {
-                var at=Pillar(root,-.85f+log*.28f,.22f,-1.05f,.22f,.85f,TimberRoadPresentation.TimberYard);
-                at.localRotation=Quaternion.Euler(90,log*8f,0);
+                float row=log/3,col=log%3;
+                var at=Pillar(root,-.85f+col*.30f,.18f+row*.26f,-1.05f-row*.08f,.20f+col*.02f,.78f+row*.08f,TimberRoadPresentation.TimberYard);
+                at.localRotation=Quaternion.Euler(90,8f+log*11f,0);
+                // Bark end rings so each log reads as a separate cut.
+                Ball(at,0,1f,0,.55f,.08f,.55f,new Color(.48f,.34f,.18f));
+                Ball(at,0,-1f,0,.55f,.08f,.55f,new Color(.42f,.30f,.16f));
+                yardLogs[log]=at;
             }
             var crane=new GameObject("Timber yard hoist").transform;crane.SetParent(root,false);crane.localPosition=new Vector3(1.05f,0,-.55f);
             Pillar(crane,0,.85f,0,.1f,1.7f,TimberRoadPresentation.TimberYard);
@@ -112,7 +134,7 @@ namespace ThronesOfMyth
             var blade=Ball(root,1.15f,.95f,.15f,.42f,.08f,.42f,new Color(.62f,.64f,.68f));blade.localRotation=Quaternion.Euler(90,0,0);
             var motion=root.gameObject.GetComponent<ResourceSiteMotion>()??root.gameObject.AddComponent<ResourceSiteMotion>();
             motion.resource="wood";motion.hoistArm=arm;motion.hoistLoad=load;
-            motion.workProps=new[]{load};
+            motion.workProps=yardLogs;
             Box(root,1.25f,1.55f,.55f,.04f,.45f,.28f,TimberRoadPresentation.Lapis);
         }
         /// <summary>

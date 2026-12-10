@@ -26,7 +26,7 @@ namespace ThronesOfMyth
             if(recording)yield break;
             folder=Path.Combine(Application.persistentDataPath,"GameplayQA",DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));Directory.CreateDirectory(folder);
             Debug.Log("GAMEPLAY_QA recording 5fps rendered player frames: "+folder);recording=true;int frame=0;float start=Time.realtimeSinceStartup,next=start;
-            float limit=autoArmed?45f:180f;
+            float limit=autoArmed?(TimberRoadPresentation.Enabled?70f:45f):180f;
             while(recording&&Time.realtimeSinceStartup-start<limit){
                 yield return new WaitForEndOfFrame();
                 if(Time.realtimeSinceStartup<next)continue;
@@ -34,7 +34,9 @@ namespace ThronesOfMyth
                 next=start+frame*.2f;
             }
             recording=false;File.WriteAllText(Path.Combine(folder,"capture.txt"),"Actual continuous native player capture; target5fps; frames="+frame+"; elapsed="+(Time.realtimeSinceStartup-start)+"; recording overhead: do not use for representative timing."+(autoArmed?" auto":""));Debug.Log("GAMEPLAY_QA finished: "+folder);
-            if(autoArmed)Application.Quit();
+            // Playtest capture owns process lifetime when both flags are present.
+            bool playtestOwnsQuit = Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-timber-road-playtest") >= 0;
+            if (autoArmed && !playtestOwnsQuit) Application.Quit();
         }
     }
 }

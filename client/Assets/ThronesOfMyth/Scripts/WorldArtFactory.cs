@@ -24,7 +24,10 @@ namespace ThronesOfMyth
                 material.name = bronzeSurface ? "Painted bronze" : timberSurface ? "Painted timber" : stoneSurface ? "Painted stone" : "Painted pigment";
                 material.SetFloat("_Metallic", bronzeSurface ? 0.30f : 0f);
                 material.SetFloat("_Glossiness", bronzeSurface ? 0.26f : timberSurface ? 0.045f : stoneSurface ? 0.025f : 0.06f);
-                material.mainTexture=brushwork??(brushwork=Resources.Load<Texture2D>("Art/MythBrushwork"));material.enableInstancing=true; materials.Add(color, material);
+                var painted = TimberRoadPresentation.SurfaceMapFor(color);
+                material.mainTexture = painted != null ? painted : (brushwork ?? (brushwork = Resources.Load<Texture2D>("Art/MythBrushwork")));
+                if (painted != null) material.mainTextureScale = new Vector2(painted == TimberRoadPresentation.TerracottaRoofMap ? 2.4f : 1.6f, painted == TimberRoadPresentation.TerracottaRoofMap ? 2.4f : 1.6f);
+                material.enableInstancing=true; materials.Add(color, material);
             }
             return material;
         }

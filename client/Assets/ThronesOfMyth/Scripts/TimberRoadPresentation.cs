@@ -27,11 +27,146 @@ namespace ThronesOfMyth
         public static readonly Color SunKey = new Color(1f, 0.94f, 0.82f);
         public static readonly Color SkyFill = new Color(0.55f, 0.68f, 0.82f);
 
+        private static Texture2D meadowGrass, wornRoad, limestone, shallowWater, terracottaRoof, ivoryStone;
+
+        public static Texture2D MeadowGrassMap => meadowGrass != null ? meadowGrass : (meadowGrass = Resources.Load<Texture2D>("Art/TimberRoad/MeadowGrass"));
+        public static Texture2D WornRoadMap => wornRoad != null ? wornRoad : (wornRoad = Resources.Load<Texture2D>("Art/TimberRoad/WornRoad"));
+        public static Texture2D LimestoneMap => limestone != null ? limestone : (limestone = Resources.Load<Texture2D>("Art/TimberRoad/Limestone"));
+        public static Texture2D ShallowWaterMap => shallowWater != null ? shallowWater : (shallowWater = Resources.Load<Texture2D>("Art/TimberRoad/ShallowWater"));
+        public static Texture2D TerracottaRoofMap => terracottaRoof != null ? terracottaRoof : (terracottaRoof = Resources.Load<Texture2D>("Art/TimberRoad/TerracottaRoof"));
+        public static Texture2D IvoryStoneMap => ivoryStone != null ? ivoryStone : (ivoryStone = Resources.Load<Texture2D>("Art/TimberRoad/IvoryStone"));
+
         public static Color GreekRoof => Enabled ? Terracotta : new Color(0.66f, 0.25f, 0.14f);
         public static Color GreekStone => Enabled ? Ivory : new Color(0.83f, 0.77f, 0.61f);
         public static Color GreekBanner(Color team) => Enabled ? Color.Lerp(Lapis, team, 0.18f) : team;
         public static Color GreekBronze => Enabled ? RestrainedBronze : new Color(0.79f, 0.57f, 0.24f);
         public static Color GreekRecess => Enabled ? DarkEntrance : new Color(0.16f, 0.21f, 0.23f);
+
+        /// <summary>Painted albedo for Timber Road materials. Falls back to MythBrushwork when absent.</summary>
+        public static Texture2D SurfaceMapFor(Color color)
+        {
+            if (!Enabled) return null;
+            if (Approximately(color, Ivory) || Approximately(color, Ivory * 0.88f) || Approximately(color, Ivory * 0.82f))
+                return IvoryStoneMap ?? LimestoneMap;
+            if (Approximately(color, Terracotta)) return TerracottaRoofMap;
+            if (Approximately(color, WornEarth) || Approximately(color, ApronEarth)) return WornRoadMap;
+            if (Approximately(color, MeadowSun) || Approximately(color, CoolShade) || Approximately(color, OliveCrown) || Approximately(color, Cypress))
+                return MeadowGrassMap;
+            if (color.r > 0.5f && color.g > 0.5f && color.b > 0.4f && color.r < 0.85f) return LimestoneMap;
+            return null;
+        }
+
+        private static bool Approximately(Color a, Color b) =>
+            Mathf.Abs(a.r - b.r) < 0.02f && Mathf.Abs(a.g - b.g) < 0.02f && Mathf.Abs(a.b - b.b) < 0.02f;
+
+        /// <summary>GPU blit so painted atlases can be sampled into the realm ground even when importer marks them non-readable.</summary>
+        public static Texture2D ReadableCopy(Texture2D source)
+        {
+            if (source == null) return null;
+            var rt = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            Graphics.Blit(source, rt);
+            var previous = RenderTexture.active;
+            RenderTexture.active = rt;
+            var copy = new Texture2D(source.width, source.height, TextureFormat.RGB24, false)
+            {
+                name = source.name + " · readable",
+                wrapMode = source.wrapMode,
+                filterMode = source.filterMode
+            };
+            copy.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            copy.Apply(false, false);
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+            return copy;
+        }
+
+        public static Color Sample(Texture2D map, float u, float v)
+        {
+            if (map == null) return Color.white;
+            return map.GetPixelBilinear(Mathf.Repeat(u, 1f), Mathf.Repeat(v, 1f));
+        }
+
+        public static void PlaceContactShadow(Transform parent, Vector3 at, float radius)
+        {
+            if (!Enabled || parent == null) return;
+            var shadow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            shadow.name = "Contact shadow · presentation";
+            shadow.transform.SetParent(parent, false);
+            shadow.transform.position = at;
+            shadow.transform.localScale = new Vector3(radius, 0.01f, radius * 0.72f);
+            UnityEngine.Object.Destroy(shadow.GetComponent<Collider>());
+            var renderer = shadow.GetComponent<Renderer>();
+            var material = new Material(Shader.Find("Standard"))
+            {
+                name = "Timber Road contact shadow",
+                color = new Color(0.08f, 0.09f, 0.07f, 0.42f)
+            };
+            material.SetFloat("_Mode", 3f);
+            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.EnableKeyword("_ALPHABLEND_ON");
+            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.renderQueue = 3000;
+            material.SetFloat("_Glossiness", 0f);
+            material.SetFloat("_Metallic", 0f);
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        /// <summary>Decorative turquoise ribbon. No collider; Ground y=0 stays authoritative for movement.</summary>
+        public static void PlaceShallowRiver(Transform scenery, WorldArtFactory art)
+        {
+            if (!Enabled || scenery == null || art == null) return;
+            var waterMap = ShallowWaterMap;
+            var path = new[]
+            {
+                new Vector3(8f, 0.04f, 48f), new Vector3(18f, 0.04f, 42f), new Vector3(28f, 0.04f, 36f),
+                new Vector3(38f, 0.04f, 30f), new Vector3(48f, 0.04f, 26f), new Vector3(58f, 0.04f, 22f)
+            };
+            for (int i = 0; i < path.Length - 1; i++)
+            {
+                Vector3 a = path[i], b = path[i + 1];
+                Vector3 mid = (a + b) * 0.5f;
+                Vector3 dir = b - a;
+                float length = dir.magnitude;
+                float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+                var segment = art.Shape(scenery, PrimitiveType.Cube, mid, new Vector3(1.55f, 0.03f, length + 0.2f), new Color(0.28f, 0.62f, 0.68f));
+                segment.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                var renderer = segment.GetComponent<Renderer>();
+                if (renderer != null && waterMap != null)
+                {
+                    var material = new Material(Shader.Find("Standard"))
+                    {
+                        name = "Timber Road shallow water",
+                        color = new Color(0.55f, 0.85f, 0.90f, 0.72f),
+                        mainTexture = waterMap,
+                        mainTextureScale = new Vector2(1.2f, length * 0.35f)
+                    };
+                    material.SetFloat("_Mode", 3f);
+                    material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                    material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                    material.SetInt("_ZWrite", 0);
+                    material.DisableKeyword("_ALPHATEST_ON");
+                    material.EnableKeyword("_ALPHABLEND_ON");
+                    material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                    material.renderQueue = 3000;
+                    material.SetFloat("_Glossiness", 0.55f);
+                    material.SetFloat("_Metallic", 0.05f);
+                    renderer.sharedMaterial = material;
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                }
+                UnityEngine.Object.Destroy(segment.GetComponent<Collider>());
+            }
+            // Soft foam tongues at a couple of bends.
+            for (int i = 1; i < path.Length - 1; i += 2)
+            {
+                var foam = art.Shape(scenery, PrimitiveType.Cube, path[i] + new Vector3(0f, 0.02f, 0f), new Vector3(1.1f, 0.02f, 0.55f), new Color(0.92f, 0.96f, 0.98f, 0.55f));
+                UnityEngine.Object.Destroy(foam.GetComponent<Collider>());
+            }
+        }
 
         public static void ApplyKingdomLight(Light sun)
         {

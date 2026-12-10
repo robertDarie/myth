@@ -1,4 +1,4 @@
-# Timber Road painted-world review — 2026-12-09
+# Timber Road painted-world review — 2026-12-09 (Phase 2)
 
 Presentation-only opt-in. Default client omits `--thrones-timber-road-world` and keeps the current renderer. No Meshy credits spent. Gameplay, pathfinding, Ground at y=0, selection IDs, Form March/Recall and server authority are unchanged.
 
@@ -6,15 +6,35 @@ Presentation-only opt-in. Default client omits `--thrones-timber-road-world` and
 
 - Painted: `docs/qa/evidence/timber-road-world/Play Thrones of Myth - Timber Road Painted World.cmd`
 - Original compare: `docs/qa/evidence/timber-road-world/Play Thrones of Myth - Original Renderer Compare.cmd`
+- Dual-march playtest (seeded save): `--thrones-timber-road-world --thrones-timber-road-playtest` with `work/TimberRoad-QA/saves/phase2-dual.json`
 - Package: `dist/TimberRoadWorld-Review/Game/ThronesOfMyth.exe`
-- Windows exe SHA256: `E1883B7568BA0B88B9461CAC9232286C01508A5F5610C97522A0A7DF68AE1380`
+- Windows player stub SHA256: `E1883B7568BA0B88B9461CAC9232286C01508A5F5610C97522A0A7DF68AE1380` (engine bootstrap; content lives in `ThronesOfMyth_Data`)
+- `resources.assets.resS` size/stamp: 812238976 bytes @ 2026-12-10 11:49
+- Alpha cutout asset ask: `docs/qa/TIMBER_ROAD_ASSET_REQUEST_PHASE2.md`
 
-## Verified this session
+## Phase 2 delivered
 
-- Unity 6000.3.0f1 compile and `TimberRoadReviewBuild.BuildFromCommandLine` succeeded.
-- Native Form March → gather → Recall under painted mode: `FORM_MARCH_CAPTURE_PASS` (cargo 80 delivered once; reserves unchanged). Evidence under gitignored `work/TimberRoad-QA/evidence/native-play/`.
-- Matched entry/world performance JSON under that same QA folder.
-- Android AAB `dist/Android/ThronesOfMyth-PlayInternal-20261209-181341.aab` (debug signing; `UPLOAD_KEY_MISSING`) and universal APK `dist/Android/extract-universal-20261209-202046/universal.apk`. No device attached — device performance pending. No store upload.
+- Owned painted albedo atlases under `client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/` (meadow, road, limestone, ivory stone, terracotta roof, shallow water) baked into the realm atlas and materials when the flag is on.
+- Bug fixes: cargo stacks track `carryCapacity` fill; orthographic occlusion fade with cached scenery renderers and real Fade materials; hoist load hangs below the boom; depleted sites hide suspended load only.
+- Decorative river ribbon, contact shadows, irregular road shoulders, dual-march native playtest harness.
+- Continuous native capture ≈70s at 5fps under `work/TimberRoad-QA/evidence/phase2/continuous-70s/` (gitignored QA folder).
+
+## Visual acceptance — NOT COMPLETE
+
+Native captures were inspected against `work/TimberRoad/Reference/Valley.png`. Largest remaining gaps:
+
+1. Meadow/road still read as soft tiled albedos, not Valley-level illustrated brushwork at gameplay zoom.
+2. Olive/cypress/flora/mill props lack true alpha cutout sprites (JPEG plates staged; request list: `work/TimberRoad/ASSET_REQUEST_PHASE2.md`).
+3. Cliffs, waterfalls and citadel facade plates are not yet at reference density/detail.
+4. Fog/tile silhouette and sparse scenery near spawn still flatten the valley read.
+
+Do **not** treat compile success or dual-march PASS as visual completion.
+
+## Playability evidence
+
+- `TIMBER_ROAD_PLAYTEST_PASS` achieved with two simultaneous marches, redirect, gather/cargo and recall on seeded dual-commander save.
+- Free movement off roads preserved (second march used open-field `move` around the city).
+- Forsaken combat coverage depends on reachable camps; not always present in a fresh seed.
 
 ## Classification
 

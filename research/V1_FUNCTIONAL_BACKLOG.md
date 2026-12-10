@@ -1,5 +1,9 @@
 # V1 functional backlog
 
+## Timber Road Phase 2 painted art — 2026-12-09 / 2026-12-10
+
+Opt-in `--thrones-timber-road-world` only. Owned albedo atlases under `Resources/Art/TimberRoad`, capacity-% cargo stacks, orthographic occlusion fade, hoist-below-boom motion, dual-march native playtest harness. No Meshy spend. Server authority unchanged. Visual acceptance vs `Valley.png` remains **open** — captures show progress but not Valley illustrated quality; alpha cutout ask in `docs/qa/TIMBER_ROAD_ASSET_REQUEST_PHASE2.md`. Evidence under gitignored `work/TimberRoad-QA/evidence/phase2/`. Scope: `docs/qa/TIMBER_ROAD_20261209.md`.
+
 ## Premium presentation polish — 2026-12-06 (verification through 2026-12-09)
 
 Owner-directed presentation/rendering implementation is verified on published baseline `06c324e`; final publication is pending. Original Myth culture silhouettes, the painted palette and Built-in/Gamma rendering remain. Server prices, timers, rewards, combat, fog/access authority, protocol 17 and save formats are unchanged. No paid art services are used. Existing unrelated texture metadata/ProjectSettings and the original source save are preserved.

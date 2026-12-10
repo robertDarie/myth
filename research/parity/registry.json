@@ -45,14 +45,17 @@
         "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",
         "client/Assets/ThronesOfMyth/Scripts/FormMarchCapture.cs",
+        "client/Assets/ThronesOfMyth/Scripts/TimberRoadPlaytestCapture.cs",
         "client/Assets/ThronesOfMyth/Scripts/NativeGameplayRecorder.cs",
         "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
         "client/Assets/ThronesOfMyth/Editor/TimberRoadReviewBuild.cs",
+        "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad",
         "docs/qa/TIMBER_ROAD_20261209.md",
+        "docs/qa/TIMBER_ROAD_ASSET_REQUEST_PHASE2.md",
         "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Timber Road Painted World.cmd",
         "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Original Renderer Compare.cmd"
       ],
-      "reason": "2026-12-09 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off): original Myth lighting/palette/materials, decorative resource hoist and owned cargo visuals, occlusion fade, city diorama light match and quieter HUD plates. Uses owned assets only; no Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md."
+      "reason": "2026-12-09 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2: owned illustrated albedo atlases under Resources/Art/TimberRoad, capacity-% cargo stacks, orthographic occlusion fade with cached renderers, hoist load below boom, decorative river/contact shadows. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md."
     },
     {
       "kind": "bug-fix",

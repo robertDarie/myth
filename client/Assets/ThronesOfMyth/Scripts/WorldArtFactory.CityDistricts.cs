@@ -59,6 +59,8 @@ namespace ThronesOfMyth
                     Box(arm,.15f,0,0,.45f,.05f,.05f,TimberRoadPresentation.RestrainedBronze);
                     var load=Box(arm,.35f,-.45f,0,.24f,.18f,.24f,TimberRoadPresentation.TimberYard);
                     var motion=root.gameObject.AddComponent<ResourceSiteMotion>();motion.resource="wood";motion.hoistArm=arm;motion.hoistLoad=load;
+                    // District logs stay visible; hoist load alone hides when depleted.
+                    motion.workProps=new Transform[0];
                 }
                 else { for(int i=0;i<4;i++){var log=Pillar(root,(i%2-.5f)*.35f,.30f+i/2*.25f,0,.25f,1.0f,timber);log.localRotation=Quaternion.Euler(90,0,0);}Roof(root,1.1f,1.4f,1.2f,timber); }
             }

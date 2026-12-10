@@ -12,6 +12,13 @@ namespace ThronesOfMyth.Editor
     /// </summary>
     public static class TimberRoadReviewBuild
     {
+        /// <summary>Batch compile only: -executeMethod ThronesOfMyth.Editor.TimberRoadReviewBuild.CompileOnly</summary>
+        public static void CompileOnly()
+        {
+            AssetDatabase.Refresh();
+            Debug.Log("Timber Road CompileOnly OK");
+        }
+
         public static void BuildFromCommandLine()
         {
             string project = Directory.GetParent(Application.dataPath).FullName;

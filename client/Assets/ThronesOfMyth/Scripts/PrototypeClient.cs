@@ -60,6 +60,7 @@ namespace ThronesOfMyth
             InitializeInterface();
             playerName = PlayerPrefs.GetString("ThronesOfMyth.name", "Commander");
             ArmFormMarchCapture();
+            ArmTimberRoadPlaytest();
             StartCoroutine(LoadKingdoms());
             map = gameObject.AddComponent<WorldView>();
             map.occluded = point => InterfaceBlocksPoint(new Vector3(point.x, Screen.height - point.y, 0));
@@ -78,7 +79,9 @@ namespace ThronesOfMyth
             if(map!=null)map.hoveredId="";
             if (cameraControl != null) cameraControl.blockInput = string.IsNullOrEmpty(token) || cityExperience.BlocksWorld || PointerOverUI();
             TickFormMarchCaptureJoin();
+            TickTimberRoadPlaytestJoin();
             if (formMarchCaptureArmed && me != null && !LoadingActive && !string.IsNullOrEmpty(token)) StartCoroutine(RunFormMarchCapture());
+            if (timberPlaytestArmed && me != null && !LoadingActive && !string.IsNullOrEmpty(token)) StartCoroutine(RunTimberRoadPlaytest());
             if (me == null || LoadingActive) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { worldPointer.Cancel();CancelScoutAim(); CloseInterface(); return; }
             if (HandleCityKeys()) return;

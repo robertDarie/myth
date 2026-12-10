@@ -4,10 +4,11 @@ namespace ThronesOfMyth
 {
     /// <summary>
     /// Attached cart / pack load for the owning player's visible cargo only.
-    /// Anchored to the formation; does not alter speed, clearance, hitboxes or routes.
+    /// Stack height tracks fill of carryCapacity (not raw unit count). Presentation only.
     /// </summary>
     public sealed class ArmyCargoVisual : MonoBehaviour
     {
+        private const int MaxStacks = 8;
         private Transform cart;
         private Transform load;
         private Transform pack;
@@ -42,18 +43,22 @@ namespace ThronesOfMyth
             int food = army.cargo?.food ?? 0, wood = army.cargo?.wood ?? 0, stone = army.cargo?.stone ?? 0, gold = army.cargo?.gold ?? 0, mana = army.cargo?.mana ?? 0;
             int total = food + wood + stone + gold + mana;
             if (total <= 0) { SetActive(false, false); shown = null; return; }
-            string key = food + ":" + wood + ":" + stone + ":" + gold + ":" + mana;
+            int capacity = Mathf.Max(1, army.carryCapacity);
+            float fill = Mathf.Clamp01(total / (float)capacity);
+            int stacks = Mathf.Clamp(Mathf.CeilToInt(fill * MaxStacks), 1, MaxStacks);
+            string key = food + ":" + wood + ":" + stone + ":" + gold + ":" + mana + ":" + capacity + ":" + stacks;
             if (key != shown)
             {
                 shown = key;
                 ClearChildren(load);
                 ClearChildren(pack);
                 string dominant = Dominant(food, wood, stone, gold, mana);
-                BuildLoad(load, dominant, Mathf.Clamp(total, 1, 8));
+                BuildLoad(load, dominant, stacks);
                 BuildPack(pack, dominant);
             }
-            bool returning = army.state == "Returning" || total >= Mathf.Max(40, army.carryCapacity / 2);
-            SetActive(returning || total > 0, !returning && total > 0 && total < 30);
+            bool halfOrMore = total * 2 >= capacity;
+            bool returning = army.state == "Returning" || halfOrMore;
+            SetActive(returning || total > 0, !returning && fill < 0.45f);
             if (!reducedMotion && cart != null && cart.gameObject.activeSelf)
                 cart.localRotation = Quaternion.Euler(0f, Mathf.Sin(Time.unscaledTime * 3.2f) * 2f, 0f);
         }
