@@ -1,0 +1,106 @@
+{
+  "sprites": [
+    {
+      "name": "GreekCitadel",
+      "size": [
+        299,
+        293
+      ],
+      "bbox": [
+        8,
+        11,
+        291,
+        285
+      ],
+      "opaqueish": 43434,
+      "soft": 23310,
+      "near_black_soft": 4790,
+      "path": "client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\GreekCitadel.png"
+    },
+    {
+      "name": "TimberMill",
+      "size": [
+        309,
+        259
+      ],
+      "bbox": [
+        8,
+        10,
+        301,
+        251
+      ],
+      "opaqueish": 25205,
+      "soft": 32539,
+      "near_black_soft": 4857,
+      "path": "client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\TimberMill.png"
+    },
+    {
+      "name": "StoneBridge",
+      "size": [
+        299,
+        229
+      ],
+      "bbox": [
+        8,
+        11,
+        291,
+        221
+      ],
+      "opaqueish": 16802,
+      "soft": 18916,
+      "near_black_soft": 4007,
+      "path": "client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\StoneBridge.png"
+    },
+    {
+      "name": "OliveCypress",
+      "size": [
+        299,
+        299
+      ],
+      "bbox": [
+        8,
+        8,
+        291,
+        291
+      ],
+      "opaqueish": 21537,
+      "soft": 44573,
+      "near_black_soft": 4931,
+      "path": "client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\OliveCypress.png"
+    },
+    {
+      "name": "LimestoneCliff",
+      "size": [
+        309,
+        299
+      ],
+      "bbox": [
+        8,
+        8,
+        301,
+        291
+      ],
+      "opaqueish": 37088,
+      "soft": 39872,
+      "near_black_soft": 3918,
+      "path": "client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\LimestoneCliff.png"
+    },
+    {
+      "name": "MediterraneanForest",
+      "size": [
+        299,
+        284
+      ],
+      "bbox": [
+        8,
+        11,
+        291,
+        276
+      ],
+      "opaqueish": 38248,
+      "soft": 28243,
+      "near_black_soft": 3371,
+      "path": "client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\MediterraneanForest.png"
+    }
+  ]
+}

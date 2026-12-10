@@ -164,8 +164,10 @@ namespace ThronesOfMyth
             BuildRealmDressing();
             if(TimberRoadPresentation.Enabled)
             {
-                // Extra olive / cypress accents around open manoeuvring clearings — never on road centerlines.
-                for(int i=0;i<28;i++)
+                // When illustrated olive/forest sprites dress the map, keep only sparse procedural accents.
+                bool illustratedFlora = TimberRoadSprites.Available(TimberRoadSprites.OliveCypress);
+                int oliveCount = illustratedFlora ? 8 : 28;
+                for(int i=0;i<oliveCount;i++)
                 {
                     var at=Clearings[i%Clearings.Length]+new Vector2((i%5-2)*.55f,(i/5%3-1)*.55f);
                     if(RoadDistance(at)<1.6f)continue;
@@ -179,6 +181,7 @@ namespace ThronesOfMyth
                     art.EnvironmentModel(scenery,i%5==0?"HeatherBrush":"DryGrass",new Vector3(p.x,TerrainHeight(p),p.y),.65f+(i%4)*.08f,i%5==0?new Color(.62f,.36f,.52f):new Color(.48f,.58f,.30f),(float)(i*31%360));
                 }
                 TimberRoadPresentation.PlaceShallowRiver(scenery,art);
+                TimberRoadSprites.DressScenery(scenery,random);
                 timberAmbient=TimberRoadAmbient.Attach(scenery,art);
             }
             art.BatchEnvironment(scenery);

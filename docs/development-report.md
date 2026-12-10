@@ -1,8 +1,8 @@
 # Development report — 2026-11-21
 
-## Timber Road painted-world opt-in — 2026-12-09
+## Timber Road painted-world opt-in — 2026-12-09 / illustrated sprites 2026-12-11
 
-Presentation-only reversible look from `work/TimberRoad/` art direction. Flag `--thrones-timber-road-world` (default off). Ivory/terracotta/lapis Greek tints, timber-yard hoist, warmer meadow, resource-site motion, owned cargo cart, occlusion fade, city diorama light match, quieter HUD plates. No Meshy spend. Native Form March gather→Recall delivery passed under painted mode; Windows review at `dist/TimberRoadWorld-Review/`; Android AAB/APK debug-signed (no device). Details: [TIMBER_ROAD_20261209.md](qa/TIMBER_ROAD_20261209.md). Checkpoint: gitignored `work/TimberRoad-QA/STATUS.md`.
+Presentation-only reversible look from `work/TimberRoad/` art direction. Flag `--thrones-timber-road-world` (default off). Ivory/terracotta/lapis Greek tints, timber-yard hoist, warmer meadow, resource-site motion, owned cargo cart, occlusion fade, city diorama light match, quieter HUD plates. Phase 2 follow-up integrates the owned 3×2 illustrated atlas into cutout sprites for Greek citadel, timber mill, stone bridge, olive/cypress, limestone cliff and Mediterranean forest (`TimberRoadSprites` + `Resources/Art/TimberRoad/Sprites/`). No Meshy spend. Dual-march playtest previously passed under painted mode; interactive occlusion review of the new sprites is deferred. Details: [TIMBER_ROAD_20261209.md](qa/TIMBER_ROAD_20261209.md). Atlas evidence: `docs/qa/evidence/timber-road-world/atlas/`. Checkpoint: gitignored `work/TimberRoad-QA/STATUS.md`.
 
 ## Premium presentation polish — 2026-12-06 (verification through 2026-12-09)
 

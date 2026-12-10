@@ -107,6 +107,13 @@ namespace ThronesOfMyth
         }
         private void TimberRoadWoodYard(Transform root)
         {
+            // Illustrated mill already paints hoist, blade and log stacks — do not duplicate machinery.
+            if (TimberRoadSprites.Available(TimberRoadSprites.TimberMill))
+            {
+                TimberRoadSprites.Place(root, TimberRoadSprites.TimberMill, Vector3.zero, 3.6f, 0f, 1.5f);
+                Box(root, 0f, 0.02f, -1.05f, 2.0f, 0.04f, 0.9f, TimberRoadPresentation.ApronEarth);
+                return;
+            }
             // Sloping roof, triangular crane, individually readable logs and open loading apron.
             Box(root,0,.02f,-1.15f,2.2f,.04f,1.0f,TimberRoadPresentation.ApronEarth);
             CraftedRoof(root,"greek",new Vector3(.55f,1.35f,.55f),1.55f,1.25f,TimberRoadPresentation.Terracotta);

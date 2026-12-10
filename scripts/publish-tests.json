@@ -824,6 +824,15 @@
       ]
     },
     {
+      "name": "Timber Road illustrated sprite extraction and wiring",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_timber_road_sprites.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

@@ -12,22 +12,34 @@ Generated tileable albedos are already integrated under
 | TerracottaRoof.jpg | Fired roof tiles |
 | ShallowWater.jpg | River / water ribbon |
 
-Image generation returned **JPEG plates with opaque backdrops** for the following.
-They are staged for reference but **not** wired as cutout sprites until true
-transparent PNG / atlas plates are supplied:
+## Delivered — first illustrated atlas (2026-12-11)
 
-1. **Olive tree crown** — silver-green canopy, gnarled trunk, transparent PNG, ~512–1024, orthographic 3/4.
-2. **Cypress spire** — tall dark Mediterranean cypress, transparent PNG.
-3. **Forest cluster** — 3–5 pine/olive mix as one sprite, transparent PNG.
-4. **Flowering bush** — pink/purple Mediterranean blooms, transparent PNG.
-5. **Wildflower patch** — low ground flowers, transparent PNG.
-6. **Timber mill log stack** — individually readable bark rings, transparent or albedo+alpha.
-7. **Greek citadel elevation** — painted orthographic facade plate for Greek keep (optional atlas).
-8. **Waterfall foam sheet** — soft white foam strips, transparent PNG.
-9. **Contact-shadow disc** — soft elliptical shadow, transparent grayscale PNG (optional; procedural discs are in code).
+Owned 3×2 atlas extracted to transparent PNGs under
+`client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/` and wired in
+painted mode:
+
+| Sprite | Role |
+|--------|------|
+| GreekCitadel.png | World-map Greek city / keep |
+| TimberMill.png | Wood gathering site (includes hoist/logs — do not duplicate props) |
+| StoneBridge.png | River crossing plate |
+| OliveCypress.png | Olive + cypress accent |
+| LimestoneCliff.png | Rim cliff formation |
+| MediterraneanForest.png | Dense grove cluster |
+
+Evidence: `docs/qa/evidence/timber-road-world/atlas/`.
+
+## Still needed (next batch)
+
+1. **Meadow / road brush tiles** — hand-painted tileable ground that matches Valley brushwork at gameplay zoom (highest priority).
+2. **Additional olive / cypress variants** — 2–3 alternate silhouettes for less repetition.
+3. **Flowering bush** — pink/purple Mediterranean blooms, transparent PNG.
+4. **Wildflower patch** — low ground flowers, transparent PNG.
+5. **Mill apron / packed-earth plate** — ground under mill without repeating the mill machinery.
+6. **Waterfall foam sheet** — soft white foam strips, transparent PNG.
+7. **Extra cliff / bank pieces** — shorter outcrops for river edges.
+8. **Contact-shadow disc** — soft elliptical shadow, transparent grayscale PNG (optional; procedural discs are in code).
 
 Preferred delivery: PNG with straight alpha, gamma, no baked UI chrome, matching
 `work/TimberRoad/Reference/Valley.png` saturation. Place under
-`client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/` with matching names
-`OliveTree.png`, `Cypress.png`, `ForestCluster.png`, `FlowerBush.png`,
-`WildflowerPatch.png`, `LogStack.png`, `CitadelFacade.png`, `WaterfallFoam.png`.
+`client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/` with clear names.

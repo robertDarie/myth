@@ -18,15 +18,17 @@ Presentation-only opt-in. Default client omits `--thrones-timber-road-world` and
 - Bug fixes: cargo stacks track `carryCapacity` fill; orthographic occlusion fade with cached scenery renderers and real Fade materials; hoist load hangs below the boom; depleted sites hide suspended load only.
 - Decorative river ribbon, contact shadows, irregular road shoulders, dual-march native playtest harness.
 - Continuous native capture ≈70s at 5fps under `work/TimberRoad-QA/evidence/phase2/continuous-70s/` (gitignored QA folder).
+- Illustrated 2.5D sprite batch (citadel, mill, bridge, olive/cypress, limestone cliff, Mediterranean forest) extracted from the owned atlas into `Resources/Art/TimberRoad/Sprites/`, wired through `TimberRoadSprites.cs` under the same opt-in flag. Extraction contact sheets: `docs/qa/evidence/timber-road-world/atlas/`.
 
 ## Visual acceptance — NOT COMPLETE
 
 Native captures were inspected against `work/TimberRoad/Reference/Valley.png`. Largest remaining gaps:
 
 1. Meadow/road still read as soft tiled albedos, not Valley-level illustrated brushwork at gameplay zoom.
-2. Olive/cypress/flora/mill props lack true alpha cutout sprites (JPEG plates staged; request list: `work/TimberRoad/ASSET_REQUEST_PHASE2.md`).
-3. Cliffs, waterfalls and citadel facade plates are not yet at reference density/detail.
+2. First illustrated cutout batch is integrated; denser olive/forest packs, mill-yard ground plates, and waterfall/citadel facade variants remain open (`docs/qa/TIMBER_ROAD_ASSET_REQUEST_PHASE2.md`).
+3. Cliffs and river banks still need more illustrated density to match Valley reference.
 4. Fog/tile silhouette and sparse scenery near spawn still flatten the valley read.
+5. Interactive painted-mode visual review of army occlusion behind sprites is **pending** (deferred while desktop stays with the operator).
 
 Do **not** treat compile success or dual-march PASS as visual completion.
 
