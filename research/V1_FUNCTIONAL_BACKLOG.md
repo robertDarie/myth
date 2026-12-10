@@ -1,8 +1,8 @@
 # V1 functional backlog
 
-## Timber Road Phase 2 painted art — 2026-12-09 / 2026-12-11
+## Timber Road Phase 2–3 painted art — 2026-12-09 / 2026-12-11
 
-Opt-in `--thrones-timber-road-world` only. Owned albedo atlases under `Resources/Art/TimberRoad`, extracted 2.5D cutout sprites (citadel/mill/bridge/olive/cliff/forest) via `TimberRoadSprites` from native **1536×1024** `work/TimberRoad/SourceArt/TimberRoad_Atlas_01.png` (Phase 2.1 recovered from an 819×545 downscale), capacity-% cargo stacks, orthographic occlusion fade, hoist-below-boom motion, dual-march native playtest harness. No Meshy spend. Server authority unchanged. Visual acceptance vs `Valley.png` remains **open** — first illustrated props are wired; meadow tiles and denser flora packs still lag Valley. Asset ask: `docs/qa/TIMBER_ROAD_ASSET_REQUEST_PHASE2.md`. Evidence: `docs/qa/evidence/timber-road-world/atlas/` plus gitignored `work/TimberRoad-QA/`. Scope: `docs/qa/TIMBER_ROAD_20261209.md`.
+Opt-in `--thrones-timber-road-world` only. Owned albedo atlases under `Resources/Art/TimberRoad`, extracted 2.5D cutout sprites via `TimberRoadSprites` from native **1536×1024** Atlas 01, and Phase 3 hand-painted terrain from **1254×1254** Atlas 02 (`SunlitMeadow`/`WildflowerMeadow`/`GoldenDirtRoad`/`RockyRoadside`) baked into the realm ground with wildflower blotches and rocky shoulders. Capacity-% cargo stacks, orthographic occlusion fade, hoist-below-boom motion, dual-march harness. No Meshy spend. Server authority unchanged. Visual acceptance vs `Valley.png` remains **open** — interactive review deferred. Evidence: `docs/qa/evidence/timber-road-world/`. Scope: `docs/qa/TIMBER_ROAD_20261209.md`.
 
 ## Premium presentation polish — 2026-12-06 (verification through 2026-12-09)
 

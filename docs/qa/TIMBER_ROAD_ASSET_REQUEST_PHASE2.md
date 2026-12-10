@@ -30,9 +30,16 @@ painted mode:
 Evidence: `docs/qa/evidence/timber-road-world/atlas/`.
 Native source: `work/TimberRoad/SourceArt/TimberRoad_Atlas_01.png` (1536×1024 RGBA; permanent SourceArt directory for future batches).
 
+## Delivered — terrain atlas 02 (2026-12-11)
+
+`work/TimberRoad/SourceArt/TimberRoad_Atlas_02.png` (1254×1254) extracted to
+`Resources/Art/TimberRoad/Terrain/`: SunlitMeadow, WildflowerMeadow, GoldenDirtRoad,
+RockyRoadside. Wired into the painted ground bake. Evidence:
+`docs/qa/evidence/timber-road-world/terrain/`.
+
 ## Still needed (next batch)
 
-1. **Meadow / road brush tiles** — hand-painted tileable ground that matches Valley brushwork at gameplay zoom (highest priority).
+1. **Additional meadow / road variants** — alternate sunlit or damp meadow tiles for less long-range periodicity (optional now that Atlas 02 is in).
 2. **Additional olive / cypress variants** — 2–3 alternate silhouettes for less repetition.
 3. **Flowering bush** — pink/purple Mediterranean blooms, transparent PNG.
 4. **Wildflower patch** — low ground flowers, transparent PNG.

@@ -34,6 +34,8 @@
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadPresentation.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadAmbient.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadSprites.cs",
+        "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Terrain",
+        "docs/qa/evidence/timber-road-world/terrain",
         "client/Assets/ThronesOfMyth/Scripts/ArmyCargoVisual.cs",
         "client/Assets/ThronesOfMyth/Scripts/ResourceSiteMotion.cs",
         "client/Assets/ThronesOfMyth/Scripts/MarchOcclusionFade.cs",
@@ -57,7 +59,7 @@
         "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Timber Road Painted World.cmd",
         "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Original Renderer Compare.cmd"
       ],
-      "reason": "2026-12-09 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2: owned illustrated albedo atlases under Resources/Art/TimberRoad, extracted 2.5D citadel/mill/bridge/flora/cliff sprites with cutout plates, capacity-% cargo stacks, orthographic occlusion fade with cached renderers, hoist load below boom, decorative river/contact shadows. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md."
+      "reason": "2026-12-09 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2–3: owned illustrated albedo atlases and Atlas 02 hand-painted terrain (SunlitMeadow/WildflowerMeadow/GoldenDirtRoad/RockyRoadside) under Resources/Art/TimberRoad, extracted 2.5D citadel/mill/bridge/flora/cliff sprites with cutout plates, capacity-% cargo stacks, orthographic occlusion fade with cached renderers, hoist load below boom, decorative river/contact shadows. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md."
     },
     {
       "kind": "bug-fix",

@@ -1,0 +1,50 @@
+{
+  "atlas": {
+    "width": 1254,
+    "height": 1254,
+    "mode": "RGB",
+    "source": "work\\TimberRoad\\SourceArt\\TimberRoad_Atlas_02.png"
+  },
+  "textures": [
+    {
+      "name": "SunlitMeadow",
+      "size": [
+        623,
+        623
+      ],
+      "seamBefore": 8.96,
+      "seamAfter": 4.75,
+      "choice": "repaired"
+    },
+    {
+      "name": "WildflowerMeadow",
+      "size": [
+        623,
+        623
+      ],
+      "seamBefore": 9.73,
+      "seamAfter": 5.16,
+      "choice": "repaired"
+    },
+    {
+      "name": "GoldenDirtRoad",
+      "size": [
+        623,
+        623
+      ],
+      "seamBefore": 7.43,
+      "seamAfter": 4.04,
+      "choice": "repaired"
+    },
+    {
+      "name": "RockyRoadside",
+      "size": [
+        623,
+        623
+      ],
+      "seamBefore": 10.0,
+      "seamAfter": 5.3,
+      "choice": "repaired"
+    }
+  ]
+}

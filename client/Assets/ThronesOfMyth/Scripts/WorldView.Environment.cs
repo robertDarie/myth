@@ -32,11 +32,13 @@ namespace ThronesOfMyth
             terrainMaterial = new Material(MaterialFor(Color.white)); var material = terrainMaterial;
             int atlas = timberRoad ? 1024 : 512;
             groundTexture = new Texture2D(atlas, atlas, TextureFormat.RGB24, true) { name = "Painted province grass, earth and paths", wrapMode = TextureWrapMode.Clamp, anisoLevel = timberRoad ? 8 : 4, filterMode = FilterMode.Bilinear };
-            Texture2D meadowReadable = null, roadReadable = null;
+            Texture2D meadowReadable = null, wildflowerReadable = null, roadReadable = null, roadsideReadable = null;
             if (timberRoad)
             {
-                meadowReadable = TimberRoadPresentation.ReadableCopy(TimberRoadPresentation.MeadowGrassMap);
-                roadReadable = TimberRoadPresentation.ReadableCopy(TimberRoadPresentation.WornRoadMap);
+                meadowReadable = TimberRoadPresentation.ReadableCopy(TimberRoadPresentation.SunlitMeadowMap);
+                wildflowerReadable = TimberRoadPresentation.ReadableCopy(TimberRoadPresentation.WildflowerMeadowMap);
+                roadReadable = TimberRoadPresentation.ReadableCopy(TimberRoadPresentation.GoldenDirtRoadMap);
+                roadsideReadable = TimberRoadPresentation.ReadableCopy(TimberRoadPresentation.RockyRoadsideMap);
             }
             var pixels = new Color[atlas * atlas];
             float denom = atlas - 1f;
@@ -53,24 +55,62 @@ namespace ThronesOfMyth
                 meadow=Color.Lerp(meadow,timberRoad?new Color(.28f,.34f,.22f):new Color(.32f,.36f,.24f),Mathf.Clamp01((.07f-vein)*5)*.34f);
                 if (meadowReadable != null)
                 {
-                    var painted = TimberRoadPresentation.Sample(meadowReadable, p.x * 1.15f, p.y * 1.15f);
-                    meadow = Color.Lerp(meadow, painted, 0.82f);
+                    // Dual-frequency sampling breaks obvious tile periodicity without upscaling art.
+                    var paintedA = TimberRoadPresentation.Sample(meadowReadable, p.x * 0.92f, p.y * 0.92f);
+                    var paintedB = TimberRoadPresentation.Sample(meadowReadable, p.x * 1.37f + 17.3f, p.y * 1.37f + 9.1f);
+                    float macro = Mathf.PerlinNoise(p.x * 0.045f + 3.1f, p.y * 0.045f + 8.7f);
+                    var painted = Color.Lerp(paintedA, paintedB, 0.28f + macro * 0.22f);
+                    // Large-scale warmth variation across the valley.
+                    painted *= 0.92f + macro * 0.14f + Mathf.PerlinNoise(p.x * 0.02f + 50f, p.y * 0.02f) * 0.06f;
+                    meadow = Color.Lerp(meadow, painted, 0.90f);
+                    if (wildflowerReadable != null)
+                    {
+                        // Irregular wildflower patches — never a checker; soft blotches via layered noise.
+                        float blotch = Mathf.PerlinNoise(p.x * 0.085f + 21f, p.y * 0.085f + 44f);
+                        float detail = Mathf.PerlinNoise(p.x * 0.31f + 7f, p.y * 0.29f + 13f);
+                        float flowers = Mathf.SmoothStep(0.55f, 0.78f, blotch) * Mathf.SmoothStep(0.35f, 0.75f, detail);
+                        // Keep march corridors readable: suppress blooms near road centerlines.
+                        float roadDistanceEarly = RoadDistance(p);
+                        flowers *= Mathf.SmoothStep(0.9f, 1.8f, roadDistanceEarly);
+                        if (flowers > 0.02f)
+                        {
+                            var wild = TimberRoadPresentation.Sample(wildflowerReadable, p.x * 1.05f + 4.2f, p.y * 1.05f + 2.8f);
+                            meadow = Color.Lerp(meadow, wild, flowers * 0.72f);
+                        }
+                    }
                 }
                 float woods=SceneryClearing(p)?0:Woodland(p);
                 meadow=Color.Lerp(meadow,timberRoad?new Color(.16f,.28f,.16f):new Color(.18f,.30f,.18f),woods*.55f);
                 // Stronger traveled earth: roads, shoulders, and occupation beds under clearings.
                 float roadDistance=RoadDistance(p);
                 // Irregular sandy shoulders: wobble the traveled band so roads are not ruler-straight ribbons.
-                float edgeWobble=timberRoad?(Mathf.PerlinNoise(p.x*1.7f+9f,p.y*1.7f)-.5f)*.55f:0f;
-                float road = 1 - Mathf.SmoothStep(0.55f+edgeWobble, timberRoad?2.05f:1.75f, roadDistance);
+                float edgeWobble=timberRoad?(Mathf.PerlinNoise(p.x*1.7f+9f,p.y*1.7f)-.5f)*.72f:0f;
+                float edgeWobble2=timberRoad?(Mathf.PerlinNoise(p.x*0.55f+2f,p.y*0.55f+19f)-.5f)*.35f:0f;
+                float road = 1 - Mathf.SmoothStep(0.48f+edgeWobble+edgeWobble2, timberRoad?2.15f:1.75f, roadDistance);
                 var earth = Color.Lerp(timberRoad?TimberRoadPresentation.WornEarth:new Color(0.58f,0.48f,0.30f), timberRoad?new Color(0.88f,0.74f,0.48f):new Color(0.84f,0.70f,0.44f), patch);
                 if (roadReadable != null)
                 {
-                    var sand = TimberRoadPresentation.Sample(roadReadable, p.x * 1.35f, p.y * 1.35f);
-                    earth = Color.Lerp(earth, sand, 0.88f);
+                    var sand = TimberRoadPresentation.Sample(roadReadable, p.x * 1.15f, p.y * 1.15f);
+                    var sandB = TimberRoadPresentation.Sample(roadReadable, p.x * 1.55f + 11f, p.y * 1.55f + 6f);
+                    earth = Color.Lerp(earth, Color.Lerp(sand, sandB, 0.35f), 0.92f);
                 }
-                float shoulder=Mathf.Clamp01(1-Mathf.Abs(roadDistance-(1.35f+edgeWobble))*1.8f)*(timberRoad?.42f:.34f);
-                meadow=Color.Lerp(meadow,timberRoad?new Color(.48f,.40f,.26f):new Color(.40f,.38f,.24f),shoulder);
+                // Rocky roadside along organic shoulders (outside the packed dirt core).
+                float shoulderCenter = 1.28f + edgeWobble + edgeWobble2 * 0.5f;
+                float shoulder = Mathf.Clamp01(1f - Mathf.Abs(roadDistance - shoulderCenter) * (timberRoad ? 1.55f : 1.8f)) * (timberRoad ? 0.55f : 0.34f);
+                if (roadsideReadable != null && timberRoad && shoulder > 0.02f)
+                {
+                    var rock = TimberRoadPresentation.Sample(roadsideReadable, p.x * 1.25f + 3f, p.y * 1.25f + 5f);
+                    meadow = Color.Lerp(meadow, rock, shoulder * 0.85f);
+                    earth = Color.Lerp(earth, rock, shoulder * 0.35f);
+                }
+                else
+                    meadow=Color.Lerp(meadow,timberRoad?new Color(.48f,.40f,.26f):new Color(.40f,.38f,.24f),shoulder);
+                // Soft grass→dirt transition just outside the road so edges do not float.
+                if (timberRoad)
+                {
+                    float verge = Mathf.Clamp01(1f - Mathf.Abs(roadDistance - (1.85f + edgeWobble)) * 2.2f) * 0.38f;
+                    meadow = Color.Lerp(meadow, earth, verge);
+                }
                 float bed=0;foreach(var at in Clearings)bed=Mathf.Max(bed,1-Mathf.SmoothStep(1.6f,3.2f,Vector2.Distance(p,at)));
                 meadow=Color.Lerp(meadow,timberRoad?new Color(.58f,.48f,.32f):new Color(.50f,.44f,.30f),bed*.38f);
                 // Pit floors and basin sides: darker soil so depth reads under the same sun as Prompt 1.
@@ -79,14 +119,18 @@ namespace ThronesOfMyth
                 pixels[y * atlas + x] = Color.Lerp(meadow, earth, Mathf.Clamp01(road * 0.92f + bed * 0.22f));
             }
             if (meadowReadable != null) UnityEngine.Object.Destroy(meadowReadable);
+            if (wildflowerReadable != null) UnityEngine.Object.Destroy(wildflowerReadable);
             if (roadReadable != null) UnityEngine.Object.Destroy(roadReadable);
+            if (roadsideReadable != null) UnityEngine.Object.Destroy(roadsideReadable);
             groundTexture.SetPixels(pixels); groundTexture.Apply(true, true); material.mainTexture = groundTexture; material.color = Color.white;
-            var meadowDetail = timberRoad && TimberRoadPresentation.MeadowGrassMap != null
-                ? TimberRoadPresentation.MeadowGrassMap
-                : Resources.Load<Texture2D>("Art/MeadowDetail");
+            var meadowDetail = timberRoad && TimberRoadPresentation.WildflowerMeadowMap != null
+                ? TimberRoadPresentation.WildflowerMeadowMap
+                : (timberRoad && TimberRoadPresentation.SunlitMeadowMap != null
+                    ? TimberRoadPresentation.SunlitMeadowMap
+                    : Resources.Load<Texture2D>("Art/MeadowDetail"));
             material.SetTexture("_DetailAlbedoMap", meadowDetail);
-            // Lower detail tiling reduces obvious MeadowDetail repeats at gameplay zoom while Clamp atlas stays pan-stable.
-            material.SetTextureScale("_DetailAlbedoMap", timberRoad ? new Vector2(48, 48) : new Vector2(22, 22));
+            // Lower detail tiling reduces obvious repeats at gameplay zoom while Clamp atlas stays pan-stable.
+            material.SetTextureScale("_DetailAlbedoMap", timberRoad ? new Vector2(36, 36) : new Vector2(22, 22));
             material.EnableKeyword("_DETAIL_MULX2");
             material.SetFloat("_Glossiness", timberRoad ? 0.045f : 0.03f); material.SetFloat("_Metallic", 0f);
             ground.GetComponent<Renderer>().enabled=false;BuildRelief(material);

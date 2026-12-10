@@ -20,6 +20,7 @@ Presentation-only opt-in. Default client omits `--thrones-timber-road-world` and
 - Continuous native capture ≈70s at 5fps under `work/TimberRoad-QA/evidence/phase2/continuous-70s/` (gitignored QA folder).
 - Illustrated 2.5D sprite batch (citadel, mill, bridge, olive/cypress, limestone cliff, Mediterranean forest) extracted from the owned atlas into `Resources/Art/TimberRoad/Sprites/`, wired through `TimberRoadSprites.cs` under the same opt-in flag. Extraction contact sheets: `docs/qa/evidence/timber-road-world/atlas/`.
 - Phase 2.1 recovered the native **1536×1024 RGBA** atlas from `work/TimberRoad/SourceArt/TimberRoad_Atlas_01.png` (same pixels as `Sunlit Mediterranean sprite atlas.png`). Replaced the prior 819×545 plates without upscaling; Unity GUIDs and world-space placement unchanged. Side-by-side compares: `docs/qa/evidence/timber-road-world/atlas/resolution-compare/`.
+- Phase 3 integrates Atlas 02 hand-painted terrain (`work/TimberRoad/SourceArt/TimberRoad_Atlas_02.png`, 1254×1254): SunlitMeadow + WildflowerMeadow patches, GoldenDirtRoad + RockyRoadside shoulders into the realm ground bake. Offline terrain evidence: `docs/qa/evidence/timber-road-world/terrain/`.
 
 ## Visual acceptance — NOT COMPLETE
 

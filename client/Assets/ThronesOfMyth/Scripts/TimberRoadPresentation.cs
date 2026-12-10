@@ -28,6 +28,16 @@ namespace ThronesOfMyth
         public static readonly Color SkyFill = new Color(0.55f, 0.68f, 0.82f);
 
         private static Texture2D meadowGrass, wornRoad, limestone, shallowWater, terracottaRoof, ivoryStone;
+        private static Texture2D sunlitMeadow, wildflowerMeadow, goldenDirtRoad, rockyRoadside;
+
+        /// <summary>Hand-painted sunlit meadow (Atlas 02). Falls back to earlier MeadowGrass plate.</summary>
+        public static Texture2D SunlitMeadowMap => sunlitMeadow != null ? sunlitMeadow : (sunlitMeadow = Resources.Load<Texture2D>("Art/TimberRoad/Terrain/SunlitMeadow") ?? MeadowGrassMap);
+        /// <summary>Wildflower patches blended into the meadow via world-space noise.</summary>
+        public static Texture2D WildflowerMeadowMap => wildflowerMeadow != null ? wildflowerMeadow : (wildflowerMeadow = Resources.Load<Texture2D>("Art/TimberRoad/Terrain/WildflowerMeadow"));
+        /// <summary>Golden dirt road surface for traveled bands.</summary>
+        public static Texture2D GoldenDirtRoadMap => goldenDirtRoad != null ? goldenDirtRoad : (goldenDirtRoad = Resources.Load<Texture2D>("Art/TimberRoad/Terrain/GoldenDirtRoad") ?? WornRoadMap);
+        /// <summary>Rocky roadside shoulder blend along irregular road edges.</summary>
+        public static Texture2D RockyRoadsideMap => rockyRoadside != null ? rockyRoadside : (rockyRoadside = Resources.Load<Texture2D>("Art/TimberRoad/Terrain/RockyRoadside"));
 
         public static Texture2D MeadowGrassMap => meadowGrass != null ? meadowGrass : (meadowGrass = Resources.Load<Texture2D>("Art/TimberRoad/MeadowGrass"));
         public static Texture2D WornRoadMap => wornRoad != null ? wornRoad : (wornRoad = Resources.Load<Texture2D>("Art/TimberRoad/WornRoad"));
@@ -49,9 +59,9 @@ namespace ThronesOfMyth
             if (Approximately(color, Ivory) || Approximately(color, Ivory * 0.88f) || Approximately(color, Ivory * 0.82f))
                 return IvoryStoneMap ?? LimestoneMap;
             if (Approximately(color, Terracotta)) return TerracottaRoofMap;
-            if (Approximately(color, WornEarth) || Approximately(color, ApronEarth)) return WornRoadMap;
+            if (Approximately(color, WornEarth) || Approximately(color, ApronEarth)) return GoldenDirtRoadMap ?? WornRoadMap;
             if (Approximately(color, MeadowSun) || Approximately(color, CoolShade) || Approximately(color, OliveCrown) || Approximately(color, Cypress))
-                return MeadowGrassMap;
+                return SunlitMeadowMap ?? MeadowGrassMap;
             if (color.r > 0.5f && color.g > 0.5f && color.b > 0.4f && color.r < 0.85f) return LimestoneMap;
             return null;
         }

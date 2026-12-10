@@ -833,6 +833,15 @@
       ]
     },
     {
+      "name": "Timber Road hand-painted terrain tiles and ground bake wiring",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_timber_road_terrain.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",
