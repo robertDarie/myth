@@ -1,93 +1,94 @@
 {
   "atlas": {
-    "width": 819,
-    "height": 545,
-    "mode": "RGBA"
+    "width": 1536,
+    "height": 1024,
+    "mode": "RGBA",
+    "source": "work/TimberRoad/SourceArt/TimberRoad_Atlas_01.png"
   },
   "sprites": [
     {
       "name": "GreekCitadel",
       "bbox": [
         0,
-        5,
-        283,
-        282
+        0,
+        532,
+        532
       ],
       "size": [
-        299,
-        293
+        556,
+        556
       ],
-      "path": "C:/Users/rober/Documents/GitHub/myth/client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/GreekCitadel.png"
+      "path": "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/GreekCitadel.png"
     },
     {
       "name": "TimberMill",
       "bbox": [
-        263,
-        39,
-        556,
-        282
+        492,
+        48,
+        1044,
+        532
       ],
       "size": [
-        309,
-        259
+        576,
+        508
       ],
-      "path": "C:/Users/rober/Documents/GitHub/myth/client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/TimberMill.png"
+      "path": "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/TimberMill.png"
     },
     {
       "name": "StoneBridge",
       "bbox": [
-        536,
-        69,
-        819,
-        282
+        1004,
+        123,
+        1536,
+        532
       ],
       "size": [
-        299,
-        229
+        556,
+        433
       ],
-      "path": "C:/Users/rober/Documents/GitHub/myth/client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/StoneBridge.png"
+      "path": "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/StoneBridge.png"
     },
     {
       "name": "OliveCypress",
       "bbox": [
         0,
-        262,
-        283,
-        545
+        492,
+        532,
+        1024
       ],
       "size": [
-        299,
-        299
+        556,
+        556
       ],
-      "path": "C:/Users/rober/Documents/GitHub/myth/client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/OliveCypress.png"
+      "path": "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/OliveCypress.png"
     },
     {
       "name": "LimestoneCliff",
       "bbox": [
-        263,
-        262,
-        556,
-        545
+        492,
+        492,
+        1044,
+        1024
       ],
       "size": [
-        309,
-        299
+        576,
+        556
       ],
-      "path": "C:/Users/rober/Documents/GitHub/myth/client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/LimestoneCliff.png"
+      "path": "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/LimestoneCliff.png"
     },
     {
       "name": "MediterraneanForest",
       "bbox": [
-        536,
-        277,
-        819,
-        545
+        1004,
+        492,
+        1536,
+        1024
       ],
       "size": [
-        299,
-        284
+        556,
+        556
       ],
-      "path": "C:/Users/rober/Documents/GitHub/myth/client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/MediterraneanForest.png"
+      "path": "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Sprites/MediterraneanForest.png"
     }
   ]
 }

@@ -55,8 +55,11 @@ def main() -> None:
         if im.mode != "RGBA":
             fail(f"{name} expected RGBA got {im.mode}")
         w, h = im.size
-        if w < 64 or h < 64:
-            fail(f"{name} too small {w}x{h}")
+        # Native extracts from the 1536×1024 atlas are ~2× the prior 819×545 plates.
+        if w < 400 or h < 350:
+            fail(f"{name} below native-resolution floor {w}x{h}")
+        if "maxTextureSize: 2048" not in meta_text:
+            fail(f"{name} meta must allow 2048 so Unity does not downscale")
         alpha = im.split()[-1]
         bbox = alpha.getbbox()
         if bbox is None:
@@ -77,6 +80,12 @@ def main() -> None:
     atlas = SPRITES / "AtlasSource.png"
     if not atlas.is_file():
         fail("missing preserved AtlasSource.png")
+    atlas_im = Image.open(atlas)
+    if atlas_im.size != (1536, 1024) or atlas_im.mode != "RGBA":
+        fail(f"AtlasSource must be 1536x1024 RGBA, got {atlas_im.size} {atlas_im.mode}")
+    atlas_meta = Path(str(atlas) + ".meta").read_text(encoding="utf-8")
+    if "maxTextureSize: 2048" not in atlas_meta:
+        fail("AtlasSource meta must allow 2048")
 
     factory = (ROOT / "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs").read_text(encoding="utf-8")
     craft = (ROOT / "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.Craft.cs").read_text(encoding="utf-8")

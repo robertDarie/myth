@@ -28,6 +28,7 @@ painted mode:
 | MediterraneanForest.png | Dense grove cluster |
 
 Evidence: `docs/qa/evidence/timber-road-world/atlas/`.
+Native source: `work/TimberRoad/SourceArt/TimberRoad_Atlas_01.png` (1536×1024 RGBA; permanent SourceArt directory for future batches).
 
 ## Still needed (next batch)
 
