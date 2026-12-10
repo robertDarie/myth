@@ -29,7 +29,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
-    "sha256": "55ddd57dcf62ca396667985ede8b3533ecc204ffc8750df2fe063ac44248debb"
+    "sha256": "6dbf4836e8a35ef6935e2971c8d60880e0981c66657e88e988d81f85dbd5a0dc"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
@@ -93,7 +93,7 @@
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
-    "sha256": "51abbbd643fd15344a87b4d193c80624bebcb0a65bf008bdaa097dc6806188ce"
+    "sha256": "40e0265225e9ac8c99e427ecbf0aa87d7ee1c952621ab6d41db4cc53b5a5ddef"
   },
   {
     "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Relief.cs",
