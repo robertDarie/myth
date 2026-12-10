@@ -1,7 +1,7 @@
 {
     "success": true,
     "unityVersion": "6000.3.0f1",
-    "utc": "2026-12-10T10:00:40.1719217Z",
+    "utc": "2026-12-10T22:50:38.6410021Z",
     "testedScope": "Actual Unity JsonUtility, Mesh.CombineMeshes, renderer state, geometry, and texture importer assertions.",
     "limitations": "Not native input, visual quality scoring, Android/device QA, frame-time measurement, shadow-distance execution, or city RenderTexture MSAA execution.",
     "sources": [
@@ -23,7 +23,7 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
-            "sha256": "913a05d2585606b5f0dcf7e97f0c467e4f954e483cdd5d2d4fe0bee3aa210430"
+            "sha256": "77d5f5e6d6634c397220d0b9b060f7f7b17b6e729c6735f27f3fd1656625913f"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
@@ -31,7 +31,7 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
-            "sha256": "40e0265225e9ac8c99e427ecbf0aa87d7ee1c952621ab6d41db4cc53b5a5ddef"
+            "sha256": "81c1aa771dc1eeffd7ec3b43da741d90a916f27a422b5087d8b552d198362b1b"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
