@@ -23,6 +23,23 @@ namespace ThronesOfMyth.Editor
             importer.wrapMode = worldMaterialMap?UnityEngine.TextureWrapMode.Repeat:UnityEngine.TextureWrapMode.Clamp;
             importer.filterMode = worldMaterialMap?UnityEngine.FilterMode.Trilinear:UnityEngine.FilterMode.Bilinear;
             if(worldMaterialMap)importer.anisoLevel=4;
+            if (assetPath.Contains("/Art/TimberRoad/Terrain/") || assetPath.Contains("/Art/TimberRoad/River/"))
+            {
+                // Tiling meadow/road/water maps need Repeat + mips for distance sampling.
+                importer.wrapMode = UnityEngine.TextureWrapMode.Repeat;
+                importer.mipmapEnabled = true;
+                importer.anisoLevel = 4;
+                importer.alphaIsTransparency = false;
+            }
+            else if (assetPath.Contains("/Art/TimberRoad/"))
+            {
+                // Illustrated cutouts: alpha as transparency so alphatest discards atlas pads.
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = true;
+                importer.mipMapsPreserveCoverage = true;
+                importer.anisoLevel = 4;
+                importer.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+            }
         }
         [MenuItem("Thrones of Myth/Refresh Art Imports")]
         public static void Refresh()

@@ -1,0 +1,9 @@
+{
+  "frames": 120,
+  "avgMs": 6.945,
+  "maxMs": 6.952,
+  "resolution": "1600x900",
+  "quality": "Ultra",
+  "device": "NVIDIA GeForce GTX 1080",
+  "pass": "01-baseline"
+}

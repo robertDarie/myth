@@ -1,7 +1,7 @@
 {
     "success": true,
     "unityVersion": "6000.3.0f1",
-    "utc": "2026-12-10T23:52:27.8202817Z",
+    "utc": "2026-12-11T00:49:34.3689472Z",
     "testedScope": "Actual Unity JsonUtility, Mesh.CombineMeshes, renderer state, geometry, and texture importer assertions.",
     "limitations": "Not native input, visual quality scoring, Android/device QA, frame-time measurement, shadow-distance execution, or city RenderTexture MSAA execution.",
     "sources": [
@@ -23,7 +23,7 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldArtFactory.cs",
-            "sha256": "77d5f5e6d6634c397220d0b9b060f7f7b17b6e729c6735f27f3fd1656625913f"
+            "sha256": "effddc8fa1852c2a9de6682e4b594d9e4947223f1efc447f253d46f51d69b058"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
@@ -31,7 +31,7 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs",
-            "sha256": "7afa3205217e43983443f3aa460e22db62a39ab7dd631ac41e873dd9b16b8ed7"
+            "sha256": "880bdab3a24d5490dea389026535f52668c338d7e078976a9be61cb9801f56cd"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
@@ -59,7 +59,7 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Editor/MythArtImporter.cs",
-            "sha256": "207ffe9eec4b605adcd125e9fde861dad3faeb1b6883d95daf155062a34bf2c0"
+            "sha256": "ccec6bf83ee8e2bb71f7bb66b88408546fb9c46ace6ef1d75faa328481abec39"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Editor/MythPbrVariantAssets.cs",

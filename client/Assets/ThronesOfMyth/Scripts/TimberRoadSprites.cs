@@ -16,10 +16,33 @@ namespace ThronesOfMyth
         public const string OliveCypress = "OliveCypress";
         public const string LimestoneCliff = "LimestoneCliff";
         public const string MediterraneanForest = "MediterraneanForest";
+        public const string TwinCascade = "TwinCascade";
+        public const string AncientOlive = "AncientOlive";
+        public const string Cypress = "Cypress";
+        public const string UmbrellaPine = "UmbrellaPine";
+        public const string Grove = "Grove";
+        public const string Oleander = "Oleander";
+        public const string Lavender = "Lavender";
+        public const string Daisies = "Daisies";
+        public const string GrassStones = "GrassStones";
+        public const string ReedBank = "ReedBank";
+        public const string FlowerLedge = "FlowerLedge";
+        public const string WetBoulders = "WetBoulders";
+        public const string Cattails = "Cattails";
 
         private static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
         private static readonly Vector3 CameraOffset = new Vector3(0f, 42f, -30f);
+        private static readonly string[] SearchFolders =
+        {
+            "Art/TimberRoad/Sprites/",
+            "Art/TimberRoad/Cascade/",
+            "Art/TimberRoad/Trees/",
+            "Art/TimberRoad/Understory/",
+            "Art/TimberRoad/Banks/",
+            "Art/TimberRoad/Haul/",
+            "Art/TimberRoad/March/"
+        };
 
         public static bool Available(string id) => Load(id) != null;
 
@@ -27,9 +50,16 @@ namespace ThronesOfMyth
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (textures.TryGetValue(id, out var cached) && cached != null) return cached;
-            var tex = Resources.Load<Texture2D>("Art/TimberRoad/Sprites/" + id);
-            if (tex != null) textures[id] = tex;
-            return tex;
+            for (int i = 0; i < SearchFolders.Length; i++)
+            {
+                var tex = Resources.Load<Texture2D>(SearchFolders[i] + id);
+                if (tex != null)
+                {
+                    textures[id] = tex;
+                    return tex;
+                }
+            }
+            return null;
         }
 
         public static Transform Place(Transform parent, string id, Vector3 worldAt, float worldHeight, float yawDegrees = 0f, float shadowRadius = 0f)
@@ -82,6 +112,8 @@ namespace ThronesOfMyth
         {
             if (!TimberRoadPresentation.Enabled || scenery == null || random == null) return;
             PlaceBridgeOnRiver(scenery);
+            PlaceCascade(scenery);
+            PlaceRiverbanks(scenery);
             // Cliffs on northern / eastern rim bands — deterministic seeds.
             for (int i = 0; i < 10; i++)
             {
@@ -97,14 +129,19 @@ namespace ThronesOfMyth
                 if (z > ReleaseVersion.WorldSize - 4f) continue;
                 Place(scenery, LimestoneCliff, new Vector3(x, 0f, z), 3.0f + (i % 2) * 0.35f, 12f + i * 3f, 1.0f);
             }
-            // Olive / cypress accents — avoid road centerlines (caller already clears some).
-            for (int i = 0; i < 22; i++)
+            // Field-edge olives, sparse cypress near architecture, pines on ridges, groves at forest belt.
+            PlaceTreesAndUnderstory(scenery);
+            // Legacy atlas-01 clusters when newer trees unavailable.
+            if (!Available(AncientOlive))
             {
-                float x = 8f + (i * 17 % 55) + (i % 3) * 0.35f;
-                float z = 12f + (i * 13 % 48) + (i % 4) * 0.28f;
-                if (RoadBlocked(x, z)) continue;
-                float scale = 2.2f + (i % 5) * 0.18f;
-                Place(scenery, OliveCypress, new Vector3(x, 0f, z), scale, (i * 19) % 20 - 10f, 0.7f + (i % 3) * 0.08f);
+                for (int i = 0; i < 22; i++)
+                {
+                    float x = 8f + (i * 17 % 55) + (i % 3) * 0.35f;
+                    float z = 12f + (i * 13 % 48) + (i % 4) * 0.28f;
+                    if (RoadBlocked(x, z)) continue;
+                    float scale = 2.2f + (i % 5) * 0.18f;
+                    Place(scenery, OliveCypress, new Vector3(x, 0f, z), scale, (i * 19) % 20 - 10f, 0.7f + (i % 3) * 0.08f);
+                }
             }
             for (int i = 0; i < 14; i++)
             {
@@ -113,6 +150,92 @@ namespace ThronesOfMyth
                 if (RoadBlocked(x, z) || z < 34f) continue;
                 Place(scenery, MediterraneanForest, new Vector3(x, 0f, z), 3.4f + (i % 4) * 0.2f, (i * 11) % 16 - 8f, 1.2f);
             }
+        }
+
+        private static void PlaceCascade(Transform scenery)
+        {
+            if (!Available(TwinCascade)) return;
+            // Upstream of the painted river, elevated ledge — not on the bridge deck.
+            Place(scenery, TwinCascade, new Vector3(10.5f, 0.02f, 50.5f), 4.6f, -18f, 1.6f);
+        }
+
+        private static void PlaceRiverbanks(Transform scenery)
+        {
+            // Alternate bank props along the river path; leave bridge approaches clear.
+            var spots = new[]
+            {
+                new Vector3(12f, 0f, 45f), new Vector3(22f, 0f, 39f), new Vector3(42f, 0f, 28f),
+                new Vector3(52f, 0f, 24f), new Vector3(16f, 0f, 46.5f), new Vector3(46f, 0f, 27f)
+            };
+            string[] ids = { ReedBank, FlowerLedge, WetBoulders, Cattails, ReedBank, FlowerLedge };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (!Available(ids[i])) continue;
+                // Keep clear of bridge mid-span (~33,33)
+                if (Vector3.Distance(spots[i], new Vector3(33f, 0f, 33f)) < 6f) continue;
+                Place(scenery, ids[i], spots[i], 1.8f + (i % 3) * 0.15f, (i * 17) % 24 - 12f, 0.55f);
+            }
+        }
+
+        private static void PlaceTreesAndUnderstory(Transform scenery)
+        {
+            // Ancient olives around field edges
+            for (int i = 0; i < 16; i++)
+            {
+                float x = 7f + (i * 19 % 48) + (i % 3) * 0.4f;
+                float z = 10f + (i * 11 % 28) + (i % 2) * 0.3f;
+                if (RoadBlocked(x, z) || NearRiver(x, z)) continue;
+                if (Available(AncientOlive))
+                    Place(scenery, AncientOlive, new Vector3(x, 0f, z), 2.6f + (i % 4) * 0.2f, (i * 13) % 18 - 9f, 0.85f);
+            }
+            // Sparse cypress near citadel / architecture band
+            for (int i = 0; i < 6; i++)
+            {
+                float x = 14f + i * 2.2f;
+                float z = 16f + (i % 3) * 1.4f;
+                if (RoadBlocked(x, z)) continue;
+                if (Available(Cypress))
+                    Place(scenery, Cypress, new Vector3(x, 0f, z), 3.1f + (i % 2) * 0.25f, i * 7f, 0.45f);
+            }
+            // Umbrella pines along northern ridge
+            for (int i = 0; i < 10; i++)
+            {
+                float x = 8f + i * 5.5f;
+                float z = 55f + (i % 3) * 1.2f;
+                if (x > ReleaseVersion.WorldSize - 4f) continue;
+                if (Available(UmbrellaPine))
+                    Place(scenery, UmbrellaPine, new Vector3(x, 0f, z), 3.0f + (i % 3) * 0.18f, (i * 9) % 16 - 8f, 0.9f);
+            }
+            // Groves at forest transition
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 12f + (i * 21 % 40);
+                float z = 42f + (i * 7 % 14);
+                if (RoadBlocked(x, z)) continue;
+                if (Available(Grove))
+                    Place(scenery, Grove, new Vector3(x, 0f, z), 3.5f + (i % 3) * 0.2f, (i * 11) % 14 - 7f, 1.15f);
+            }
+            // Understory pockets — quiet clearings stay sparse
+            string[] under = { Oleander, Lavender, Daisies, GrassStones };
+            for (int i = 0; i < 28; i++)
+            {
+                float x = 6f + (i * 29 % 58) * 0.95f;
+                float z = 8f + (i * 17 % 50) * 0.95f;
+                if (RoadBlocked(x, z) || NearRiver(x, z)) continue;
+                // Exclusion: leave quiet cores around clearings
+                if ((i % 5) == 0) continue;
+                string id = under[i % under.Length];
+                if (!Available(id)) continue;
+                Place(scenery, id, new Vector3(x, 0f, z), 1.15f + (i % 4) * 0.12f, (i * 23) % 30 - 15f, 0.4f);
+            }
+        }
+
+        private static bool NearRiver(float x, float z)
+        {
+            // Coarse match to decorative river ribbon.
+            float t = Mathf.InverseLerp(8f, 58f, x);
+            float riverZ = Mathf.Lerp(48f, 22f, t);
+            return Mathf.Abs(z - riverZ) < 2.4f;
         }
 
         private static bool RoadBlocked(float x, float z)
@@ -127,24 +250,18 @@ namespace ThronesOfMyth
         private static Material MaterialFor(string id, Texture2D tex)
         {
             if (materials.TryGetValue(id, out var existing) && existing != null) return existing;
-            var material = new Material(Shader.Find("Standard"))
+            // Dedicated cutout — Built-in Standard/Unlit cutout mode toggles left black atlas pads
+            // opaque in the review player; clip() against alpha is authoritative here.
+            var shader = Shader.Find("ThronesOfMyth/TimberRoadCutout") ?? Shader.Find("Unlit/Transparent Cutout") ?? Shader.Find("Standard");
+            var material = new Material(shader)
             {
                 name = "Timber Road illustrated · " + id,
                 mainTexture = tex,
                 color = Color.white
             };
-            // Cutout keeps ZWrite so armies sort behind/forward correctly.
-            material.SetFloat("_Mode", 1f);
-            material.SetInt("_SrcBlend", (int)BlendMode.One);
-            material.SetInt("_DstBlend", (int)BlendMode.Zero);
-            material.SetInt("_ZWrite", 1);
-            material.EnableKeyword("_ALPHATEST_ON");
-            material.DisableKeyword("_ALPHABLEND_ON");
-            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            material.SetFloat("_Cutoff", 0.32f);
+            material.SetTexture("_MainTex", tex);
+            material.SetFloat("_Cutoff", 0.35f);
             material.renderQueue = (int)RenderQueue.AlphaTest;
-            material.SetFloat("_Glossiness", 0.08f);
-            material.SetFloat("_Metallic", 0f);
             materials[id] = material;
             return material;
         }

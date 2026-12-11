@@ -333,9 +333,8 @@ namespace ThronesOfMyth
             string title = string.IsNullOrEmpty(culture) ? "Greek" : char.ToUpperInvariant(culture[0]) + culture.Substring(1);
             if (culture == "greek" && ReviewGreekWorldMapCity && ImportedPbrCandidate(root, "GreekWorldMapCity"))
             { ShowcaseDistrict(root, "citadel", culture, 1, team); return; }
-            if (Imported(root, culture=="greek"?"GreekCitadel1":"City" + title, team, culture)) {ShowcaseDistrict(root,"citadel",culture,1,team);return;}
-            // Timber Road illustrated citadel replaces procedural Temple geometry for Greek cities.
-            // Skip ShowcaseDistrict so painted stairs/gate are not covered by procedural porticos.
+            // Timber Road illustrated citadel takes precedence over Meshy/procedural Greek kits
+            // so the painted valley identity is visible under --thrones-timber-road-world.
             if (TimberRoadPresentation.Enabled && (culture == "greek" || string.IsNullOrEmpty(culture))
                 && TimberRoadSprites.Available(TimberRoadSprites.GreekCitadel))
             {
@@ -344,6 +343,7 @@ namespace ThronesOfMyth
                 Box(root, 0f, 0.02f, -1.6f, 2.6f, 0.04f, 1.1f, TimberRoadPresentation.ApronEarth);
                 return;
             }
+            if (Imported(root, culture=="greek"?"GreekCitadel1":"City" + title, team, culture)) {ShowcaseDistrict(root,"citadel",culture,1,team);return;}
             if (culture == "greek" || string.IsNullOrEmpty(culture)) { Temple(root, team, false); return; }
             Box(root, 0, 0.12f, 0, 4, 0.24f, 3.5f, darkStone);
             if (culture == "egyptian")

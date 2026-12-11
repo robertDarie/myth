@@ -13,6 +13,40 @@ namespace ThronesOfMyth
             distance=Mathf.Min(distance,SegmentDistance(point,new Vector2(15,15),new Vector2(19,15)));
             return distance;
         }
+        /// <summary>
+        /// Closest road frame: distance along the traveled polyline and signed lateral offset.
+        /// Used so painted road UVs follow curves instead of stretching in world XY.
+        /// </summary>
+        private void RoadFrame(Vector2 point, out float along, out float lateral, out float distance)
+        {
+            along = 0f; lateral = 0f; distance = 100f;
+            float bestAlong = 0f, traveled = 0f;
+            for (int i = 0; i < RoadPoints.Length - 1; i++)
+            {
+                if (i == 5) continue;
+                ConsiderRoadSegment(point, RoadPoints[i], RoadPoints[i + 1], ref traveled, ref bestAlong, ref lateral, ref distance);
+            }
+            ConsiderRoadSegment(point, new Vector2(15, 15), new Vector2(19, 15), ref traveled, ref bestAlong, ref lateral, ref distance);
+            along = bestAlong;
+        }
+        private static void ConsiderRoadSegment(Vector2 point, Vector2 a, Vector2 b, ref float traveled, ref float bestAlong, ref float lateral, ref float distance)
+        {
+            var d = b - a;
+            float len = d.magnitude;
+            if (len < 0.001f) return;
+            float t = Mathf.Clamp01(Vector2.Dot(point - a, d) / (len * len));
+            var closest = a + d * t;
+            float dist = Vector2.Distance(point, closest);
+            if (dist < distance)
+            {
+                distance = dist;
+                bestAlong = traveled + t * len;
+                var dir = d / len;
+                var n = new Vector2(dir.y, -dir.x);
+                lateral = Vector2.Dot(point - closest, n);
+            }
+            traveled += len;
+        }
         private static readonly Vector2[] Clearings = { new Vector2(20,23), new Vector2(50,52), new Vector2(65,65), new Vector2(27,20), new Vector2(14,32), new Vector2(53,24), new Vector2(24,53), new Vector2(62,61), new Vector2(19,15), new Vector2(14,28), new Vector2(31,15), new Vector2(26,36), new Vector2(50,25), new Vector2(25,52), new Vector2(60,58), new Vector2(10,36), new Vector2(30,10), new Vector2(50,42), new Vector2(62,32), new Vector2(33,32), new Vector2(54,58) };
         private bool SceneryClearing(Vector2 p)
         {
@@ -82,7 +116,9 @@ namespace ThronesOfMyth
                 float woods=SceneryClearing(p)?0:Woodland(p);
                 meadow=Color.Lerp(meadow,timberRoad?new Color(.16f,.28f,.16f):new Color(.18f,.30f,.18f),woods*.55f);
                 // Stronger traveled earth: roads, shoulders, and occupation beds under clearings.
-                float roadDistance=RoadDistance(p);
+                float roadAlong = 0f, roadLateral = 0f, roadDistance;
+                if (timberRoad) RoadFrame(p, out roadAlong, out roadLateral, out roadDistance);
+                else roadDistance = RoadDistance(p);
                 // Irregular sandy shoulders: wobble the traveled band so roads are not ruler-straight ribbons.
                 float edgeWobble=timberRoad?(Mathf.PerlinNoise(p.x*1.7f+9f,p.y*1.7f)-.5f)*.72f:0f;
                 float edgeWobble2=timberRoad?(Mathf.PerlinNoise(p.x*0.55f+2f,p.y*0.55f+19f)-.5f)*.35f:0f;
@@ -90,8 +126,11 @@ namespace ThronesOfMyth
                 var earth = Color.Lerp(timberRoad?TimberRoadPresentation.WornEarth:new Color(0.58f,0.48f,0.30f), timberRoad?new Color(0.88f,0.74f,0.48f):new Color(0.84f,0.70f,0.44f), patch);
                 if (roadReadable != null)
                 {
-                    var sand = TimberRoadPresentation.Sample(roadReadable, p.x * 1.15f, p.y * 1.15f);
-                    var sandB = TimberRoadPresentation.Sample(roadReadable, p.x * 1.55f + 11f, p.y * 1.55f + 6f);
+                    // Distance-based U: follows the road tangent; V uses lateral offset across the bed.
+                    float u = roadAlong * 0.22f;
+                    float v = roadLateral * 0.55f + 0.5f;
+                    var sand = TimberRoadPresentation.Sample(roadReadable, u, v);
+                    var sandB = TimberRoadPresentation.Sample(roadReadable, u * 1.15f + 0.37f, v * 0.9f + 0.11f);
                     earth = Color.Lerp(earth, Color.Lerp(sand, sandB, 0.35f), 0.92f);
                 }
                 // Rocky roadside along organic shoulders (outside the packed dirt core).
@@ -99,7 +138,9 @@ namespace ThronesOfMyth
                 float shoulder = Mathf.Clamp01(1f - Mathf.Abs(roadDistance - shoulderCenter) * (timberRoad ? 1.55f : 1.8f)) * (timberRoad ? 0.55f : 0.34f);
                 if (roadsideReadable != null && timberRoad && shoulder > 0.02f)
                 {
-                    var rock = TimberRoadPresentation.Sample(roadsideReadable, p.x * 1.25f + 3f, p.y * 1.25f + 5f);
+                    float ru = roadAlong * 0.18f + 0.2f;
+                    float rv = Mathf.Abs(roadLateral) * 0.65f;
+                    var rock = TimberRoadPresentation.Sample(roadsideReadable, ru, rv);
                     meadow = Color.Lerp(meadow, rock, shoulder * 0.85f);
                     earth = Color.Lerp(earth, rock, shoulder * 0.35f);
                 }
