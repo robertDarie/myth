@@ -113,6 +113,7 @@ namespace ThronesOfMyth
             if (!TimberRoadPresentation.Enabled || scenery == null || random == null) return;
             PlaceBridgeOnRiver(scenery);
             PlaceCascade(scenery);
+            TimberRoadCascadeFx.Place(scenery);
             PlaceRiverbanks(scenery);
             // Cliffs on northern / eastern rim bands — deterministic seeds.
             for (int i = 0; i < 10; i++)
@@ -131,6 +132,7 @@ namespace ThronesOfMyth
             }
             // Field-edge olives, sparse cypress near architecture, pines on ridges, groves at forest belt.
             PlaceTreesAndUnderstory(scenery);
+            PlaceHaulProps(scenery);
             // Legacy atlas-01 clusters when newer trees unavailable.
             if (!Available(AncientOlive))
             {
@@ -228,6 +230,22 @@ namespace ThronesOfMyth
                 if (!Available(id)) continue;
                 Place(scenery, id, new Vector3(x, 0f, z), 1.15f + (i % 4) * 0.12f, (i * 23) % 30 - 15f, 0.4f);
             }
+        }
+
+        private static void PlaceHaulProps(Transform scenery)
+        {
+            // Loose boards / tied logs communicate yard state without duplicating mill art.
+            if (Available("Boards"))
+            {
+                Place(scenery, "Boards", new Vector3(22.2f, 0f, 20.4f), 1.35f, 18f, 0.35f);
+                Place(scenery, "Boards", new Vector3(19.6f, 0f, 22.1f), 1.2f, -12f, 0.3f);
+            }
+            if (Available("BoundLogs"))
+            {
+                Place(scenery, "BoundLogs", new Vector3(23.1f, 0f, 19.2f), 1.5f, 8f, 0.4f);
+                Place(scenery, "BoundLogs", new Vector3(27.8f, 0f, 17.8f), 1.4f, -22f, 0.35f);
+            }
+            // Cart plates are wardrobe/shape references only — never a fake empty cart actor.
         }
 
         private static bool NearRiver(float x, float z)

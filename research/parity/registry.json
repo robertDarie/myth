@@ -51,6 +51,8 @@
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadPlaytestCapture.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadOvernightCapture.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadRiver.cs",
+        "client/Assets/ThronesOfMyth/Scripts/TimberRoadCascadeFx.cs",
+        "client/Assets/ThronesOfMyth/Scripts/TimberRoadGrades.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
         "client/Assets/ThronesOfMyth/Scripts/NativeGameplayRecorder.cs",
         "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",

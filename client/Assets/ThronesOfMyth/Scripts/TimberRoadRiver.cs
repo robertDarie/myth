@@ -75,11 +75,12 @@ namespace ThronesOfMyth
                 Object.Destroy(channel.GetComponent<Collider>());
             }
 
-            // Foam only near bends / turbulence
+            // Foam only near bends / turbulence — not under the bridge deck span.
             if (foam != null)
             {
                 for (int i = 1; i < Path.Length - 1; i += 2)
                 {
+                    if (Vector3.Distance(Path[i], new Vector3(33f, 0f, 33f)) < 5.5f) continue;
                     var tongue = art.Shape(transform, PrimitiveType.Cube, Path[i] + new Vector3(0f, 0.025f, 0f),
                         new Vector3(1.05f, 0.012f, 0.5f), new Color(0.95f, 0.98f, 1f, 0.5f));
                     var renderer = tongue.GetComponent<Renderer>();
@@ -89,7 +90,7 @@ namespace ThronesOfMyth
                         {
                             name = "Timber Road foam",
                             mainTexture = foam,
-                            color = new Color(1f, 1f, 1f, 0.45f)
+                            color = new Color(1f, 1f, 1f, 0.38f)
                         };
                         SetFade(material);
                         renderer.sharedMaterial = material;
@@ -98,6 +99,13 @@ namespace ThronesOfMyth
                     Object.Destroy(tongue.GetComponent<Collider>());
                 }
             }
+
+            // Continuous deep channel under the stone bridge so the deck does not leak meadow light.
+            var under = art.Shape(transform, PrimitiveType.Cube, new Vector3(33f, 0.035f, 33f),
+                new Vector3(2.1f, 0.03f, 3.4f), new Color(0.2f, 0.42f, 0.52f));
+            under.localRotation = Quaternion.Euler(0f, -35f, 0f);
+            ApplyWaterMaterial(under, deep, new Color(0.4f, 0.68f, 0.78f, 0.92f), new Vector2(1.2f, 1.1f), false);
+            Object.Destroy(under.GetComponent<Collider>());
         }
 
         private static Material ApplyWaterMaterial(Transform plate, Texture2D map, Color tint, Vector2 scale, bool additiveSoft)

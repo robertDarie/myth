@@ -4,6 +4,11 @@
 
 Baseline painted-world capture with distance-based road UVs, dedicated TimberRoadCutout shader (opaque atlas pads fixed), illustrated Greek citadel under `--thrones-timber-road-world`, and overnight atlases 03–11 imported for later passes. Evidence: `docs/qa/evidence/timber-road-world/overnight/01-baseline/`. Perf: ~6.94 ms avg @ 1600×900 Ultra (GTX 1080). No Meshy spend. No production deploy.
 
+## Timber Road Overnight Passes 02–06 (2026-12-11)
+
+Painted-mode river flow (\TimberRoadRiver\), cascade mist (\TimberRoadCascadeFx\), grades/shade (\TimberRoadGrades\), trees/understory dress, and yard haul props. Evidence under \docs/qa/evidence/timber-road-world/overnight/\. No Meshy. No production deploy.
+
+
 ## Timber Road painted-world opt-in — 2026-12-09 / illustrated sprites + terrain 2026-12-11
 
 Presentation-only reversible look from `work/TimberRoad/` art direction. Flag `--thrones-timber-road-world` (default off). Ivory/terracotta/lapis Greek tints, timber-yard hoist, warmer meadow, resource-site motion, owned cargo cart, occlusion fade, city diorama light match, quieter HUD plates. Phase 2 integrates owned cutout sprites; Phase 2.1 recovers native 1536×1024 prop plates; Phase 3 wires Atlas 02 hand-painted terrain (`SunlitMeadow`/`WildflowerMeadow`/`GoldenDirtRoad`/`RockyRoadside`) into the realm ground bake with dual-frequency meadow sampling and irregular road shoulders. No Meshy spend. Interactive painted-mode visual review remains deferred. Details: [TIMBER_ROAD_20261209.md](qa/TIMBER_ROAD_20261209.md). Evidence: `docs/qa/evidence/timber-road-world/atlas/` and `docs/qa/evidence/timber-road-world/terrain/`. Checkpoint: gitignored `work/TimberRoad-QA/STATUS.md`.
