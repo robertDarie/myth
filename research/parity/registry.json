@@ -54,6 +54,7 @@
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadRiver.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadCascadeFx.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadGrades.cs",
+        "client/Assets/ThronesOfMyth/Scripts/TimberRoadRenderDiag.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
         "client/Assets/ThronesOfMyth/Scripts/NativeGameplayRecorder.cs",
         "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
@@ -75,7 +76,7 @@
         "docs/qa/evidence/timber-road-world/encore",
         "scripts/check_timber_road_encore_sites.py"
       ],
-      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2\u20133 + Overnight/Encore + morning review: owned illustrated albedo atlases, soft contact shadows, reversible local Ione materials on Frontier Captain (not a roster replace), morning HUD+fog capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md and docs/qa/evidence/timber-road-world/encore/MORNING.md."
+      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2\u20133 + Overnight/Encore + morning review + map repair: owned illustrated albedo atlases, soft contact shadows, bridge yaw/river Quad/ground soft-alpha fixes, reversible local Ione materials on Frontier Captain (not a roster replace), morning/render-diag HUD+fog capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md and docs/qa/evidence/timber-road-world/encore/morning/render-fix/REVIEW.md."
     },
     {
       "kind": "bug-fix",
