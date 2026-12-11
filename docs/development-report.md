@@ -1,3 +1,7 @@
+## Timber Road Overnight Passes 07–09 (2026-12-11)
+
+March dust suppressed over painted river water; character/animation audit published under overnight evidence; MORNING.md closed overnight queue before Encore. No Meshy. No production deploy.
+
 # Development report — 2026-11-21
 
 ## Timber Road Overnight Pass 01 (2026-12-11)

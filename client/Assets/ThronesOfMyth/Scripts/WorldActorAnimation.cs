@@ -266,7 +266,13 @@ namespace ThronesOfMyth
             RefreshPickingBounds();
             if(gathering&&!walking&&!recovering&&Time.unscaledTime>=workAt)
             {workAt=Time.unscaledTime+1.2f;BattlefieldFeedback.Emit("gather",targetPosition,workColor,reducedMotion);}
-            if(walking&&Time.unscaledTime>dustAt&&!previewWalking){dustAt=Time.unscaledTime+.28f;BattlefieldFeedback.Emit("dust",position,new Color(.70f,.63f,.43f),reducedMotion);}
+            // Dry-ground dust only — never on the painted river ribbon or bridge channel.
+            if(walking&&Time.unscaledTime>dustAt&&!previewWalking)
+            {
+                dustAt=Time.unscaledTime+.28f;
+                bool overWater=TimberRoadPresentation.Enabled&&IsOverTimberRoadWater(position);
+                if(!overWater)BattlefieldFeedback.Emit("dust",position,new Color(.70f,.63f,.43f),reducedMotion);
+            }
             if (allowAudio && walkBlend > 0.6f && Time.unscaledTime > footstepAt)
             { footstepAt = Time.unscaledTime + 0.4f; BattlefieldAudio.Cue(mountedArmy?"hoof":"step", position); }
             if(arrowReleasePending&&Time.unscaledTime>=attackUntil-.65f+SkillPresentation.ArrowRelease){arrowReleasePending=false;if(allowAudio)BattlefieldAudio.Cue("arrow",position);}
@@ -296,6 +302,13 @@ namespace ThronesOfMyth
             captionStyle.fontSize=Mathf.Max(12,Mathf.RoundToInt(13*scale));
             GUI.Label(new Rect(xy.x-160*scale,xy.y,320*scale,30*scale),caption,captionStyle);
             GUI.color = before;
+        }
+        /// <summary>Presentation helper: coarse match to Timber Road decorative river path.</summary>
+        private static bool IsOverTimberRoadWater(Vector3 world)
+        {
+            float t = Mathf.InverseLerp(8f, 58f, world.x);
+            float riverZ = Mathf.Lerp(48f, 22f, t);
+            return Mathf.Abs(world.z - riverZ) < 2.6f;
         }
     }
 }

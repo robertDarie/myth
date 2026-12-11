@@ -1,7 +1,7 @@
 {
     "success": true,
     "unityVersion": "6000.3.0f1",
-    "utc": "2026-12-11T01:28:59.3380470Z",
+    "utc": "2026-12-11T01:37:35.7713998Z",
     "testedScope": "Actual Unity JsonUtility, Mesh.CombineMeshes, renderer state, geometry, and texture importer assertions.",
     "limitations": "Not native input, visual quality scoring, Android/device QA, frame-time measurement, shadow-distance execution, or city RenderTexture MSAA execution.",
     "sources": [

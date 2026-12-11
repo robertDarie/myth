@@ -65,9 +65,10 @@
         "docs/qa/evidence/timber-road-world/atlas",
         "docs/qa/evidence/timber-road-world/overnight",
         "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Timber Road Painted World.cmd",
-        "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Original Renderer Compare.cmd"
+        "docs/qa/evidence/timber-road-world/Play Thrones of Myth - Original Renderer Compare.cmd",
+        "client/Assets/ThronesOfMyth/Scripts/WorldActorAnimation.cs"
       ],
-      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2–3 + Overnight Pass01: owned illustrated albedo atlases, Atlas 02 terrain, overnight atlases 03–11, TimberRoadCutout shader, distance-based road UVs, illustrated citadel precedence, overnight capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md."
+      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2\u20133 + Overnight Pass01: owned illustrated albedo atlases, Atlas 02 terrain, overnight atlases 03\u201311, TimberRoadCutout shader, distance-based road UVs, illustrated citadel precedence, overnight capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md."
     },
     {
       "kind": "bug-fix",
