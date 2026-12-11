@@ -48,7 +48,8 @@ namespace ThronesOfMyth
                 group.localPosition = new Vector3(lx, 0f, lz);
                 if (!propOk) continue;
                 float propHeight = Mathf.Clamp(a[2] / 627f * baseHeight * 1.15f, 0.45f, 1.15f);
-                TimberRoadSprites.Place(group, Props[index], Vector3.zero, propHeight, (section * 11f) % 16f - 8f, 0.2f);
+                // Stock props sit on the base plate — no extra contact disc (those read as dark bars).
+                TimberRoadSprites.Place(group, Props[index], Vector3.zero, propHeight, (section * 11f) % 16f - 8f, 0f);
             }
             return true;
         }

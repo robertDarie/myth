@@ -1,0 +1,1 @@
+Silent continuous HUD+fog gameplay clip; target 5fps; frames=102; elapsed=20.26; recording overhead — not for frame-time claims.

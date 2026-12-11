@@ -98,32 +98,58 @@ namespace ThronesOfMyth
 
         public static void PlaceContactShadow(Transform parent, Vector3 at, float radius)
         {
-            if (!Enabled || parent == null) return;
-            var shadow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            if (!Enabled || parent == null || radius < 0.08f) return;
+            // Soft radial disc on the ground plane. Never inherit billboard facing — that
+            // previously read as a dark bar under illustrated props.
+            var shadow = GameObject.CreatePrimitive(PrimitiveType.Quad);
             shadow.name = "Contact shadow · presentation";
-            shadow.transform.SetParent(parent, false);
-            shadow.transform.position = at;
-            shadow.transform.localScale = new Vector3(radius, 0.01f, radius * 0.72f);
+            // Keep world pose; parent only for lifetime cleanup.
+            shadow.transform.SetParent(null, false);
+            shadow.transform.position = new Vector3(at.x, at.y, at.z);
+            shadow.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            shadow.transform.localScale = new Vector3(radius * 1.6f, radius * 1.05f, 1f);
+            if (parent != null) shadow.transform.SetParent(parent, true);
+            shadow.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             UnityEngine.Object.Destroy(shadow.GetComponent<Collider>());
             var renderer = shadow.GetComponent<Renderer>();
-            var material = new Material(Shader.Find("Standard"))
+            var material = new Material(Shader.Find("Sprites/Default"))
             {
                 name = "Timber Road contact shadow",
-                color = new Color(0.08f, 0.09f, 0.07f, 0.42f)
+                color = new Color(0.05f, 0.06f, 0.04f, 0.28f),
+                mainTexture = SoftShadowMap()
             };
-            material.SetFloat("_Mode", 3f);
-            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-            material.SetInt("_ZWrite", 0);
-            material.DisableKeyword("_ALPHATEST_ON");
-            material.EnableKeyword("_ALPHABLEND_ON");
-            material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-            material.renderQueue = 3000;
-            material.SetFloat("_Glossiness", 0f);
-            material.SetFloat("_Metallic", 0f);
+            material.renderQueue = 2900;
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
+        }
+
+        private static Texture2D softShadowMap;
+
+        private static Texture2D SoftShadowMap()
+        {
+            if (softShadowMap != null) return softShadowMap;
+            const int size = 64;
+            softShadowMap = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Timber Road soft contact shadow",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            float mid = (size - 1) * 0.5f;
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float nx = (x - mid) / mid;
+                float ny = (y - mid) / mid;
+                float d = Mathf.Sqrt(nx * nx + ny * ny);
+                float a = Mathf.Clamp01(1f - d);
+                a = a * a * (0.85f - 0.55f * d);
+                softShadowMap.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+            softShadowMap.Apply(false, true);
+            return softShadowMap;
         }
 
         /// <summary>Decorative turquoise ribbon. No collider; Ground y=0 stays authoritative for movement.</summary>

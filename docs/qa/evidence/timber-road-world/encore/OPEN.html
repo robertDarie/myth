@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-<title>Timber Road Encore — Interactive review</title>
+<title>Timber Road Encore — Morning review</title>
 <style>
 body{font-family:Georgia,serif;margin:0;background:#1a1c18;color:#e8e2d4;}
 header{padding:2rem 1.5rem;background:linear-gradient(180deg,#2a3228,#1a1c18);}
@@ -10,74 +10,124 @@ h1{margin:0;font-size:1.8rem;letter-spacing:.04em;}
 h2{margin-top:2rem;border-bottom:1px solid #4a5544;padding-bottom:.3rem;}
 main{max-width:1100px;margin:0 auto;padding:1rem 1.5rem 3rem;}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;}
 figure{margin:0;background:#12140f;padding:.5rem;border:1px solid #333;}
-img{max-width:100%;height:auto;display:block;}
+img,video{max-width:100%;height:auto;display:block;}
 figcaption{font-size:.85rem;color:#b0a890;margin-top:.4rem;}
 .meta{color:#9aaa8a;font-size:.95rem;}
 .verdict{background:#243020;padding:1rem;border-left:4px solid #c4a35a;margin:1rem 0;}
+.gap{color:#c97858;}
 a{color:#d4b56a;}
-ul{line-height:1.5;}
-.missing{color:#c97858;}
+ul{line-height:1.55;}
+table{border-collapse:collapse;width:100%;}
+td,th{border:1px solid #3a4034;padding:.4rem .55rem;text-align:left;}
+th{background:#243020;}
+label.tag{display:inline-block;font-size:.75rem;padding:.1rem .4rem;border:1px solid #6a7058;color:#c8c0a0;margin-right:.35rem;}
 </style>
 </head>
 <body>
 <header>
-  <h1>Thrones of Myth — Timber Road Encore review</h1>
-  <p class="meta">Offline index. Presentation-only. No production deploy. Ione is not a roster change.</p>
+  <h1>Thrones of Myth — Timber Road morning review</h1>
+  <p class="meta">Local review only. Presentation opt-in. Ione is a reversible Frontier Captain preview — not a roster replace. No Meshy. No production deploy.</p>
 </header>
 <main>
   <div class="verdict">
-    <strong>Verdict (incremental):</strong> Overnight painted valley + Encore illustrated resource sites (food/stone/gold/mana) with capacity-% stock.
-    Commander Ione remains a local art-direction reference pending owner review.
+    <strong>Verdict:</strong> Gameplay clip + Ione side-by-side are ready for owner review.
+    Contact shadows under stock props removed; soft radial discs under bases. Painted-bridge kit stays veiled on this save (second-march path captured instead). Mounted cavalry and live non-wood sites remain gaps on <code>phase2-dual</code>.
   </div>
 
-  <h2>Launch</h2>
-  <pre>dist\TimberRoadWorld-Review\Game\ThronesOfMyth.exe --thrones-timber-road-world --thrones-client-only --thrones-server http://127.0.0.1:18180 -screen-fullscreen 0 -screen-width 1600 -screen-height 900</pre>
-
-  <h2>Before / after (overnight valley)</h2>
-  <div class="grid">
-    <figure>
-      <img src="../../docs/qa/evidence/timber-road-world/overnight/01-baseline/03-bridge-river.png" alt="Pass01 bridge"/>
-      <figcaption>Overnight Pass 01 — bridge / river baseline</figcaption>
-    </figure>
-    <figure>
-      <img src="../../docs/qa/evidence/timber-road-world/overnight/02-river/03-bridge-river.png" alt="Pass02 river"/>
-      <figcaption>Overnight Pass 02 — flowing river + scenery</figcaption>
-    </figure>
-  </div>
-
-  <h2>Encore resource plates</h2>
-  <div class="grid">
-    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Granary.png" alt="Granary"/><figcaption>Granary base</figcaption></figure>
-    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Wheat.png" alt="Wheat"/><figcaption>Wheat stock</figcaption></figure>
-    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Quarry.png" alt="Quarry"/><figcaption>Quarry base</figcaption></figure>
-    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Mine.png" alt="Mine"/><figcaption>Mine base</figcaption></figure>
-  </div>
-
-  <h2>Ione (preview only — do not ship as roster)</h2>
+  <h2>1. Gameplay clip (HUD + fog)</h2>
   <figure>
-    <img src="../../docs/qa/evidence/timber-road-world/encore/ione/12-Ione-reference.png" alt="Ione reference"/>
-    <figcaption>Art direction reference. Existing commanders unchanged.</figcaption>
+    <video controls playsinline src="morning/gameplay/clip/hud-fog-playthrough.mp4"></video>
+    <figcaption>Continuous silent clip (~5&nbsp;fps). Two armies, gather, partial Recall, dock settle. Fog and HUD left on.</figcaption>
   </figure>
+  <div class="grid">
+    <figure><img src="morning/gameplay/01-two-armies.png" alt="Two armies"/><figcaption>Two armies moving independently</figcaption></figure>
+    <figure><img src="morning/gameplay/02-bridge-crossing.png" alt="Second march path"/><figcaption>Second march path (painted bridge still veiled on this save)</figcaption></figure>
+    <figure><img src="morning/gameplay/03-gathering.png" alt="Gathering"/><figcaption>Gathering with cargo</figcaption></figure>
+    <figure><img src="morning/gameplay/05-partial-recall.png" alt="Partial Recall"/><figcaption>Partial Recall accepted</figcaption></figure>
+    <figure><img src="morning/gameplay/06-dock-settle-00.png" alt="Dock start"/><figcaption>Returning march — dock start</figcaption></figure>
+    <figure><img src="morning/gameplay/06-dock-settle-09.png" alt="Dock settle"/><figcaption>Cargo settled · march dissolved</figcaption></figure>
+  </div>
+
+  <h2>2. Commander comparison — current vs Ione preview</h2>
+  <p class="meta">Identical lighting, camera, and scale on the existing Frontier Captain rig. Local materials only (<code>--thrones-ione-preview</code> / editor capture). Not shipped as roster.</p>
+  <div class="grid">
+    <figure><img src="morning/ione/01-portrait-compare.png" alt="Portrait compare"/><figcaption>Portrait — current | Ione materials</figcaption></figure>
+    <figure><img src="morning/ione/02-three-quarter-compare.png" alt="Three-quarter compare"/><figcaption>Three-quarter turn</figcaption></figure>
+  </div>
+  <figure><img src="morning/ione/03-gameplay-zoom-compare.png" alt="Gameplay zoom compare"/><figcaption>Gameplay-distance zoom</figcaption></figure>
+  <figure>
+    <video controls playsinline src="morning/ione/clip/idle-walk-turn-stop.mp4"></video>
+    <figcaption>Idle → Ready (walk proxy) → yaw turn → Idle stop. Controller has no Walk clip.</figcaption>
+  </figure>
+  <p><a href="morning/ione/MESH_VS_NEW_ART.md">Mesh vs new-art gap list</a> ·
+     <a href="ione/12-Ione-reference.png">Ione art-direction reference</a></p>
+
+  <h2>3. Resource sites — full / partial / empty</h2>
+  <p><span class="tag">FIXTURE</span> Same camera zoom · <code>ResourceSiteVisual.Observe</code> at 100 / 50 / 0.</p>
+  <h3>Food</h3>
+  <div class="grid3">
+    <figure><img src="morning/sites/fixture/food-full.png" alt="Food full"/><figcaption>Full</figcaption></figure>
+    <figure><img src="morning/sites/fixture/food-partial.png" alt="Food partial"/><figcaption>Partial</figcaption></figure>
+    <figure><img src="morning/sites/fixture/food-empty.png" alt="Food empty"/><figcaption>Empty</figcaption></figure>
+  </div>
+  <h3>Stone</h3>
+  <div class="grid3">
+    <figure><img src="morning/sites/fixture/stone-full.png" alt="Stone full"/><figcaption>Full</figcaption></figure>
+    <figure><img src="morning/sites/fixture/stone-partial.png" alt="Stone partial"/><figcaption>Partial</figcaption></figure>
+    <figure><img src="morning/sites/fixture/stone-empty.png" alt="Stone empty"/><figcaption>Empty</figcaption></figure>
+  </div>
+  <h3>Gold</h3>
+  <div class="grid3">
+    <figure><img src="morning/sites/fixture/gold-full.png" alt="Gold full"/><figcaption>Full</figcaption></figure>
+    <figure><img src="morning/sites/fixture/gold-partial.png" alt="Gold partial"/><figcaption>Partial</figcaption></figure>
+    <figure><img src="morning/sites/fixture/gold-empty.png" alt="Gold empty"/><figcaption>Empty</figcaption></figure>
+  </div>
+  <h3>Mana</h3>
+  <div class="grid3">
+    <figure><img src="morning/sites/fixture/mana-full.png" alt="Mana full"/><figcaption>Full</figcaption></figure>
+    <figure><img src="morning/sites/fixture/mana-partial.png" alt="Mana partial"/><figcaption>Partial</figcaption></figure>
+    <figure><img src="morning/sites/fixture/mana-empty.png" alt="Mana empty"/><figcaption>Empty</figcaption></figure>
+  </div>
+  <p><span class="tag">LIVE</span> Explored nodes on <code>phase2-dual</code> at zoom 7.5.</p>
+  <div class="grid">
+    <figure><img src="morning/sites/live/wood-live-stock.png" alt="Live wood"/><figcaption>LIVE wood stock</figcaption></figure>
+    <figure>
+      <figcaption class="gap">LIVE food / stone / gold / mana — no explored remaining node on this save (see <code>morning/sites/live/*-MISSING.txt</code>).</figcaption>
+    </figure>
+  </div>
+
+  <h2>4. Performance (recording disabled)</h2>
+  <table>
+    <tr><th>Sample</th><th>median ms</th><th>p95 ms</th></tr>
+    <tr><td>Before</td><td>6.945</td><td>6.952</td></tr>
+    <tr><td>After</td><td>6.937</td><td>6.937</td></tr>
+  </table>
+  <p class="meta">NVIDIA GeForce GTX 1080 · 11th Gen Intel i5-11400 · 1600×900 · VSync 1 · Ultra · 600 frames each · <a href="morning/perf/compare.md">compare.md</a> · <a href="morning/perf/before.json">before.json</a> · <a href="morning/perf/after.json">after.json</a></p>
 
   <h2>Reports</h2>
   <ul>
     <li><a href="MORNING.md">Encore MORNING.md</a></li>
-    <li><a href="../Overnight/MORNING.md">Overnight MORNING.md</a> (local QA copy)</li>
-    <li><a href="../../docs/qa/evidence/timber-road-world/overnight/MORNING.md">Overnight MORNING (tracked)</a></li>
-    <li><a href="../../docs/qa/evidence/timber-road-world/overnight/CHARACTER_AND_ANIMATION_AUDIT.md">Character &amp; animation audit</a></li>
+    <li><a href="morning/proof.json">Morning proof.json</a></li>
+    <li><a href="morning/ione/MESH_VS_NEW_ART.md">Ione mesh vs new art</a></li>
+    <li><a href="../overnight/MORNING.md">Overnight MORNING.md</a></li>
+    <li><a href="../overnight/CHARACTER_AND_ANIMATION_AUDIT.md">Character &amp; animation audit</a></li>
+    <li><a href="11-sites/01-gameplay-zoom.png">Encore 11-sites gameplay zoom</a></li>
   </ul>
 
-  <h2>Performance</h2>
-  <p class="meta">Desktop 1600×900 Ultra GTX 1080 overnight baseline avgMs ≈ 6.94 (vsync-paced). Re-check after Encore site density.</p>
+  <h2>Launch</h2>
+  <pre>set THRONES_SAVE_PATH=work\TimberRoad-QA\Saves\phase2-dual.json
+node server\index.mjs --local-playtest --local-port=18180
 
-  <h2 class="missing">Pending in this page</h2>
-  <ul class="missing">
-    <li>Equal-zoom live site before/after gameplay frames (filled after Pass 11 capture copy)</li>
-    <li>Depletion contact sheet (Pass 12)</li>
-    <li>Silent gait clip (Pass 14)</li>
-    <li>Stress metrics (Pass 17)</li>
-  </ul>
+dist\TimberRoadWorld-Review\Game\ThronesOfMyth.exe ^
+  --thrones-timber-road-world --thrones-client-only ^
+  --thrones-server http://127.0.0.1:18180 ^
+  -screen-fullscreen 0 -screen-width 1600 -screen-height 900
+
+# Optional local Ione materials on captain presentation:
+#   add --thrones-ione-preview
+</pre>
 </main>
 </body>
 </html>

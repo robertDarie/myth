@@ -1,0 +1,20 @@
+{
+    "twoMarches": true,
+    "bridgeCrossing": false,
+    "mountedSeen": false,
+    "gathered": true,
+    "partialRecall": true,
+    "docked": true,
+    "cargoAtRecall": 160,
+    "cargoSettled": 160,
+    "gatherArmyId": "48b9fa05-ebd5-417a-8bcb-8daf9dabe8e6",
+    "moveArmyId": "d5fe773f-1896-4e3e-8d09-ea2252451c5a",
+    "notes": "HUD+fog on; recording overhead excluded from perf; painted bridge still veiled/out of reach — captured second march path (distHome=7.8)",
+    "hardware": "NVIDIA GeForce GTX 1080 / 11th Gen Intel(R) Core(TM) i5-11400 @ 2.60GHz",
+    "resolution": "1600x900",
+    "vSync": 1,
+    "medianBeforeMs": 6.9448981285095219,
+    "p95BeforeMs": 6.9517502784729,
+    "medianAfterMs": 6.937450408935547,
+    "p95AfterMs": 6.93745756149292
+}

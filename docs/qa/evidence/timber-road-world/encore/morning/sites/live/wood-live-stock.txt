@@ -1,0 +1,1 @@
+LIVE gameplay capture · resource=wood remaining=59040 capacity=60000 zoom=7.5

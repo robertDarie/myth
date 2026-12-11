@@ -1,0 +1,1 @@
+Ione local preview motion on Frontier Captain. Frames=86. Sequence idle→Ready(walk-proxy)→yaw-turn→Idle stop. No Walk clip in FrontierCaptain.controller.

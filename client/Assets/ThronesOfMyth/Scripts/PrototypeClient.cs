@@ -62,6 +62,7 @@ namespace ThronesOfMyth
             ArmFormMarchCapture();
             ArmTimberRoadPlaytest();
             ArmTimberRoadOvernight();
+            ArmTimberRoadMorningReview();
             StartCoroutine(LoadKingdoms());
             map = gameObject.AddComponent<WorldView>();
             map.occluded = point => InterfaceBlocksPoint(new Vector3(point.x, Screen.height - point.y, 0));
@@ -82,9 +83,11 @@ namespace ThronesOfMyth
             TickFormMarchCaptureJoin();
             TickTimberRoadPlaytestJoin();
             TickTimberRoadOvernightJoin();
+            TickTimberRoadMorningReviewJoin();
             if (formMarchCaptureArmed && me != null && !LoadingActive && !string.IsNullOrEmpty(token)) StartCoroutine(RunFormMarchCapture());
             if (timberPlaytestArmed && me != null && !LoadingActive && !string.IsNullOrEmpty(token)) StartCoroutine(RunTimberRoadPlaytest());
             if (timberOvernightArmed && me != null && !LoadingActive && !string.IsNullOrEmpty(token)) StartCoroutine(RunTimberRoadOvernight());
+            if (morningReviewArmed && me != null && !LoadingActive && !string.IsNullOrEmpty(token) && !morningReviewRunning) StartCoroutine(RunTimberRoadMorningReview());
             if (me == null || LoadingActive) return;
             if (Input.GetKeyDown(KeyCode.Escape)) { worldPointer.Cancel();CancelScoutAim(); CloseInterface(); return; }
             if (HandleCityKeys()) return;

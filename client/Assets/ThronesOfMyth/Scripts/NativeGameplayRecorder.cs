@@ -34,8 +34,9 @@ namespace ThronesOfMyth
                 next=start+frame*.2f;
             }
             recording=false;File.WriteAllText(Path.Combine(folder,"capture.txt"),"Actual continuous native player capture; target5fps; frames="+frame+"; elapsed="+(Time.realtimeSinceStartup-start)+"; recording overhead: do not use for representative timing."+(autoArmed?" auto":""));Debug.Log("GAMEPLAY_QA finished: "+folder);
-            // Playtest capture owns process lifetime when both flags are present.
-            bool playtestOwnsQuit = Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-timber-road-playtest") >= 0;
+            // Playtest / morning review own process lifetime when both flags are present.
+            bool playtestOwnsQuit = Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-timber-road-playtest") >= 0
+                || Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-timber-road-morning-review") >= 0;
             if (autoArmed && !playtestOwnsQuit) Application.Quit();
         }
     }

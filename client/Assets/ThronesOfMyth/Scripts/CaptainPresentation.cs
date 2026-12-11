@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace ThronesOfMyth
@@ -18,19 +19,31 @@ namespace ThronesOfMyth
         private bool reviewLock;
         private float reviewYaw, reviewTime;
         private string reviewPose = "Idle";
+        private bool ionePreview;
 
         public static bool Available => Resources.Load<GameObject>("Commanders/FrontierCaptain/FrontierCaptainPresentation") != null;
 
-        public CaptainPresentation()
+        /// <summary>Local reversible Ione materials on the Frontier Captain rig. Opt-in CLI only; never a roster replace.</summary>
+        public static bool IonePreviewRequested =>
+            Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-ione-preview") >= 0;
+
+        public CaptainPresentation() : this(IonePreviewRequested) { }
+
+        public CaptainPresentation(bool ionePreviewMaterials) : this(ionePreviewMaterials, Vector3.zero) { }
+
+        public CaptainPresentation(bool ionePreviewMaterials, Vector3 stageWorldOffset)
         {
             var source = Resources.Load<GameObject>("Commanders/FrontierCaptain/FrontierCaptainPresentation");
             stage = new GameObject("Frontier Captain stage") { hideFlags = HideFlags.HideAndDontSave, layer = Layer };
-            stage.transform.position = new Vector3(4200f, 0f, 4200f);
+            // Offset parallel review stages so both layer-29 cameras do not see each other.
+            stage.transform.position = new Vector3(4200f, 0f, 4200f) + stageWorldOffset;
             figure = UnityEngine.Object.Instantiate(source, stage.transform).transform;
             figure.localPosition = Vector3.zero;
             figure.localRotation = Quaternion.identity;
             figure.localScale = Vector3.one;
-            Dress(figure);
+            ionePreview = ionePreviewMaterials;
+            if (ionePreview) DressIone(figure);
+            else Dress(figure);
             SetLayer(figure);
             animator = figure.GetComponentInChildren<Animator>();
             if (animator == null) animator = figure.gameObject.AddComponent<Animator>();
@@ -253,6 +266,131 @@ namespace ThronesOfMyth
                 else if (name.IndexOf("Spear", System.StringComparison.OrdinalIgnoreCase) >= 0) renderer.sharedMaterial = spear;
                 else renderer.sharedMaterial = body;
             }
+        }
+
+        /// <summary>
+        /// Local Ione art-direction trial on the existing Frontier Captain mesh/materials only.
+        /// Soft painterly albedo tint, warmer skin multiply, teal cloth lean, reduced metal sheen.
+        /// Does not add hair, cloak geometry, brows, or a new roster entry.
+        /// </summary>
+        private static void DressIone(Transform root)
+        {
+            var body = Gear("FrontierCaptain", 0.18f);
+            body.color = new Color(1.02f, 0.94f, 0.86f, 1f);
+            body.SetColor("_Color", new Color(1.02f, 0.94f, 0.86f, 1f));
+            body.SetFloat("_Metallic", 0.08f);
+            body.SetFloat("_Glossiness", 0.16f);
+            body.SetFloat("_GlossMapScale", 0.18f);
+            var shield = Gear("SuncrestAegis", 0.55f);
+            shield.color = new Color(0.95f, 0.88f, 0.62f, 1f);
+            var spear = Gear("SunforgedSpear", 0.4f);
+            spear.color = new Color(0.92f, 0.86f, 0.7f, 1f);
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>())
+            {
+                string name = renderer.gameObject.name;
+                if (name.IndexOf("Aegis", StringComparison.OrdinalIgnoreCase) >= 0) renderer.sharedMaterial = shield;
+                else if (name.IndexOf("Spear", StringComparison.OrdinalIgnoreCase) >= 0) renderer.sharedMaterial = spear;
+                else
+                {
+                    // Soft teal lean on cloth-facing body parts by name when present; else warm body.
+                    if (name.IndexOf("Cloak", StringComparison.OrdinalIgnoreCase) >= 0
+                        || name.IndexOf("Cape", StringComparison.OrdinalIgnoreCase) >= 0
+                        || name.IndexOf("Cloth", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        var cloth = new Material(body) { name = "Ione cloth trial" };
+                        cloth.color = new Color(0.55f, 0.78f, 0.76f, 1f);
+                        renderer.sharedMaterial = cloth;
+                    }
+                    else renderer.sharedMaterial = body;
+                }
+            }
+        }
+
+        public void ApplyIonePreview(bool enabled)
+        {
+            ionePreview = enabled;
+            if (enabled) DressIone(figure);
+            else Dress(figure);
+            renderedAt = -1f;
+        }
+
+        public void SetReviewYaw(float yawDegrees)
+        {
+            yaw = yawDegrees;
+            figure.localRotation = Quaternion.Euler(0f, yawDegrees, 0f);
+        }
+
+        public void PlayReviewPose(string clip, float normalizedTime = 0f, bool freeze = false)
+        {
+            pose = string.IsNullOrEmpty(clip) ? "Idle" : clip;
+            if (animator == null) return;
+            if (freeze)
+            {
+                animator.speed = 0f;
+                animator.Play(pose, 0, Mathf.Repeat(normalizedTime, 1f));
+                animator.Update(0f);
+            }
+            else
+            {
+                animator.speed = 1f;
+                animator.CrossFade(pose, 0.12f, 0);
+            }
+        }
+
+        public Texture2D CaptureStill(int width, int height, float yawDegrees, string clip, float distance, float heightBias)
+        {
+            figure.localRotation = Quaternion.Euler(0f, yawDegrees, 0f);
+            camera.transform.localPosition = new Vector3(0f, 1.22f + heightBias, distance);
+            camera.transform.LookAt(stage.transform.position + new Vector3(0f, 1.02f, 0f));
+            if (animator != null)
+            {
+                animator.speed = 0f;
+                animator.Play(string.IsNullOrEmpty(clip) ? "Idle" : clip, 0, 0.08f);
+                animator.Update(0f);
+            }
+            return RenderToTexture(width, height);
+        }
+
+        public Texture2D CaptureLiveFrame(int width, int height)
+        {
+            camera.transform.localPosition = new Vector3(0f, 1.22f, 4.55f);
+            camera.transform.LookAt(stage.transform.position + new Vector3(0f, 1.02f, 0f));
+            return RenderToTexture(width, height);
+        }
+
+        private Texture2D RenderToTexture(int width, int height)
+        {
+            // Soft shadows crash NullGfxDevice / headless batch; keep lighting identical without maps.
+            var lights = stage.GetComponentsInChildren<Light>(true);
+            var prior = new LightShadows[lights.Length];
+            for (int i = 0; i < lights.Length; i++)
+            {
+                prior[i] = lights[i].shadows;
+                lights[i].shadows = LightShadows.None;
+            }
+            var previous = camera.targetTexture;
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
+            rt.Create();
+            camera.targetTexture = rt;
+            camera.Render();
+            var previousActive = RenderTexture.active;
+            RenderTexture.active = rt;
+            var shot = new Texture2D(width, height, TextureFormat.RGB24, false);
+            shot.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            shot.Apply(false, false);
+            RenderTexture.active = previousActive;
+            camera.targetTexture = previous;
+            rt.Release();
+            DestroyPreviewObject(rt);
+            for (int i = 0; i < lights.Length; i++) lights[i].shadows = prior[i];
+            return shot;
+        }
+
+        public void StepAnimator(float delta)
+        {
+            if (animator == null) return;
+            animator.speed = 1f;
+            animator.Update(delta);
         }
 
         private static void SetLayer(Transform root)
