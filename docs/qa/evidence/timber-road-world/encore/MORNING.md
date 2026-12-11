@@ -59,6 +59,6 @@ Desktop shortcut also refreshed by publish_task: `C:\Users\rober\Desktop\Thrones
 ## Commits (Encore)
 
 - `b8560e7b` — sites + depletion tests + gait + Ione reference evidence  
-- _(15–18 closeout commit follows)_
+- _dc40e88c0146c8f1bc4cd61ca4a1aa4104f2fa59_
 
 No production deploy. No Meshy credits.
