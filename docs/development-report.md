@@ -1,6 +1,6 @@
 ## Timber Road morning review — Ione preview + gameplay pack (2026-12-11)
 
-Local reversible Ione materials on Frontier Captain (paired portrait/¾/gameplay stills + idle→walk-proxy→turn→stop clip); soft contact-shadow fix; HUD+fog silent playthrough; fixture full/partial/empty sites; median/p95 before/after with recording disabled (≈6.94 ms @ 1600×900 VSync 1, GTX 1080). Review page: `docs/qa/evidence/timber-road-world/encore/OPEN.html` (35 links verified). Tests: `check_timber_road_encore_sites.py`, `check_timber_road_sprites.py`, `check_timber_road_terrain.py`. Not a roster replace. No Meshy. No production deploy.
+Local reversible Ione materials on Frontier Captain (paired portrait/¾/gameplay stills + idle→walk-proxy→turn→stop clip); soft contact-shadow fix; HUD+fog silent playthrough; fixture full/partial/empty sites; median/p95 before/after with recording disabled (≈6.94 ms @ 1600×900 VSync 1, GTX 1080). Review page: `docs/qa/evidence/timber-road-world/encore/OPEN.html` (35 links verified). Tests: `check_timber_road_encore_sites.py`, `check_timber_road_sprites.py`, `check_timber_road_terrain.py`. Publication rebound: Unity `TimberRoadEvidenceRefresh.Validate` on 6000.3.0f1 (114 scripts, fingerprint `f76566292dfcb0574772a68d50e04f8688e06b6f28667abc97259e126136625f`); refreshed `unity-current.json`, `unity-review.json`, and `runtime-sources.json` PrototypeClient binding; `check-combined-integration.py` and `check_premium_polish_evidence.py` pass. Not a roster replace. No Meshy. No production deploy.
 
 ## Timber Road Encore Passes 15–18 (2026-12-11)
 
