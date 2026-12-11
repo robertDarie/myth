@@ -50,14 +50,17 @@
         "client/Assets/ThronesOfMyth/Scripts/FormMarchCapture.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadPlaytestCapture.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadOvernightCapture.cs",
+        "client/Assets/ThronesOfMyth/Scripts/TimberRoadMorningReview.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadRiver.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadCascadeFx.cs",
         "client/Assets/ThronesOfMyth/Scripts/TimberRoadGrades.cs",
         "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
         "client/Assets/ThronesOfMyth/Scripts/NativeGameplayRecorder.cs",
         "client/Assets/ThronesOfMyth/Scripts/VisualPerformanceRecorder.cs",
+        "client/Assets/ThronesOfMyth/Scripts/CaptainPresentation.cs",
         "client/Assets/ThronesOfMyth/Editor/TimberRoadReviewBuild.cs",
         "client/Assets/ThronesOfMyth/Editor/TimberRoadEvidenceRefresh.cs",
+        "client/Assets/ThronesOfMyth/Editor/TimberRoadIoneReviewCapture.cs",
         "client/Assets/ThronesOfMyth/Editor/MythArtImporter.cs",
         "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad",
         "docs/qa/TIMBER_ROAD_20261209.md",
@@ -72,7 +75,7 @@
         "docs/qa/evidence/timber-road-world/encore",
         "scripts/check_timber_road_encore_sites.py"
       ],
-      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2\u20133 + Overnight Pass01: owned illustrated albedo atlases, Atlas 02 terrain, overnight atlases 03\u201311, TimberRoadCutout shader, distance-based road UVs, illustrated citadel precedence, overnight capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md. Encore illustrated resource sites (food/stone/gold/mana) presentation-only. Encore Pass16: occupied-site gather particle cues presentation-only."
+      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2\u20133 + Overnight/Encore + morning review: owned illustrated albedo atlases, soft contact shadows, reversible local Ione materials on Frontier Captain (not a roster replace), morning HUD+fog capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md and docs/qa/evidence/timber-road-world/encore/MORNING.md."
     },
     {
       "kind": "bug-fix",
@@ -88,7 +91,7 @@
         "client/Assets/ThronesOfMyth/Scripts/WorldModels.cs",
         "client/Assets/ThronesOfMyth/Scripts/WorldView.Environment.cs"
       ],
-      "reason": "2026-12-06 premium presentation polish, verification resumed 2026-12-08: original Myth HUD hierarchy/physical text readability, scene key/fill/gradient ambient, bounded city render antialiasing, material response and spatial static-scenery culling. The city/commander preview stages remain isolated; compact entry content scrolls and the resource popover uses a shared visible/hit rectangle above underlying HUD buttons. WorldModels uses a finite HomeFormationData wire DTO to remove JsonUtility recursive-type depth warnings; presentation view copies retain existing fields and mutable payload isolation. VisualPerformanceRecorder extends the existing opt-in local frame-observation helper; ordinary play creates no recorder and sends no telemetry. Existing server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Static batching preserves transforms/materials/topology/render flags and source colliders; unsupported flattening stays on original renderers. Scope/research/acceptance: docs/qa/PREMIUM_POLISH_20261206.md. Actual source-bound Unity checks and a bounded native World frame sample are recorded; remaining native scenarios and publication still require completion. No global parity, performance improvement or studio-equivalent completion claim."
+      "reason": "2026-12-06 premium presentation polish, verification resumed 2026-12-08: original Myth HUD hierarchy/physical text readability, scene key/fill/gradient ambient, bounded city render antialiasing, material response and spatial static-scenery culling. The city/commander preview stages remain isolated; compact entry content scrolls and the resource popover uses a shared visible/hit rectangle above underlying HUD buttons. WorldModels uses a finite HomeFormationData wire DTO to remove JsonUtility recursive-type depth warnings; presentation view copies retain existing fields and mutable payload isolation. VisualPerformanceRecorder extends the existing opt-in local frame-observation helper; ordinary play creates no recorder and sends no telemetry. Existing server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Static batching preserves transforms/materials/topology/render flags and source colliders; unsupported flattening stays on original renderers. Scope/research/acceptance: docs/qa/PREMIUM_POLISH_20261206.md. Actual source-bound Unity checks and a bounded native World frame sample are recorded; remaining native scenarios and publication still require completion. No global parity, performance improvement or studio-equivalent completion claim. 2026-12-11: CaptainPresentation also carries opt-in local Ione material preview helpers for Timber Road morning review only."
     },
     {
       "kind": "bug-fix",
