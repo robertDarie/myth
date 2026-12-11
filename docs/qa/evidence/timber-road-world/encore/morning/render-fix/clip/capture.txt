@@ -1,0 +1,1 @@
+Continuous HUD+fog gameplay clip; target 5fps; frames=81; elapsed=16.08; path: gate → bridge → mill → off-road → Recall.

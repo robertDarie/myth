@@ -1,0 +1,9 @@
+commit_base=524de83229f9256f00801c488a08edadc3035621
+player=dist/TimberRoadWorld-Review/Game/ThronesOfMyth.exe
+Assembly-CSharp=2026-12-11T13:09:27
+unity=6000.3.0f1
+flags=--thrones-timber-road-world --thrones-timber-road-render-diag
+server=http://127.0.0.1:18180
+save=work/TimberRoad-QA/Saves/overnight-world.json
+combined_fingerprint=33632640af3261f3c1f0717f40247b85f23f84b1b6ce92c015af15d017f7f7ab
+scripts=115

@@ -1,0 +1,8 @@
+commit hint: player Assembly-CSharp rebuilt with Timber Road map repair
+flag: --thrones-timber-road-world --thrones-timber-road-render-diag
+scenic stills: kingdom veil hidden + RenderSettings.fog=false (inspect painted kit)
+gameplay clip: veil + fog restored (normal HUD fog)
+profile: TimberOvernight
+home: 21.73,3.5
+gpu: NVIDIA GeForce GTX 1080
+screen: 1600x900

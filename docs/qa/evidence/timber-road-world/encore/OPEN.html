@@ -32,11 +32,32 @@ label.tag{display:inline-block;font-size:.75rem;padding:.1rem .4rem;border:1px s
 </header>
 <main>
   <div class="verdict">
-    <strong>Verdict:</strong> Gameplay clip + Ione side-by-side are ready for owner review.
-    Contact shadows under stock props removed; soft radial discs under bases. Painted-bridge kit stays veiled on this save (second-march path captured instead). Mounted cavalry and live non-wood sites remain gaps on <code>phase2-dual</code>.
+    <strong>Map repair — ready for owner visual review.</strong>
+    Bridge yaw, white river strip, gray/orange ground overlays addressed. Commander / NPC work waits on your approval.
+    Open <a href="morning/render-fix/REVIEW.md">render-fix/REVIEW.md</a> first.
   </div>
 
-  <h2>1. Gameplay clip (HUD + fog)</h2>
+  <h2>0. Map repair (priority)</h2>
+  <p class="meta">Scenic stills unveil the painted kit for inspectability (same as overnight scenic). Gameplay clip restores normal fog. Player: <code>dist/TimberRoadWorld-Review</code> · <code>--thrones-timber-road-world</code>.</p>
+  <figure>
+    <img src="morning/render-fix/COMPARE-bridge-before-after.png" alt="Bridge before vs after"/>
+    <figcaption>Before (left) vs after (right) — river / bridge at matched camera</figcaption>
+  </figure>
+  <div class="grid">
+    <figure><img src="morning/render-fix/after/01-gameplay-zoom.png" alt="After gameplay zoom"/><figcaption>After · gameplay zoom</figcaption></figure>
+    <figure><img src="morning/render-fix/after/03-bridge-river.png" alt="After bridge"/><figcaption>After · bridge / river</figcaption></figure>
+    <figure><img src="morning/render-fix/after/03b-bridge-near.png" alt="After bridge near"/><figcaption>After · bridge near</figcaption></figure>
+    <figure><img src="morning/render-fix/after/05-far-valley.png" alt="After far valley"/><figcaption>After · far valley</figcaption></figure>
+  </div>
+  <figure>
+    <video controls playsinline src="morning/render-fix/clip/gate-bridge-mill-recall.mp4"></video>
+    <figcaption>Gate → march toward bridge → mill → off-road → Recall (HUD + fog on)</figcaption>
+  </figure>
+  <p><a href="morning/render-fix/REVIEW.md">Full diagnosis + causes</a> ·
+     <a href="morning/render-fix/toggles/">Layer toggles</a> ·
+     <a href="morning/render-fix/GAMEPLAY.md">Gameplay proof</a></p>
+
+  <h2>1. Morning gameplay clip (HUD + fog)</h2>
   <figure>
     <video controls playsinline src="morning/gameplay/clip/hud-fog-playthrough.mp4"></video>
     <figcaption>Continuous silent clip (~5&nbsp;fps). Two armies, gather, partial Recall, dock settle. Fog and HUD left on.</figcaption>

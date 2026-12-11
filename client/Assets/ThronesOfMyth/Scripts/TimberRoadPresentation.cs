@@ -77,7 +77,8 @@ namespace ThronesOfMyth
             Graphics.Blit(source, rt);
             var previous = RenderTexture.active;
             RenderTexture.active = rt;
-            var copy = new Texture2D(source.width, source.height, TextureFormat.RGB24, false)
+            // RGBA32 so SoftAlpha / radial falloff on Timber Road grade overlays keep alpha.
+            var copy = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false)
             {
                 name = source.name + " · readable",
                 wrapMode = source.wrapMode,
@@ -169,28 +170,32 @@ namespace ThronesOfMyth
                 Vector3 dir = b - a;
                 float length = dir.magnitude;
                 float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-                var segment = art.Shape(scenery, PrimitiveType.Cube, mid, new Vector3(1.55f, 0.03f, length + 0.2f), new Color(0.28f, 0.62f, 0.68f));
-                segment.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                float span = length + 0.85f;
+                var segment = art.Shape(scenery, PrimitiveType.Quad, mid, new Vector3(1.55f, span, 1f), new Color(0.28f, 0.62f, 0.68f));
+                segment.localRotation = Quaternion.Euler(90f, yaw, 0f);
                 var renderer = segment.GetComponent<Renderer>();
-                if (renderer != null && waterMap != null)
+                if (renderer != null)
                 {
-                    var material = new Material(Shader.Find("Standard"))
+                    var material = new Material(Shader.Find("Sprites/Default") ?? Shader.Find("Standard"))
                     {
                         name = "Timber Road shallow water",
-                        color = new Color(0.55f, 0.85f, 0.90f, 0.72f),
-                        mainTexture = waterMap,
-                        mainTextureScale = new Vector2(1.2f, length * 0.35f)
+                        color = new Color(0.42f, 0.68f, 0.72f, 0.78f),
+                        mainTexture = waterMap
                     };
-                    material.SetFloat("_Mode", 3f);
-                    material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-                    material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                    material.SetInt("_ZWrite", 0);
-                    material.DisableKeyword("_ALPHATEST_ON");
-                    material.EnableKeyword("_ALPHABLEND_ON");
-                    material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                    if (waterMap != null) material.mainTextureScale = new Vector2(1.2f, span * 0.28f);
+                    if (material.shader != null && material.shader.name == "Standard")
+                    {
+                        material.SetFloat("_Mode", 3f);
+                        material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+                        material.SetInt("_ZWrite", 0);
+                        material.DisableKeyword("_ALPHATEST_ON");
+                        material.EnableKeyword("_ALPHABLEND_ON");
+                        material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+                        material.SetFloat("_Glossiness", 0.12f);
+                        material.SetFloat("_Metallic", 0.04f);
+                    }
                     material.renderQueue = 3000;
-                    material.SetFloat("_Glossiness", 0.55f);
-                    material.SetFloat("_Metallic", 0.05f);
                     renderer.sharedMaterial = material;
                     renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
@@ -199,7 +204,8 @@ namespace ThronesOfMyth
             // Soft foam tongues at a couple of bends.
             for (int i = 1; i < path.Length - 1; i += 2)
             {
-                var foam = art.Shape(scenery, PrimitiveType.Cube, path[i] + new Vector3(0f, 0.02f, 0f), new Vector3(1.1f, 0.02f, 0.55f), new Color(0.92f, 0.96f, 0.98f, 0.55f));
+                var foam = art.Shape(scenery, PrimitiveType.Quad, path[i] + new Vector3(0f, 0.015f, 0f), new Vector3(1.0f, 0.5f, 1f), new Color(0.92f, 0.96f, 0.98f, 0.4f));
+                foam.localRotation = Quaternion.Euler(90f, i * 17f, 0f);
                 UnityEngine.Object.Destroy(foam.GetComponent<Collider>());
             }
         }

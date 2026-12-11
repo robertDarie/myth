@@ -12,6 +12,11 @@ namespace ThronesOfMyth
         private readonly Color blue = new Color(0.2f, 0.7f, 1f), gold = new Color(0.9f, 0.7f, 0.3f), red = new Color(0.85f, 0.3f, 0.23f);
         private Transform scenery;
         private TimberRoadAmbient timberAmbient;
+        private TimberRoadRiver timberRiver;
+        private TimberRoadGrades timberGrades;
+        public TimberRoadAmbient TimberAmbient => timberAmbient;
+        public TimberRoadRiver TimberRiver => timberRiver;
+        public TimberRoadGrades TimberGrades => timberGrades;
         private MarchOcclusionFade occlusionFade;
         private float synchronizedAt=-100;
         private Texture2D groundTexture;

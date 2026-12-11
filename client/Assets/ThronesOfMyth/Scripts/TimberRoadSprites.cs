@@ -103,10 +103,11 @@ namespace ThronesOfMyth
             var a = new Vector3(28f, 0.05f, 36f);
             var b = new Vector3(38f, 0.05f, 30f);
             var mid = (a + b) * 0.5f;
-            var dir = b - a;
-            float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
-            // Bridge art faces camera; yaw tweak aligns deck with river crossing.
-            Place(scenery, StoneBridge, mid, 2.8f, yaw - 25f, 1.4f);
+            // StoneBridge is already painted in the strategy-camera isometric
+            // (deck upper-right → lower-left). Adding river Atan2 yaw (~121°)
+            // minus 25° ≈ 96° of extra yaw twisted the arch into vertical
+            // pillar stacks. Keep zero extra yaw so the deck and arch read.
+            Place(scenery, StoneBridge, mid, 3.1f, 0f, 1.5f);
         }
 
         public static void DressScenery(Transform scenery, System.Random random)
@@ -116,20 +117,24 @@ namespace ThronesOfMyth
             PlaceCascade(scenery);
             TimberRoadCascadeFx.Place(scenery);
             PlaceRiverbanks(scenery);
-            // Cliffs on northern / eastern rim bands — deterministic seeds.
+            // Cliffs on northern / eastern rim bands — jittered so they never read as parade rows.
             for (int i = 0; i < 10; i++)
             {
-                float x = 6f + (i % 5) * 14f + (i * 3 % 5) * 0.4f;
-                float z = 58f + (i % 3) * 3.5f + (i * 7 % 4) * 0.3f;
+                if ((i % 4) == 3) continue; // skip every fourth to break the grid
+                float x = 6f + (i % 5) * 13.2f + ((i * 17) % 9) * 0.55f - 2f;
+                float z = 56.5f + (i % 3) * 2.8f + ((i * 11) % 7) * 0.45f;
                 if (x > ReleaseVersion.WorldSize - 4f || z > ReleaseVersion.WorldSize - 3f) continue;
-                Place(scenery, LimestoneCliff, new Vector3(x, 0f, z), 3.2f + (i % 3) * 0.25f, (i % 2) * 8f - 4f, 1.1f);
+                if (JourneyCorridor(x, z)) continue;
+                Place(scenery, LimestoneCliff, new Vector3(x, 0f, z), 3.0f + (i % 3) * 0.35f, (i * 13) % 28 - 14f, 1.05f);
             }
             for (int i = 0; i < 8; i++)
             {
-                float x = 62f + (i % 3) * 4f;
-                float z = 10f + i * 7f;
+                if ((i % 3) == 2) continue;
+                float x = 60f + (i % 3) * 3.2f + ((i * 7) % 5) * 0.6f;
+                float z = 9f + i * 6.4f + ((i * 5) % 4) * 0.7f;
                 if (z > ReleaseVersion.WorldSize - 4f) continue;
-                Place(scenery, LimestoneCliff, new Vector3(x, 0f, z), 3.0f + (i % 2) * 0.35f, 12f + i * 3f, 1.0f);
+                if (JourneyCorridor(x, z)) continue;
+                Place(scenery, LimestoneCliff, new Vector3(x, 0f, z), 2.9f + (i % 2) * 0.4f, 8f + i * 11f, 0.95f);
             }
             // Field-edge olives, sparse cypress near architecture, pines on ridges, groves at forest belt.
             PlaceTreesAndUnderstory(scenery);
@@ -191,23 +196,26 @@ namespace ThronesOfMyth
                 if (Available(AncientOlive))
                     Place(scenery, AncientOlive, new Vector3(x, 0f, z), 2.6f + (i % 4) * 0.2f, (i * 13) % 18 - 9f, 0.85f);
             }
-            // Sparse cypress near citadel / architecture band
+            // Sparse cypress near citadel / architecture band — staggered, not a fence row.
             for (int i = 0; i < 6; i++)
             {
-                float x = 14f + i * 2.2f;
-                float z = 16f + (i % 3) * 1.4f;
-                if (RoadBlocked(x, z)) continue;
+                if ((i % 3) == 1) continue;
+                float x = 13.2f + i * 2.6f + ((i * 3) % 2) * 1.1f;
+                float z = 15.4f + (i % 3) * 1.9f - 0.6f;
+                if (RoadBlocked(x, z) || JourneyCorridor(x, z)) continue;
                 if (Available(Cypress))
-                    Place(scenery, Cypress, new Vector3(x, 0f, z), 3.1f + (i % 2) * 0.25f, i * 7f, 0.45f);
+                    Place(scenery, Cypress, new Vector3(x, 0f, z), 3.0f + (i % 2) * 0.3f, i * 19f, 0.42f);
             }
-            // Umbrella pines along northern ridge
+            // Umbrella pines along northern ridge — broken spacing
             for (int i = 0; i < 10; i++)
             {
-                float x = 8f + i * 5.5f;
-                float z = 55f + (i % 3) * 1.2f;
+                if ((i % 4) == 3) continue;
+                float x = 7.5f + i * 5.8f + ((i * 5) % 4) * 0.8f;
+                float z = 54.2f + (i % 3) * 1.6f + ((i * 2) % 3) * 0.5f;
                 if (x > ReleaseVersion.WorldSize - 4f) continue;
+                if (JourneyCorridor(x, z)) continue;
                 if (Available(UmbrellaPine))
-                    Place(scenery, UmbrellaPine, new Vector3(x, 0f, z), 3.0f + (i % 3) * 0.18f, (i * 9) % 16 - 8f, 0.9f);
+                    Place(scenery, UmbrellaPine, new Vector3(x, 0f, z), 2.9f + (i % 3) * 0.22f, (i * 13) % 24 - 12f, 0.85f);
             }
             // Groves at forest transition
             for (int i = 0; i < 8; i++)
@@ -263,6 +271,20 @@ namespace ThronesOfMyth
             if (Mathf.Abs(x - z) < 2.2f && x < 70f) return true;
             if (Mathf.Abs(z - 20f) < 1.8f && x > 18f && x < 62f) return true;
             if (Mathf.Abs(x - 20f) < 1.8f && z > 18f && z < 62f) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Keep the citadel → worn road → stone bridge → timber mill journey readable.
+        /// Gameplay road bounds stay unchanged; this only suppresses decorative crowding.
+        /// </summary>
+        private static bool JourneyCorridor(float x, float z)
+        {
+            // Diagonal haul toward bridge mid (33,33) and onward to typical mill clearings.
+            if (Mathf.Abs(x - z) < 3.4f && x > 14f && x < 40f) return true;
+            if (Vector2.Distance(new Vector2(x, z), new Vector2(33f, 33f)) < 7.5f) return true;
+            if (Vector2.Distance(new Vector2(x, z), new Vector2(22f, 20.5f)) < 4.5f) return true;
+            if (Vector2.Distance(new Vector2(x, z), new Vector2(28f, 18.5f)) < 3.8f) return true;
             return false;
         }
 

@@ -266,10 +266,11 @@ namespace ThronesOfMyth
                     art.EnvironmentModel(scenery,i%5==0?"HeatherBrush":"DryGrass",new Vector3(p.x,TerrainHeight(p),p.y),.65f+(i%4)*.08f,i%5==0?new Color(.62f,.36f,.52f):new Color(.48f,.58f,.30f),(float)(i*31%360));
                 }
                 // Atlas 03 flowing river (deep/shallow/ripples/foam); shallow ribbon is fallback only.
-                if (TimberRoadRiver.Place(scenery, art) == null)
+                timberRiver = TimberRoadRiver.Place(scenery, art);
+                if (timberRiver == null)
                     TimberRoadPresentation.PlaceShallowRiver(scenery, art);
                 TimberRoadSprites.DressScenery(scenery, random);
-                TimberRoadGrades.Place(scenery, art);
+                timberGrades = TimberRoadGrades.Place(scenery, art);
                 timberAmbient=TimberRoadAmbient.Attach(scenery,art);
             }
             art.BatchEnvironment(scenery);
