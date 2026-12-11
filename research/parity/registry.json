@@ -72,7 +72,7 @@
         "docs/qa/evidence/timber-road-world/encore",
         "scripts/check_timber_road_encore_sites.py"
       ],
-      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2\u20133 + Overnight Pass01: owned illustrated albedo atlases, Atlas 02 terrain, overnight atlases 03\u201311, TimberRoadCutout shader, distance-based road UVs, illustrated citadel precedence, overnight capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md. Encore illustrated resource sites (food/stone/gold/mana) presentation-only."
+      "reason": "2026-12-09/11 Timber Road painted-world presentation opt-in (--thrones-timber-road-world, default off), Phase 2\u20133 + Overnight Pass01: owned illustrated albedo atlases, Atlas 02 terrain, overnight atlases 03\u201311, TimberRoadCutout shader, distance-based road UVs, illustrated citadel precedence, overnight capture harness. No Meshy spend. Server mechanics, costs, timers, rewards, combat, fog/access authority, route admission, schemas and Mana/Aether identities are unchanged. Scope: docs/qa/TIMBER_ROAD_20261209.md. Encore illustrated resource sites (food/stone/gold/mana) presentation-only. Encore Pass16: occupied-site gather particle cues presentation-only."
     },
     {
       "kind": "bug-fix",

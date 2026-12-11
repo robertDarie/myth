@@ -1,3 +1,7 @@
+## Timber Road Encore Passes 15–18 (2026-12-11)
+
+Occupied-site gather particles, review OPEN.html/MORNING closeout. Ione remains owner-review-only. No Meshy. No production deploy.
+
 ## Timber Road Encore Passes 10–14 (2026-12-11)
 
 Illustrated food/stone/gold/mana sites with capacity-% stock props; depletion contract tests; mounted gait diagonal fix; Ione retained as reversible art-direction reference only (not roster). Evidence: \docs/qa/evidence/timber-road-world/encore/\. No Meshy. No production deploy.

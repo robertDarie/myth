@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Timber Road Encore — Interactive review</title>
+<style>
+body{font-family:Georgia,serif;margin:0;background:#1a1c18;color:#e8e2d4;}
+header{padding:2rem 1.5rem;background:linear-gradient(180deg,#2a3228,#1a1c18);}
+h1{margin:0;font-size:1.8rem;letter-spacing:.04em;}
+h2{margin-top:2rem;border-bottom:1px solid #4a5544;padding-bottom:.3rem;}
+main{max-width:1100px;margin:0 auto;padding:1rem 1.5rem 3rem;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+figure{margin:0;background:#12140f;padding:.5rem;border:1px solid #333;}
+img{max-width:100%;height:auto;display:block;}
+figcaption{font-size:.85rem;color:#b0a890;margin-top:.4rem;}
+.meta{color:#9aaa8a;font-size:.95rem;}
+.verdict{background:#243020;padding:1rem;border-left:4px solid #c4a35a;margin:1rem 0;}
+a{color:#d4b56a;}
+ul{line-height:1.5;}
+.missing{color:#c97858;}
+</style>
+</head>
+<body>
+<header>
+  <h1>Thrones of Myth — Timber Road Encore review</h1>
+  <p class="meta">Offline index. Presentation-only. No production deploy. Ione is not a roster change.</p>
+</header>
+<main>
+  <div class="verdict">
+    <strong>Verdict (incremental):</strong> Overnight painted valley + Encore illustrated resource sites (food/stone/gold/mana) with capacity-% stock.
+    Commander Ione remains a local art-direction reference pending owner review.
+  </div>
+
+  <h2>Launch</h2>
+  <pre>dist\TimberRoadWorld-Review\Game\ThronesOfMyth.exe --thrones-timber-road-world --thrones-client-only --thrones-server http://127.0.0.1:18180 -screen-fullscreen 0 -screen-width 1600 -screen-height 900</pre>
+
+  <h2>Before / after (overnight valley)</h2>
+  <div class="grid">
+    <figure>
+      <img src="../../docs/qa/evidence/timber-road-world/overnight/01-baseline/03-bridge-river.png" alt="Pass01 bridge"/>
+      <figcaption>Overnight Pass 01 — bridge / river baseline</figcaption>
+    </figure>
+    <figure>
+      <img src="../../docs/qa/evidence/timber-road-world/overnight/02-river/03-bridge-river.png" alt="Pass02 river"/>
+      <figcaption>Overnight Pass 02 — flowing river + scenery</figcaption>
+    </figure>
+  </div>
+
+  <h2>Encore resource plates</h2>
+  <div class="grid">
+    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Granary.png" alt="Granary"/><figcaption>Granary base</figcaption></figure>
+    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Wheat.png" alt="Wheat"/><figcaption>Wheat stock</figcaption></figure>
+    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Quarry.png" alt="Quarry"/><figcaption>Quarry base</figcaption></figure>
+    <figure><img src="../../docs/qa/evidence/timber-road-world/encore/sites/Mine.png" alt="Mine"/><figcaption>Mine base</figcaption></figure>
+  </div>
+
+  <h2>Ione (preview only — do not ship as roster)</h2>
+  <figure>
+    <img src="../../docs/qa/evidence/timber-road-world/encore/ione/12-Ione-reference.png" alt="Ione reference"/>
+    <figcaption>Art direction reference. Existing commanders unchanged.</figcaption>
+  </figure>
+
+  <h2>Reports</h2>
+  <ul>
+    <li><a href="MORNING.md">Encore MORNING.md</a></li>
+    <li><a href="../Overnight/MORNING.md">Overnight MORNING.md</a> (local QA copy)</li>
+    <li><a href="../../docs/qa/evidence/timber-road-world/overnight/MORNING.md">Overnight MORNING (tracked)</a></li>
+    <li><a href="../../docs/qa/evidence/timber-road-world/overnight/CHARACTER_AND_ANIMATION_AUDIT.md">Character &amp; animation audit</a></li>
+  </ul>
+
+  <h2>Performance</h2>
+  <p class="meta">Desktop 1600×900 Ultra GTX 1080 overnight baseline avgMs ≈ 6.94 (vsync-paced). Re-check after Encore site density.</p>
+
+  <h2 class="missing">Pending in this page</h2>
+  <ul class="missing">
+    <li>Equal-zoom live site before/after gameplay frames (filled after Pass 11 capture copy)</li>
+    <li>Depletion contact sheet (Pass 12)</li>
+    <li>Silent gait clip (Pass 14)</li>
+    <li>Stress metrics (Pass 17)</li>
+  </ul>
+</main>
+</body>
+</html>

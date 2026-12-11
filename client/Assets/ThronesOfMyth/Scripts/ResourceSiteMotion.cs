@@ -18,6 +18,7 @@ namespace ThronesOfMyth
         private bool reducedMotion;
         private Vector3 loadRest = new Vector3(0.45f, -0.55f, 0f);
         private bool loadRestCaptured;
+        private float activityAt;
 
         public void Observe(int remaining, int capacity, bool gatheringNearby, bool reduceMotion)
         {
@@ -53,6 +54,17 @@ namespace ThronesOfMyth
         private void LateUpdate()
         {
             if (reducedMotion) return;
+            // Soft occupancy cue while gathering is actually visible — stops when depleted or idle.
+            if (working && TimberRoadPresentation.Enabled && Time.unscaledTime >= activityAt)
+            {
+                activityAt = Time.unscaledTime + (resource == "food" ? 0.85f : 1.1f);
+                var tint = resource == "food" ? new Color(0.86f, 0.74f, 0.38f)
+                    : resource == "stone" ? new Color(0.72f, 0.74f, 0.70f)
+                    : resource == "gold" ? new Color(0.95f, 0.78f, 0.35f)
+                    : resource == "mana" ? new Color(0.55f, 0.45f, 0.92f)
+                    : new Color(0.68f, 0.70f, 0.47f);
+                BattlefieldFeedback.Emit("gather", transform.position + Vector3.up * 0.35f, tint, false);
+            }
             if (resource == "gold" && hoistArm == null)
             {
                 if (workProps == null) return;
