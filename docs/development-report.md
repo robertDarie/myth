@@ -1,3 +1,7 @@
+## Timber Road Encore Passes 10–14 (2026-12-11)
+
+Illustrated food/stone/gold/mana sites with capacity-% stock props; depletion contract tests; mounted gait diagonal fix; Ione retained as reversible art-direction reference only (not roster). Evidence: \docs/qa/evidence/timber-road-world/encore/\. No Meshy. No production deploy.
+
 ## Timber Road Overnight Passes 07–09 (2026-12-11)
 
 March dust suppressed over painted river water; character/animation audit published under overnight evidence; MORNING.md closed overnight queue before Encore. No Meshy. No production deploy.

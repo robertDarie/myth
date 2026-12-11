@@ -41,7 +41,8 @@ namespace ThronesOfMyth
             "Art/TimberRoad/Understory/",
             "Art/TimberRoad/Banks/",
             "Art/TimberRoad/Haul/",
-            "Art/TimberRoad/March/"
+            "Art/TimberRoad/March/",
+            "Art/TimberRoad/Sites/"
         };
 
         public static bool Available(string id) => Load(id) != null;

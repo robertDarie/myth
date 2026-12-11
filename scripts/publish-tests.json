@@ -3,87 +3,213 @@
   "tests": [
     {
       "name": "a defeat keeps the existing hospital share and records the remaining march as light wounds",
-      "command": ["node", "--test", "--test-name-pattern", "existing hospital share", "server/casualties.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "existing hospital share",
+        "server/casualties.test.mjs"
+      ]
     },
     {
       "name": "a repeated treatment request heals once and an old hospital save still loads",
-      "command": ["node", "--test", "--test-name-pattern", "repeated treatment request", "server/casualties.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "repeated treatment request",
+        "server/casualties.test.mjs"
+      ]
     },
     {
       "name": "a field defeat conserves every class, and one treatment survives restart, conflict, and a single refund",
-      "command": ["node", "--test", "--test-name-pattern", "field defeat conserves every class", "server/casualties.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "field defeat conserves every class",
+        "server/casualties.test.mjs"
+      ]
     },
     {
       "name": "a repeated inventory request does not consume the stack or the job twice",
-      "command": ["node", "--test", "--test-name-pattern", "repeated inventory request", "server/inventory-orders.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "repeated inventory request",
+        "server/inventory-orders.test.mjs"
+      ]
     },
     {
       "name": "each owned item family spends once and a refused order keeps the stack",
-      "command": ["node", "--test", "--test-name-pattern", "each owned item family", "server/inventory-orders.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "each owned item family",
+        "server/inventory-orders.test.mjs"
+      ]
     },
     {
       "name": "existing item amounts and speedup durations stay unchanged",
-      "command": ["node", "--test", "--test-name-pattern", "item amounts and speedup durations", "server/inventory-orders.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "item amounts and speedup durations",
+        "server/inventory-orders.test.mjs"
+      ]
     },
     {
       "name": "a denied military preview names an open scout route without spending action points",
-      "command": ["node", "--test", "--test-name-pattern", "known kingdom search hides private targets", "server/kingdom-play.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "known kingdom search hides private targets",
+        "server/kingdom-play.test.mjs"
+      ]
     },
     {
       "name": "two legal cities fight once and a bystander cannot read the report",
-      "command": ["node", "--test", "--test-name-pattern", "two legal cities fight once", "server/two-player-privacy.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "two legal cities fight once",
+        "server/two-player-privacy.test.mjs"
+      ]
     },
     {
       "name": "a repeated training request does not open a second batch",
-      "command": ["node", "--test", "--test-name-pattern", "repeated training request", "server/military-roster.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "repeated training request",
+        "server/military-roster.test.mjs"
+      ]
     },
     {
       "name": "reference quotes train each class once, and promotion keeps the count through restart and one refund",
-      "command": ["node", "--test", "--test-name-pattern", "reference quotes train each class", "server/military-roster.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "reference quotes train each class",
+        "server/military-roster.test.mjs"
+      ]
     },
     {
       "name": "existing troop costs and stats stay unchanged",
-      "command": ["node", "--test", "--test-name-pattern", "troop costs and stats stay unchanged", "server/military-roster.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "troop costs and stats stay unchanged",
+        "server/military-roster.test.mjs"
+      ]
     },
     {
       "name": "season rewards stay on the existing milestone and placement schedule",
-      "command": ["node", "--test", "--test-name-pattern", "milestone and placement schedule", "server/season.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "milestone and placement schedule",
+        "server/season.test.mjs"
+      ]
     },
     {
       "name": "a repeated season token cannot score again and a full ledger does not forget an older token",
-      "command": ["node", "--test", "--test-name-pattern", "full ledger does not forget", "server/season.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "full ledger does not forget",
+        "server/season.test.mjs"
+      ]
     },
     {
       "name": "an unclaimed milestone survives settlement once, and a full balance does not consume the claim",
-      "command": ["node", "--test", "--test-name-pattern", "unclaimed milestone survives", "server/season.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "unclaimed milestone survives",
+        "server/season.test.mjs"
+      ]
     },
     {
       "name": "power rankings follow derived power, break ties by id, and do not publish inventory",
-      "command": ["node", "--test", "--test-name-pattern", "power rankings follow derived power", "server/season.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "power rankings follow derived power",
+        "server/season.test.mjs"
+      ]
     },
     {
       "name": "a repeated event token does not raise progress and a full receipt list does not revive an old token",
-      "command": ["node", "--test", "--test-name-pattern", "full receipt list", "server/events.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "full receipt list",
+        "server/events.test.mjs"
+      ]
     },
     {
       "name": "closed periods stay in history and cannot be claimed again",
-      "command": ["node", "--test", "--test-name-pattern", "closed periods stay in history", "server/events.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "closed periods stay in history",
+        "server/events.test.mjs"
+      ]
     },
     {
       "name": "a reward that would overflow the balance stays unclaimed",
-      "command": ["node", "--test", "--test-name-pattern", "overflow the balance", "server/events.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "overflow the balance",
+        "server/events.test.mjs"
+      ]
     },
     {
       "name": "event rewards stay on the existing Oath and Vigil schedule",
-      "command": ["node", "--test", "--test-name-pattern", "Oath and Vigil schedule", "server/events.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "Oath and Vigil schedule",
+        "server/events.test.mjs"
+      ]
     },
     {
       "name": "a repeated completion token does not pay daily activity twice",
-      "command": ["node", "--test", "--test-name-pattern", "repeated completion token", "server/activity.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "repeated completion token",
+        "server/activity.test.mjs"
+      ]
     },
     {
       "name": "activity chest thresholds and the first login reward stay on the existing schedule",
-      "command": ["node", "--test", "--test-name-pattern", "existing schedule", "server/activity.test.mjs"]
+      "command": [
+        "node",
+        "--test",
+        "--test-name-pattern",
+        "existing schedule",
+        "server/activity.test.mjs"
+      ]
     },
     {
       "name": "Task7 B3 concurrent production HTTP queues payments and save boundaries",
@@ -726,7 +852,6 @@
         "server/kingdom-play.test.mjs"
       ]
     },
-
     {
       "name": "march dissolve on home arrival and form-and-send cargo settle once",
       "command": [
@@ -767,11 +892,21 @@
     },
     {
       "name": "current-source Unity polish DTO geometry and texture sampling evidence",
-      "command": ["python", "-X", "utf8", "scripts/check_premium_polish_evidence.py"]
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_premium_polish_evidence.py"
+      ]
     },
     {
       "name": "native march evidence rejects passive income stale delivery and troop loss",
-      "command": ["python", "-X", "utf8", "scripts/test_premium_polish_evidence.py"]
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/test_premium_polish_evidence.py"
+      ]
     },
     {
       "name": "world-art Prompt 2 borders pits passes stay presentation-only with Limestone off",
@@ -839,6 +974,15 @@
         "-X",
         "utf8",
         "scripts/check_timber_road_terrain.py"
+      ]
+    },
+    {
+      "name": "Timber Road Encore illustrated resource sites and depletion contract",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_timber_road_encore_sites.py"
       ]
     },
     {

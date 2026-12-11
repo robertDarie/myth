@@ -238,8 +238,13 @@ namespace ThronesOfMyth
                 }
                 if (rig.cloak != null) rig.cloak.localRotation = Quaternion.Euler(reducedMotion ? 0 : 3 + walkBlend * 13 + Mathf.Sin(idle) * 4 + cast * 15, 0, 0);
                 for (int wing = 0; wing < rig.wings.Count; wing++) rig.wings[wing].localRotation = rig.wingRest[wing] * Quaternion.Euler(0, 0, reducedMotion ? 0 : Mathf.Sin(walkBlend > 0.1f ? cycle : idle) * (wing % 2 == 0 ? -8 : 8));
+                // Horse hips are ordered rear-left, rear-right, front-left, front-right.
+                // Diagonal pairs (0+3 / 1+2) match trot; prior leg%2 paced same-side limbs together.
                 for (int leg = 0; leg < rig.horseLegs.Count; leg++)
-                    rig.horseLegs[leg].localRotation = Quaternion.Euler(!reducedMotion ? Mathf.Sin(cycle + (leg % 2) * Mathf.PI) * 28 * walkBlend : 0, 0, 0);
+                {
+                    float gaitPhase = (leg == 0 || leg == 3) ? 0f : Mathf.PI;
+                    rig.horseLegs[leg].localRotation = Quaternion.Euler(!reducedMotion ? Mathf.Sin(cycle + gaitPhase) * 28 * walkBlend : 0, 0, 0);
+                }
             }
             if (banner != null) banner.localRotation = Quaternion.Euler(0, reducedMotion ? 0 : Mathf.Sin(Time.unscaledTime * 2) * 12, 0);
             if (fire != null) fire.localScale = new Vector3(0.4f, reducedMotion ? 0.6f : 0.6f + Mathf.Sin(Time.unscaledTime * 6) * 0.08f, 0.4f);

@@ -5,6 +5,13 @@ namespace ThronesOfMyth
     {
         private void Resource(Transform root,string resource,Color color)
         {
+            // Painted Timber Road sites (Encore) take one render path and suppress Meshy/procedural
+            // duplicates for food/stone/gold/mana when textures load. Wood keeps the mill path.
+            if (TimberRoadResourceSites.TryPaint(root, resource))
+            {
+                CityTerrace(root, new Vector3(0, -.015f, 0), new Vector3(1.45f, .035f, 1.32f), new Color(.39f, .34f, .23f));
+                return;
+            }
             // Earth beds and work equipment distinguish sites from decorative scenery.
             var earth=new Color(.39f,.34f,.23f);
             // Keep the pad top .02 above flat terrain; coplanar tops flickered with camera motion.
