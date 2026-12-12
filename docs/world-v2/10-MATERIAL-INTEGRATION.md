@@ -2,7 +2,9 @@
 
 Phase 1A presentation contract. World V2 stays off unless `--thrones-world-v2` is passed. No server rule change. The deck footprint stays 5.4 by 2.3 on the review-save straight march.
 
-Drop finished paintings in `work/WorldV2/SourceArt/`, then copy the approved files into `client/Assets/ThronesOfMyth/Resources/Art/WorldV2/`. The resource name is the filename without `.png`. If a file is missing, the player generates a **temporary** tile, caches it under the local app-data folder for seed `20261212`, and names the texture `TEMPORARY …`. A temporary tile is not final artwork.
+Drop finished paintings in `work/WorldV2/SourceArt/`, then copy the approved files into `client/Assets/ThronesOfMyth/Resources/Art/WorldV2/`. The resource name is the filename without `.png`. If a file is missing, the player generates a **temporary** tile, caches it under the local app-data folder for seed `20261212-1b`, and names the texture `TEMPORARY …`. A temporary tile is not final artwork. The `1b` cache is separate from the phase 1A tiles so the shoulder alpha is not stuck on an older opaque PNG.
+
+Phase 1B: the road ribbon faces upward. `Cull Back` stays on. `WorldV2_RoadShoulder.png` alpha is the grass blend on the outer band of the mesh. The traveled center stays opaque. A file dropped on its catalog name replaces that slot with no code change. The art importer sets sRGB, mipmaps, bilinear, aniso 8, and max size 4096. Repeat or Clamp follows that file’s row. Contact marks accept `WorldV2_ContactWide`, `WorldV2_ContactOffset`, and `WorldV2_ContactIrregular`. The older `WorldV2_ShadowWide` names still load as aliases.
 
 Shared import unless a row says otherwise: Gamma / sRGB, mipmaps, bilinear, aniso 8, no `_DETAIL_MULX2`. Built-in pipeline. Do not multiply a painted albedo by two.
 
@@ -47,7 +49,7 @@ Each ground file: 512×512 minimum, 1024×1024 recommended, aspect 1:1, opaque R
 | Recommended | 1024×1024 | 1024×1024 |
 | Aspect | 1:1 | 1:1 |
 | World size | Ribbon about 3.7 units wide. The mesh stops 3.42 units from the deck center so it does not enter the channel. | Same ribbon, outer UV |
-| Transparency | Opaque | Opaque, or soft alpha if grass is painted in the tile |
+| Transparency | Opaque. Alpha is ignored on the center band. | Alpha is the blend. Keep the middle of the tile opaque. Let alpha fall off irregularly toward V 0 and V 1 so the mesh rectangle disappears into the meadow. A fully opaque shoulder leaves a hard edge. |
 | Tiling | Seamless along the road (texture U). The cross-section must not stripe across the width. | Seamless along the road |
 | UV | U along the route, V across. V 0.5 is the center. | Same |
 | Camera | Top-down | Top-down |
@@ -94,14 +96,14 @@ Deck center is the bridge center in `valley-layout.json`. Local +Z is toward the
 | | Deck | Near parapet | Far parapet | Arch |
 | --- | --- | --- | --- | --- |
 | File | `WorldV2_StoneBridge_EW_Deck.png` | `WorldV2_StoneBridge_EW_NearRail.png` | `WorldV2_StoneBridge_EW_FarRail.png` | `WorldV2_StoneBridge_EW_Arch.png` |
-| Purpose | Walk surface | Foreground rail, drawn in front of troops | Far rail, behind troops | Opening under the deck, plus the two abutments if they are painted on this plate |
-| Minimum | 1026×437 | 1026×228 | 1026×152 | 874×228 |
-| Recommended | 2052×874 | 2052×456 | 2052×304 | 874×380 |
-| Aspect | 5.4:2.3 | 5.4:1.2 | 5.4:0.8 | About 2.3 wide and the opening tall |
-| World size | 5.4 along the road, 2.3 across | 5.4 long, about 0.9–1.2 tall | 5.4 long, about 0.5–0.8 tall | Width 2.3, from the bed up to the deck underside |
+| Purpose | Walk surface. Replaces the deck box when this file is present. | Foreground rail, in front of troops. Replaces the near parapet boxes. | Far rail, behind troops. Replaces the far parapet boxes. | South facade of the opening. Replaces the arch piers. Abutment boxes stay. |
+| Minimum | 1026×437 | 1026×200 | 1026×137 | 1026×219 |
+| Recommended | 2052×874 | 2052×400 | 2052×274 | 2052×437 |
+| Aspect | 5.4:2.3 | 5.4:1.05 | 5.4:0.72 | 5.4:1.15 |
+| World size | 5.4 along the road, 2.3 across. Pivot center, y = 0.18. | 5.4 along the road, 1.05 tall. Bottom on the deck top, south lip. | 5.4 along the road, 0.72 tall. Bottom on the deck top, north lip. | 5.4 along the road, 1.15 tall, bottom at the riverbed. The 2.3 roadway is the depth, not this width. |
 | Transparency | Alpha 0 outside the stone. Short ends stay opaque where the road meets them. | Cutout around the rail | Cutout | Cutout. The opening must be transparent so the river shows through. |
 | Tiling | None | None | None | None |
-| UV / orientation | Image right = near parapet (south, camera). Image top = mill end (west). | Upright. Bottom edge sits on the deck’s south lip. | Upright. Bottom edge sits on the deck’s north lip. | Upright, seen from the camera side. |
+| UV / orientation | Image right = near parapet (south, camera). Image top = mill end (west). | Upright, facing south. Local width runs toward the mill. Bottom edge on the deck. | Same facing. Bottom edge on the north lip. | Upright, facing south. The opening is transparent. |
 | Camera | Top-down | Isometric `(0, -42, 30)` | Same | Same |
 | Light | Upper left | Upper left | Upper left | Upper left |
 | Pivot | Center pixel. That pixel is the deck center. | Bottom center | Bottom center | Center of the opening |
@@ -138,10 +140,10 @@ Ground transition and water contact are runtime decals named `Bridge ground tran
 
 ## Vegetation
 
-Reuse `AncientOlive`, `Cypress`, `MediterraneanForest`, `Lavender`, `GrassStones`, `WetBoulders`, `FlowerLedge`, `Cattails`, `TwinCascade`, and `BoundLogs`. Placement is grouped: groves away from the road, the channel, the deck, and the resource nodes; bank plants sit on the bank height outside the water; the waterfall mouth is left clear. Sprites take their base from the terrain height at that point.
+Reuse `AncientOlive`, `Cypress`, `MediterraneanForest`, `Lavender`, `GrassStones`, `WetBoulders`, `FlowerLedge`, `Cattails`, `TwinCascade`, and `BoundLogs`. Groves are grouped on the north and south rims and beside the citadel and mill, with a satellite clump so they are not single islands. The road corridor, the channel, the deck, and the resource nodes stay clear. Bank plants sit outside the water, including the banks north of the bridge. A boulder cluster sits just upstream of the falls lip. The cascade mouth itself stays clear. The waterfall sheet’s bottom meets the pool. Sprites take their base from the terrain height at that point. `WorldV2_Understory_A.png`, `_B.png`, and `_C.png` replace the understory cards when those files are present.
 
 `WorldV2_Understory_A.png`, `_B.png`, and `_C.png` are still requested. 512×512 minimum, 1024×1024 recommended, 1:1, cutout, no tiling, isometric `(0, -42, 30)`, upper-left light, unlit cutout import, about 1.0–1.6 units tall, pivot at the base. Priority P1. The current clumps are the existing cards. That reuse is not a new painting.
 
 ## Color treatment
 
-Painted albedo carries the highlight. The terrain wrap light is `ndotl * 0.7 + 0.34` so the meadow is not flattened and not double-bright. Do not add bloom, a sharpen pass, or a grade to hide a seam. Temporary colors are darker olive, ochre `(0.46, 0.30, 0.14)`, and turquoise vertex tints. Replace them with the files above. Do not retint Mana or Aether.
+Painted albedo carries the highlight. The terrain wrap light is `ndotl * 0.7 + 0.34`. The road wrap is `ndotl * 0.65 + 0.42`, and the shoulder alpha blends only the outer band. Do not add bloom, a sharpen pass, or a grade to hide a seam. Temporary colors are darker olive, ochre about `(0.62, 0.38, 0.14)`, and turquoise vertex tints. Replace them with the files above. Do not retint Mana or Aether.

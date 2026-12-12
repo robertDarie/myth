@@ -1,0 +1,12 @@
+channel clearance is water surface minus terrain. Positive means the bed is below the water.
+minClearance 0.222
+violations 0
+bridgeSurface 0
+bridgeBed -0.48
+deckBottom 0.06
+fallsAcross -4.5
+fallsSurface 0.41
+fallsBed -0.07
+upstreamSurface 0.82
+downstreamSurface 0
+coplanarSamples 0

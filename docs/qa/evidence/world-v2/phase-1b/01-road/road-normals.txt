@@ -1,0 +1,8 @@
+road vertices 232
+road triangles 336
+upward 336
+downward 0
+upwardPercent 100
+minNormalY 0.252
+previousIndexOrderUpwardPercent 0
+Cull Back remains enabled. The river mesh was not rewound.

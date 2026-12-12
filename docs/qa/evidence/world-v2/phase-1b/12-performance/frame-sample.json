@@ -1,0 +1,18 @@
+{
+  "medianMs": 6.95,
+  "p95Ms": 7.09,
+  "samples": 432,
+  "gpu": "NVIDIA GeForce GTX 1080",
+  "api": "Direct3D 12 [level 12.1]",
+  "vSync": 1,
+  "valleyRenderers": 323,
+  "groundTextureBytes": 12107780,
+  "managedBytes": 9920512,
+  "profilerAllocatedBytes": 143192274,
+  "loadingSeconds": 6.27,
+  "buildMs": 1723.07,
+  "materialMode": "splat tiles, authored 0, temporary 16, cache hits 0, cache misses 16",
+  "resolution": "1600x900",
+  "afterMarch": false,
+  "drawCallNote": "Valley renderer count is the World V2 object count. Engine draw-call totals are not exposed on this player."
+}

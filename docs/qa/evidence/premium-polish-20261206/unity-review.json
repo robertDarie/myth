@@ -1,7 +1,7 @@
 {
     "success": true,
     "unityVersion": "6000.3.0f1",
-    "utc": "2026-12-12T17:46:57.4518653Z",
+    "utc": "2026-12-12T20:25:35.5943108Z",
     "testedScope": "Actual Unity JsonUtility, Mesh.CombineMeshes, renderer state, geometry, and texture importer assertions.",
     "limitations": "Not native input, visual quality scoring, Android/device QA, frame-time measurement, shadow-distance execution, or city RenderTexture MSAA execution.",
     "sources": [
@@ -59,7 +59,7 @@
         },
         {
             "path": "client/Assets/ThronesOfMyth/Editor/MythArtImporter.cs",
-            "sha256": "ccec6bf83ee8e2bb71f7bb66b88408546fb9c46ace6ef1d75faa328481abec39"
+            "sha256": "0bff54ca26695e9705bbdb86eb0351a197123b8a9af7e406c921e0346d7b57fd"
         },
         {
             "path": "client/Assets/ThronesOfMyth/Editor/MythPbrVariantAssets.cs",

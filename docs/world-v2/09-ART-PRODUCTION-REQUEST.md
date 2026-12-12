@@ -1,5 +1,7 @@
 # World V2 phase 1 — art production request
 
+Phase 1B keeps the filenames in `10-MATERIAL-INTEGRATION.md`. Drop those names in `client/Assets/ThronesOfMyth/Resources/Art/WorldV2/`. The older single-file names in the tables below (`WorldV2_Meadow_4096.png`, `WorldV2_OchreRoad_1024.png`, `WorldV2_River_512.png`) are not what the valley loads. Shoulder alpha is required. The road mesh faces up.
+
 Phase 1A adds the material slots and the valley coordinate contract in `10-MATERIAL-INTEGRATION.md`. The playable default no longer bakes a unique 4096 chart. It blends tileable slots in world space. The 4096 chart remains an optional authored file, not a required launch step. Every procedural tile is **temporary**.
 
 The valley prototype reuses project-owned Timber Road illustrations and fills every gap with **temporary** procedural paint or limestone boxes. Nothing in `WorldV2Paint` or `WorldV2Art` is final artwork. Do not treat a screenshot of this prototype as an approved texture.

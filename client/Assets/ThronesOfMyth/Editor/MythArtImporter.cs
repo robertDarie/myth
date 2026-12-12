@@ -9,6 +9,11 @@ namespace ThronesOfMyth.Editor
             // Meshy review candidates keep their own PBR import rules (see MeshyCandidateImport).
             if (!assetPath.Contains("ThronesOfMyth/Resources/Art/") || assetPath.Contains("/Art/Candidates/")) return;
             var importer = (TextureImporter)assetImporter;
+            if (assetPath.Contains("/Art/WorldV2/"))
+            {
+                ApplyWorldV2(importer, assetPath);
+                return;
+            }
             // World material maps are sampled at changing distances; interface art is not.
             // Keep this allowlist explicit so portraits, emblems and candidate PBR rules stay intact.
             bool worldMaterialMap=assetPath=="Assets/ThronesOfMyth/Resources/Art/MythBrushwork.png"
@@ -41,6 +46,27 @@ namespace ThronesOfMyth.Editor
                 importer.wrapMode = UnityEngine.TextureWrapMode.Clamp;
             }
         }
+
+        private static void ApplyWorldV2(TextureImporter importer, string assetPath)
+        {
+            string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            WorldV2Art.SlotSpec spec = null;
+            foreach (var item in WorldV2Art.Catalog())
+                if (item.File == file || item.Alias == file) spec = item;
+            importer.textureType = TextureImporterType.Default;
+            importer.sRGBTexture = true;
+            importer.isReadable = false;
+            importer.mipmapEnabled = true;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = 4096;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.filterMode = UnityEngine.FilterMode.Bilinear;
+            importer.anisoLevel = 8;
+            bool repeat = spec == null || spec.Repeat;
+            importer.wrapMode = repeat ? UnityEngine.TextureWrapMode.Repeat : UnityEngine.TextureWrapMode.Clamp;
+            importer.alphaIsTransparency = spec != null && spec.UsesAlpha;
+        }
+
         [MenuItem("Thrones of Myth/Refresh Art Imports")]
         public static void Refresh()
         {

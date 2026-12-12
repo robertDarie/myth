@@ -16,6 +16,7 @@ namespace ThronesOfMyth.Editor
             string project = Directory.GetParent(Application.dataPath).FullName;
             string repository = Directory.GetParent(project).FullName;
             PrototypeSceneBuilder.EnsureBuildScene();
+            WorldV2MaterialProbe.Run();
             PlayerSettings.companyName = "ThronesOfMyth";
             PlayerSettings.productName = "Thrones of Myth";
             PlayerSettings.defaultScreenWidth = 1600;

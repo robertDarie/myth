@@ -64,6 +64,7 @@ def main():
     near = length(sub(NEAR, HOME))
     assert near < 10, near
     check_channel(direction, perp, center)
+    check_road_winding(direction, perp)
     write_layout(direction, perp, center, span)
     print("world v2 route geometry ok", round(span, 3), "near", round(near, 3))
 
@@ -162,6 +163,49 @@ def check_channel(direction, perp, center):
     shore = analytical_height(SHORE + 0.2, 0.0)
     assert shore > surface(0.0)
     assert worst >= 0.12
+    check_road_winding(direction, perp)
+
+
+def road_facing(direction, perp, corrected):
+    """Same corner order as WorldV2World.AddRoadSpan. Y is the Unity cross product."""
+
+    def world(along, side):
+        return (direction[0] * along + perp[0] * side, direction[1] * along + perp[1] * side)
+
+    upward = 0
+    total = 0
+    for side0, side1 in ((-1.0, -0.4), (-0.4, 0.4), (0.4, 1.0)):
+        a0 = world(0.0, side0)
+        a1 = world(0.0, side1)
+        b0 = world(1.0, side0)
+        b1 = world(1.0, side1)
+        if corrected:
+            corners = ((a0, a1, b0), (a1, b1, b0))
+        else:
+            corners = ((a0, b0, a1), (a1, b0, b1))
+        for v0, v1, v2 in corners:
+            ab = (v1[0] - v0[0], v1[1] - v0[1])
+            ac = (v2[0] - v0[0], v2[1] - v0[1])
+            ny = ab[1] * ac[0] - ab[0] * ac[1]
+            total += 1
+            if ny > 0.0:
+                upward += 1
+    return upward, total
+
+
+def check_road_winding(direction, perp):
+    samples = [direction, (1.0, 0.0), (0.0, 1.0), (-0.6, 0.8)]
+    for raw in samples:
+        scale = length(raw)
+        aimed = (raw[0] / scale, raw[1] / scale)
+        across = (-aimed[1], aimed[0])
+        up, total = road_facing(aimed, across, True)
+        old, _ = road_facing(aimed, across, False)
+        assert total == 6 and up == 6, (aimed, up, total)
+        assert old == 0, (aimed, old)
+    # The river still uses the old index order. Its axes are swapped, so that order faces up.
+    river = perp[1] * direction[0] - perp[0] * direction[1]
+    assert river > 0.9, river
 
 
 def write_layout(direction, perp, center, span):

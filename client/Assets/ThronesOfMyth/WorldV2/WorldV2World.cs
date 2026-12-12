@@ -13,6 +13,8 @@ namespace ThronesOfMyth
         public const float ChunkSize = 64f;
         public static Transform ValleyRoot;
         public static float BuildMs;
+        public static string RoadFacingText = "unmeasured";
+        public static float RoadUpwardPercent = -1f;
 
         public static void Build(Transform root, WorldV2Journey.Span span, int resolution, out Texture2D ground, out int rendererCount)
         {
@@ -80,6 +82,11 @@ namespace ThronesOfMyth
             if (violations > 0) Debug.LogError("WorldV2 riverbed is not below the water. " + survey);
             BuildMs = (Time.realtimeSinceStartup - started) * 1000f;
             rendererCount = root.GetComponentsInChildren<Renderer>().Length;
+        }
+
+        public static Color SampleMask(float wx, float wz, WorldV2Journey.Span span)
+        {
+            return Mask(wx, wz, span);
         }
 
         public static void SetVisible(System.Predicate<string> keep)
@@ -189,7 +196,54 @@ namespace ThronesOfMyth
             float end = span.length * (1f - WorldV2Journey.DeckAlong) - 0.45f;
             AddRoadSpan(span, verts, uvs, colors, tris, start, -WorldV2Channel.RoadInner);
             AddRoadSpan(span, verts, uvs, colors, tris, WorldV2Channel.RoadInner, end);
-            return Colored(verts, uvs, colors, tris, "WorldV2 road");
+            var mesh = Colored(verts, uvs, colors, tris, "WorldV2 road");
+            RoadFacingText = DescribeFacing(mesh, verts, tris);
+            return mesh;
+        }
+
+        /// <summary>
+        /// Counts geometric normals from the triangle corners. The previous index order
+        /// (row, next row, row+1) points down because perp is (-dir.y, dir.x).
+        /// </summary>
+        public static string DescribeFacing(Mesh mesh, List<Vector3> verts, List<int> tris)
+        {
+            int up = 0;
+            int down = 0;
+            int legacyUp = 0;
+            float minY = 99f;
+            for (int i = 0; i + 2 < tris.Count; i += 3)
+            {
+                Vector3 a = verts[tris[i]];
+                Vector3 b = verts[tris[i + 1]];
+                Vector3 c = verts[tris[i + 2]];
+                float ny = FacingY(a, b, c);
+                if (ny < minY) minY = ny;
+                if (ny > 0.02f) up++;
+                else if (ny < -0.02f) down++;
+                float legacy = FacingY(a, c, b);
+                if (legacy > 0.02f) legacyUp++;
+            }
+            int total = up + down;
+            float percent = total == 0 ? 0f : 100f * up / total;
+            float legacyPercent = total == 0 ? 0f : 100f * legacyUp / total;
+            RoadUpwardPercent = percent;
+            string text = "road vertices " + mesh.vertexCount + "\nroad triangles " + total
+                + "\nupward " + up
+                + "\ndownward " + down
+                + "\nupwardPercent " + percent.ToString("0.###")
+                + "\nminNormalY " + minY.ToString("0.###")
+                + "\npreviousIndexOrderUpwardPercent " + legacyPercent.ToString("0.###")
+                + "\nCull Back remains enabled. The river mesh was not rewound.";
+            Debug.Log("WorldV2 " + text.Replace("\n", " "));
+            if (down > 0) Debug.LogError("WorldV2 road still has downward triangles. " + text);
+            return text;
+        }
+
+        private static float FacingY(Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector3 ab = b - a;
+            Vector3 ac = c - a;
+            return ab.z * ac.x - ab.x * ac.z;
         }
 
         private static void AddRoadSpan(WorldV2Journey.Span span, List<Vector3> verts, List<Vector2> uvs, List<Color> colors, List<int> tris, float from, float to)
@@ -213,8 +267,9 @@ namespace ThronesOfMyth
                 int a = b - 4;
                 for (int e = 0; e < 3; e++)
                 {
-                    tris.Add(a + e); tris.Add(b + e); tris.Add(a + e + 1);
-                    tris.Add(a + e + 1); tris.Add(b + e); tris.Add(b + e + 1);
+                    // (a, b, a+1) faces down for this perp. (a, a+1, b) faces the camera.
+                    tris.Add(a + e); tris.Add(a + e + 1); tris.Add(b + e);
+                    tris.Add(a + e + 1); tris.Add(b + e + 1); tris.Add(b + e);
                 }
             }
         }
@@ -302,8 +357,77 @@ namespace ThronesOfMyth
             contactRenderer.sharedMaterial = shadow;
             contactRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             contact.AddComponent<WorldV2Marker>();
-            var illustrated = WorldV2Art.TryAuthored("WorldV2_StoneBridge_EW_Deck");
-            if (illustrated != null) Debug.Log("WorldV2 authored deck texture is present. The temporary boxes remain until the plate pivot is bound.");
+            TryDeckPlate(assembly.transform, span);
+            TryRailPlate(assembly.transform, span, 1f, "Bridge near parapet", "WorldV2_StoneBridge_EW_NearRail", 1.05f, 20);
+            TryRailPlate(assembly.transform, span, -1f, "Bridge far parapet", "WorldV2_StoneBridge_EW_FarRail", 0.72f, 0);
+            TryArchPlate(assembly.transform, span);
+        }
+
+        private static void TryDeckPlate(Transform assembly, WorldV2Journey.Span span)
+        {
+            var tex = WorldV2Art.TryAuthored("WorldV2_StoneBridge_EW_Deck");
+            if (tex == null) return;
+            var box = assembly.Find("Bridge deck");
+            if (box != null) box.GetComponent<Renderer>().enabled = false;
+            // Image right is perp (near parapet). Image top is dir (mill). Quad faces up.
+            var rotation = Quaternion.LookRotation(Vector3.up, new Vector3(span.dir.x, 0f, span.dir.y));
+            Plate(assembly, "Bridge deck plate", tex, new Vector3(span.center.x, WorldV2Channel.DeckTop + 0.02f, span.center.y), rotation,
+                new Vector3(WorldV2Journey.HalfWidth * 2f, WorldV2Journey.HalfLength * 2f, 1f), 5);
+        }
+
+        private static void TryRailPlate(Transform assembly, WorldV2Journey.Span span, float side, string boxName, string file, float height, int sorting)
+        {
+            var tex = WorldV2Art.TryAuthored(file);
+            if (tex == null) return;
+            HideNamed(assembly, boxName);
+            Vector2 mid = span.center + span.perp * (side * (WorldV2Journey.HalfWidth - 0.02f));
+            var face = new Vector3(span.perp.x, 0f, span.perp.y);
+            var rotation = Quaternion.LookRotation(face, Vector3.up);
+            Plate(assembly, boxName + " plate", tex, new Vector3(mid.x, WorldV2Channel.DeckTop + height * 0.5f, mid.y), rotation,
+                new Vector3(WorldV2Journey.HalfLength * 2f, height, 1f), sorting);
+        }
+
+        private static void TryArchPlate(Transform assembly, WorldV2Journey.Span span)
+        {
+            var tex = WorldV2Art.TryAuthored("WorldV2_StoneBridge_EW_Arch");
+            if (tex == null) return;
+            var arch = assembly.Find("Bridge arch");
+            if (arch != null) arch.gameObject.SetActive(false);
+            float bed = WorldV2Channel.Height(span.center.x, span.center.y, span);
+            const float height = 1.15f;
+            var face = new Vector3(span.perp.x, 0f, span.perp.y);
+            Plate(assembly, "Bridge arch plate", tex, new Vector3(span.center.x, bed + height * 0.5f, span.center.y),
+                Quaternion.LookRotation(face, Vector3.up), new Vector3(WorldV2Journey.HalfLength * 2f, height, 1f), 2);
+        }
+
+        private static void HideNamed(Transform root, string name)
+        {
+            foreach (Transform child in root)
+                if (child.name == name || child.name.StartsWith(name + " "))
+                {
+                    var renderer = child.GetComponent<Renderer>();
+                    if (renderer != null) renderer.enabled = false;
+                }
+        }
+
+        private static void Plate(Transform root, string name, Texture2D tex, Vector3 position, Quaternion rotation, Vector3 scale, int sorting)
+        {
+            var shader = Shader.Find("ThronesOfMyth/TimberRoadCutout");
+            if (shader == null) return;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = name;
+            Object.Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(root, false);
+            go.transform.position = position;
+            go.transform.rotation = rotation;
+            go.transform.localScale = scale;
+            var mat = new Material(shader);
+            mat.mainTexture = tex;
+            var renderer = go.GetComponent<Renderer>();
+            renderer.sharedMaterial = mat;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.sortingOrder = sorting;
+            go.AddComponent<WorldV2Marker>();
         }
 
         private static void Rail(Transform root, WorldV2Journey.Span span, float side, float height, Material stone, string name)
@@ -341,21 +465,36 @@ namespace ThronesOfMyth
             if (tex == null) return;
             float s = (WorldV2Channel.FallsLip + WorldV2Channel.FallsPool) * 0.5f;
             Vector2 at = WorldV2Channel.RiverPoint(span, s, 0f);
-            float mid = (WorldV2Channel.UpstreamSurface + WorldV2Channel.PoolSurface) * 0.5f;
             const float spriteH = 1.45f;
             var go = SpriteQuad(root, tex, "Waterfall sheet");
-            go.transform.position = new Vector3(at.x, mid + spriteH * 0.15f, at.y);
+            float bottom = WorldV2Channel.PoolSurface - 0.02f;
+            Vector2 face = at + span.perp * 0.15f;
+            go.transform.position = new Vector3(face.x, bottom + spriteH * 0.5f, face.y);
             float aspect = tex.width / (float)Mathf.Max(1, tex.height);
             go.transform.localScale = new Vector3(spriteH * aspect, spriteH, 1f);
+            var foam = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            foam.name = "Waterfall pool contact";
+            Object.Destroy(foam.GetComponent<Collider>());
+            foam.transform.SetParent(root, false);
+            Vector2 pool = WorldV2Channel.RiverPoint(span, WorldV2Channel.FallsPool, 0f);
+            foam.transform.position = new Vector3(pool.x, WorldV2Channel.PoolSurface + 0.03f, pool.y);
+            foam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            foam.transform.localScale = new Vector3(2.4f, 1.8f, 1f);
+            var foamMat = ShadowMaterial(WorldV2Art.RiverFoam);
+            foamMat.color = new Color(1f, 1f, 1f, 0.85f);
+            var foamRenderer = foam.GetComponent<Renderer>();
+            foamRenderer.sharedMaterial = foamMat;
+            foamRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foam.AddComponent<WorldV2Marker>();
         }
 
         private static void Dress(Transform root, WorldV2Journey.Span span, Material[] shadows)
         {
             Place(root, "Art/TimberRoad/Sprites/GreekCitadel", new Vector3(span.home.x, 0f, span.home.y), 5.4f, span, shadows);
             Place(root, "Art/TimberRoad/Sprites/TimberMill", new Vector3(span.wood.x, 0f, span.wood.y), 3.2f, span, shadows);
-            Decal(root, "Citadel courtyard", span.home, span, new Vector2(4.6f, 3.4f), 18f, new Color(0.58f, 0.50f, 0.38f, 0.5f));
-            Decal(root, "Mill working yard", span.wood, span, new Vector2(3.1f, 2.4f), -12f, new Color(0.50f, 0.34f, 0.16f, 0.48f));
-            Decal(root, "Gate entrance ground", span.home + span.dir * 2.2f, span, new Vector2(2.4f, 1.35f), 0f, new Color(0.48f, 0.32f, 0.16f, 0.42f));
+            Decal(root, "Citadel courtyard", span.home, span, new Vector2(4.6f, 3.4f), 18f, new Color(0.58f, 0.50f, 0.38f, 0.42f), "WorldV2_CitadelYard");
+            Decal(root, "Mill working yard", span.wood, span, new Vector2(3.1f, 2.4f), -12f, new Color(0.50f, 0.34f, 0.16f, 0.4f), "WorldV2_MillYard");
+            Decal(root, "Gate entrance ground", span.home + span.dir * 2.2f, span, new Vector2(3.2f, 1.6f), 0f, new Color(0.48f, 0.32f, 0.16f, 0.38f), "WorldV2_GateGround");
             var props = new[]
             {
                 "Art/TimberRoad/Trees/AncientOlive",
@@ -368,40 +507,28 @@ namespace ThronesOfMyth
                 "Art/TimberRoad/Banks/Cattails"
             };
             var rng = new System.Random(WorldV2Paint.Seed);
-            var groves = new List<Vector2>();
-            int guard = 0;
-            while (groves.Count < 8 && guard++ < 240)
+            // Groves sit on the forest rims and beside the buildings, then a satellite
+            // clump joins them. The road, channel, deck, and resource nodes stay clear.
+            Vector2[] anchors =
             {
-                var anchor = new Vector2(OriginX + 6f + (float)rng.NextDouble() * (ChunkSize - 12f), OriginZ + 6f + (float)rng.NextDouble() * (ChunkSize - 12f));
-                if (!Open(anchor, span, 3.3f)) continue;
-                bool spaced = true;
-                foreach (var other in groves)
-                    if (Vector2.Distance(other, anchor) < 7.4f) spaced = false;
-                if (!spaced) continue;
-                groves.Add(anchor);
-                int trees = 3 + rng.Next(3);
-                for (int i = 0; i < trees; i++)
-                {
-                    float ang = (float)(rng.NextDouble() * Mathf.PI * 2f);
-                    float rad = 0.35f + (float)rng.NextDouble() * (i == 0 ? 0.2f : 1.9f);
-                    var spot = anchor + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad;
-                    if (!Open(spot, span, 2.8f)) continue;
-                    WorldV2Channel.Frame(spot, span, out _, out _, out float fromCenter);
-                    bool bankSide = Mathf.Abs(fromCenter) < WorldV2Channel.BankOuter + 0.8f;
-                    string path = bankSide ? props[5 + rng.Next(3)] : rng.Next(6) == 0 ? props[1] : rng.Next(5) == 0 ? props[2] : rng.Next(3) == 0 ? props[3] : props[0];
-                    float h = path.Contains("Cypress") ? 2.6f + (float)rng.NextDouble() * 0.9f
-                        : path.Contains("Forest") ? 3.4f + (float)rng.NextDouble() * 0.8f
-                        : path.Contains("Olive") ? 2.2f + (float)rng.NextDouble() * 0.7f
-                        : 1.05f + (float)rng.NextDouble() * 0.55f;
-                    Place(root, path, new Vector3(spot.x, 0f, spot.y), h, span, shadows);
-                }
-                for (int i = 0; i < 4; i++)
-                {
-                    float ang = (float)(rng.NextDouble() * Mathf.PI * 2f);
-                    var spot = anchor + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (1.2f + (float)rng.NextDouble());
-                    if (!Open(spot, span, 2.8f)) continue;
-                    Place(root, rng.Next(2) == 0 ? props[3] : props[4], new Vector3(spot.x, 0f, spot.y), 0.9f + (float)rng.NextDouble() * 0.45f, span, shadows);
-                }
+                new Vector2(OriginX + 14f, OriginZ + ChunkSize - 9f),
+                new Vector2(OriginX + ChunkSize * 0.55f, OriginZ + ChunkSize - 8f),
+                new Vector2(OriginX + ChunkSize - 12f, OriginZ + ChunkSize - 10f),
+                new Vector2(OriginX + 11f, OriginZ + 9f),
+                new Vector2(OriginX + ChunkSize * 0.42f, OriginZ + 8f),
+                new Vector2(OriginX + ChunkSize - 13f, OriginZ + 10f),
+                span.wood + span.perp * 6.2f + span.dir * 1.4f,
+                span.home - span.perp * 7.2f
+            };
+            foreach (var seed in anchors)
+            {
+                Vector2 anchor = Nudge(seed, span, 3.3f, rng);
+                if (anchor == Vector2.zero) continue;
+                GrowGrove(root, span, shadows, props, rng, anchor, 4 + rng.Next(2));
+                var link = anchor + (new Vector2(OriginX + ChunkSize * 0.5f, OriginZ + ChunkSize * 0.5f) - anchor).normalized * (3.1f + (float)rng.NextDouble());
+                Vector2 satellite = Nudge(link, span, 2.8f, rng);
+                if (satellite != Vector2.zero && Vector2.Distance(satellite, anchor) > 2.2f)
+                    GrowGrove(root, span, shadows, props, rng, satellite, 3);
             }
             for (int i = 0; i < 22; i++)
             {
@@ -414,7 +541,57 @@ namespace ThronesOfMyth
                 string path = i % 3 == 0 ? props[5] : i % 3 == 1 ? props[6] : props[7];
                 Place(root, path, new Vector3(at.x, 0f, at.y), 1.05f + (i % 4) * 0.16f, span, shadows);
             }
+            for (int i = 0; i < 8; i++)
+            {
+                float side = i % 2 == 0 ? -1f : 1f;
+                float lip = WorldV2Channel.FallsLip - 0.5f - (i / 2) * 0.38f;
+                float outw = WorldV2Channel.ChannelShore + 0.22f + (i % 3) * 0.2f;
+                Vector2 rock = WorldV2Channel.RiverPoint(span, lip, side * outw);
+                if (!BankSpot(rock, span)) continue;
+                Place(root, props[5], new Vector3(rock.x, 0f, rock.y), 1.2f + (i % 3) * 0.22f, span, shadows);
+            }
             Place(root, "Art/TimberRoad/Haul/BoundLogs", new Vector3(WorldV2Journey.NearWoodX, 0f, WorldV2Journey.NearWoodZ), 1.4f, span, shadows);
+        }
+
+        private static void GrowGrove(Transform root, WorldV2Journey.Span span, Material[] shadows, string[] props, System.Random rng, Vector2 anchor, int trees)
+        {
+            for (int i = 0; i < trees; i++)
+            {
+                float ang = (float)(rng.NextDouble() * Mathf.PI * 2f);
+                float rad = i == 0 ? 0.25f : 0.45f + (float)rng.NextDouble() * 1.35f;
+                var spot = anchor + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad;
+                if (!Open(spot, span, 2.8f)) continue;
+                WorldV2Channel.Frame(spot, span, out _, out _, out float fromCenter);
+                bool bankSide = Mathf.Abs(fromCenter) < WorldV2Channel.BankOuter + 0.8f;
+                string path = bankSide ? props[5 + rng.Next(3)] : rng.Next(6) == 0 ? props[1] : rng.Next(5) == 0 ? props[2] : rng.Next(3) == 0 ? props[3] : props[0];
+                float h = path.Contains("Cypress") ? 2.6f + (float)rng.NextDouble() * 0.9f
+                    : path.Contains("Forest") ? 3.4f + (float)rng.NextDouble() * 0.8f
+                    : path.Contains("Olive") ? 2.2f + (float)rng.NextDouble() * 0.7f
+                    : 1.05f + (float)rng.NextDouble() * 0.55f;
+                Place(root, path, new Vector3(spot.x, 0f, spot.y), h, span, shadows);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                float ang = (float)(rng.NextDouble() * Mathf.PI * 2f);
+                var spot = anchor + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (0.8f + (float)rng.NextDouble() * 1.4f);
+                if (!Open(spot, span, 2.8f)) continue;
+                string letter = i % 3 == 0 ? "A" : i % 3 == 1 ? "B" : "C";
+                var painted = WorldV2Art.TryAuthored("WorldV2_Understory_" + letter);
+                if (painted != null) PlaceTexture(root, painted, new Vector3(spot.x, 0f, spot.y), 1.15f, span, shadows);
+                else Place(root, i % 2 == 0 ? props[3] : props[4], new Vector3(spot.x, 0f, spot.y), 0.9f + (float)rng.NextDouble() * 0.45f, span, shadows);
+            }
+        }
+
+        private static Vector2 Nudge(Vector2 seed, WorldV2Journey.Span span, float roadPad, System.Random rng)
+        {
+            if (Open(seed, span, roadPad)) return seed;
+            for (int i = 0; i < 8; i++)
+            {
+                float ang = (float)(rng.NextDouble() * Mathf.PI * 2f);
+                var spot = seed + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (1.5f + i * 0.45f);
+                if (Open(spot, span, roadPad)) return spot;
+            }
+            return Vector2.zero;
         }
 
         private static bool Open(Vector2 p, WorldV2Journey.Span span, float roadPad)
@@ -426,31 +603,37 @@ namespace ThronesOfMyth
             if (WorldV2Journey.Inside(p, span, -1.3f, -0.9f)) return false;
             if (Vector2.Distance(p, span.home) < 4.8f || Vector2.Distance(p, span.wood) < 3.6f) return false;
             if (Vector2.Distance(p, new Vector2(WorldV2Journey.NearWoodX, WorldV2Journey.NearWoodZ)) < 2.6f) return false;
+            float here = WorldV2Channel.Height(p.x, p.y, span);
+            float beside = WorldV2Channel.Height(p.x + span.perp.x, p.y + span.perp.y, span);
+            if (Mathf.Abs(here - beside) > 0.35f) return false;
             return true;
         }
 
         private static bool BankSpot(Vector2 p, WorldV2Journey.Span span)
         {
             if (p.x < OriginX + 2f || p.x > OriginX + ChunkSize - 2f || p.y < OriginZ + 2f || p.y > OriginZ + ChunkSize - 2f) return false;
-            WorldV2Channel.Frame(p, span, out float along, out _, out float fromCenter);
+            WorldV2Channel.Frame(p, span, out float along, out float across, out float fromCenter);
             if (Mathf.Abs(fromCenter) < WorldV2Channel.ChannelShore + 0.05f) return false;
-            if (Mathf.Abs(along) < WorldV2Channel.RoadInner) return false;
-            if (Vector2.Distance(p, span.home) < 4.2f) return false;
+            // The road is the east-west corridor. A bank north of the bridge is not on that road.
+            if (Mathf.Abs(across) < 2.4f && Mathf.Abs(along) < span.length) return false;
+            if (WorldV2Journey.Inside(p, span, -0.4f, -0.2f)) return false;
+            if (Vector2.Distance(p, span.home) < 4.2f || Vector2.Distance(p, span.wood) < 3.2f) return false;
             return true;
         }
 
-        private static void Decal(Transform root, string name, Vector2 at, WorldV2Journey.Span span, Vector2 size, float yaw, Color tint)
+        private static void Decal(Transform root, string name, Vector2 at, WorldV2Journey.Span span, Vector2 size, float yaw, Color tint, string authoredFile = null)
         {
+            var painted = string.IsNullOrEmpty(authoredFile) ? null : WorldV2Art.TryAuthored(authoredFile);
             var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            go.name = "TEMPORARY " + name;
+            go.name = painted != null ? name : "TEMPORARY " + name;
             Object.Destroy(go.GetComponent<Collider>());
             go.transform.SetParent(root, false);
-            float y = WorldV2Channel.Height(at.x, at.y, span) + 0.03f;
+            float y = WorldV2Channel.Height(at.x, at.y, span) + 0.07f;
             go.transform.position = new Vector3(at.x, y, at.y);
             go.transform.rotation = Quaternion.Euler(90f, yaw, 0f);
             go.transform.localScale = new Vector3(size.x, size.y, 1f);
-            var mat = ShadowMaterial(WorldV2Art.Foundation);
-            mat.color = tint;
+            var mat = ShadowMaterial(painted != null ? painted : WorldV2Art.Foundation);
+            if (painted == null) mat.color = tint;
             var renderer = go.GetComponent<Renderer>();
             renderer.sharedMaterial = mat;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -461,7 +644,12 @@ namespace ThronesOfMyth
         {
             var tex = Resources.Load<Texture2D>(resource);
             if (tex == null) return;
-            var go = SpriteQuad(root, tex, resource);
+            PlaceTexture(root, tex, at, height, span, shadows, resource);
+        }
+
+        private static void PlaceTexture(Transform root, Texture2D tex, Vector3 at, float height, WorldV2Journey.Span span, Material[] shadows, string label = "authored prop")
+        {
+            var go = SpriteQuad(root, tex, label);
             float ground = WorldV2Channel.Height(at.x, at.z, span);
             float aspect = tex.width / (float)Mathf.Max(1, tex.height);
             go.transform.position = new Vector3(at.x, ground + height * 0.5f, at.z);
@@ -515,6 +703,50 @@ namespace ThronesOfMyth
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        public static void WriteBlendMasks(string folder, WorldV2Journey.Span span)
+        {
+            System.IO.Directory.CreateDirectory(folder);
+            const int n = 256;
+            var bed = new Texture2D(n, n, TextureFormat.RGB24, false, false);
+            var rock = new Texture2D(n, n, TextureFormat.RGB24, false, false);
+            var flower = new Texture2D(n, n, TextureFormat.RGB24, false, false);
+            var sun = new Texture2D(n, n, TextureFormat.RGB24, false, false);
+            var bedPx = new Color32[n * n];
+            var rockPx = new Color32[n * n];
+            var flowerPx = new Color32[n * n];
+            var sunPx = new Color32[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float wx = OriginX + (x + 0.5f) / n * ChunkSize;
+                float wz = OriginZ + (y + 0.5f) / n * ChunkSize;
+                Color mask = Mask(wx, wz, span);
+                int i = y * n + x;
+                bedPx[i] = Gray(mask.r);
+                rockPx[i] = Gray(mask.g);
+                flowerPx[i] = Gray(mask.b);
+                sunPx[i] = Gray(mask.a);
+            }
+            WriteMask(bed, bedPx, System.IO.Path.Combine(folder, "mask-bed.png"));
+            WriteMask(rock, rockPx, System.IO.Path.Combine(folder, "mask-rock.png"));
+            WriteMask(flower, flowerPx, System.IO.Path.Combine(folder, "mask-flower.png"));
+            WriteMask(sun, sunPx, System.IO.Path.Combine(folder, "mask-sun.png"));
+        }
+
+        private static Color32 Gray(float value)
+        {
+            byte v = (byte)Mathf.Clamp(Mathf.RoundToInt(value * 255f), 0, 255);
+            return new Color32(v, v, v, 255);
+        }
+
+        private static void WriteMask(Texture2D tex, Color32[] pixels, string path)
+        {
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+            try { System.IO.File.WriteAllBytes(path, tex.EncodeToPNG()); }
+            finally { Object.Destroy(tex); }
         }
     }
 }

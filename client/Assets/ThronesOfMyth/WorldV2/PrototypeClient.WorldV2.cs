@@ -98,7 +98,7 @@ namespace ThronesOfMyth
         {
             string root = WorldV2Host.Arg("--thrones-world-v2-out");
             if (string.IsNullOrEmpty(root)) root = Path.Combine(Application.persistentDataPath, "world-v2");
-            foreach (var folder in new[] { "01-river-diagnostics", "03-terrain", "04-road-and-river", "05-bridge", "06-buildings", "07-vegetation", "08-normal-gameplay", "09-hud-off", "10-near-normal-far", "11-gameplay-frames", "12-performance", "13-remaining-defects", "layout" })
+            foreach (var folder in new[] { "01-road", "01-river-diagnostics", "02-material-slots", "03-terrain", "04-road-and-river", "05-bridge", "06-buildings", "07-vegetation", "08-normal-gameplay", "09-hud-off", "10-near-normal-far", "11-gameplay-frames", "12-performance", "13-remaining-defects", "layout" })
                 Directory.CreateDirectory(Path.Combine(root, folder));
             float deadline = Time.realtimeSinceStartup + 45f;
             while ((me == null || world == null || WorldV2Host.Instance == null) && Time.realtimeSinceStartup < deadline) yield return null;
@@ -197,6 +197,7 @@ namespace ThronesOfMyth
             yield return SavePng(Path.Combine(root, "09-hud-off", "explored-hud-off.png"));
             WorldV2Presentation.SetHud(false);
             yield return null;
+            yield return RoadDiagnostics(root, span);
             yield return RiverDiagnostics(root, span);
 
             WorldV2Host.FrameMs.Clear();
@@ -388,6 +389,52 @@ namespace ThronesOfMyth
             WritePerf(Path.Combine(root, "12-performance", "legacy-idle.json"), readyAt, false, idle);
             Debug.Log("WorldV2 legacy idle perf");
             Application.Quit(0);
+        }
+
+        private IEnumerator RoadDiagnostics(string root, WorldV2Journey.Span span)
+        {
+            string folder = Path.Combine(root, "01-road");
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder, "road-normals.txt"), WorldV2World.RoadFacingText);
+            WorldV2Art.WriteRuntimeMatrix(Path.Combine(root, "02-material-slots", "runtime-matrix.json"), span);
+            WorldV2World.WriteBlendMasks(Path.Combine(root, "02-material-slots"), span);
+            var road = WorldV2World.ValleyRoot != null ? WorldV2World.ValleyRoot.Find("Valley road") : null;
+            var renderer = road != null ? road.GetComponent<Renderer>() : null;
+            if (renderer == null)
+            {
+                Debug.LogError("WorldV2 road renderer missing");
+                yield break;
+            }
+            var original = renderer.sharedMaterial;
+            var ground = Shader.Find("ThronesOfMyth/WorldV2Ground");
+            FocusGameplay(span.center.x, span.center.y, 14f);
+            WorldV2World.SetVisible(name => name == "Valley road" || name == "WorldV2 distant plain");
+            if (ground != null)
+            {
+                var solid = new Material(ground);
+                solid.SetFloat("_Splat", 0f);
+                solid.mainTexture = Texture2D.whiteTexture;
+                solid.color = new Color(0.82f, 0.46f, 0.12f, 1f);
+                renderer.sharedMaterial = solid;
+                yield return new WaitForSecondsRealtime(0.35f);
+                yield return SavePng(Path.Combine(folder, "road-only-solid.png"));
+            }
+            renderer.sharedMaterial = original;
+            yield return new WaitForSecondsRealtime(0.25f);
+            yield return SavePng(Path.Combine(folder, "road-only.png"));
+            FocusGameplay(span.center.x, span.center.y, 24f);
+            yield return new WaitForSecondsRealtime(0.25f);
+            yield return SavePng(Path.Combine(folder, "road-route.png"));
+            var marked = new Material(original);
+            marked.SetFloat("_DebugNormals", 1f);
+            renderer.sharedMaterial = marked;
+            FocusGameplay(span.center.x, span.center.y, 14f);
+            yield return new WaitForSecondsRealtime(0.25f);
+            yield return SavePng(Path.Combine(folder, "road-normals.png"));
+            renderer.sharedMaterial = original;
+            WorldV2World.SetVisible(name => true);
+            FocusGameplay(span.center.x, span.center.y, 14f);
+            yield return null;
         }
 
         private IEnumerator RiverDiagnostics(string root, WorldV2Journey.Span span)

@@ -22,3 +22,10 @@ WorldV2_StoneBridge_EW_Arch
 WorldV2_CitadelYard
 WorldV2_MillYard
 WorldV2_GateGround
+WorldV2_FoundationMask
+WorldV2_ContactWide
+WorldV2_ContactOffset
+WorldV2_ContactIrregular
+WorldV2_Understory_A
+WorldV2_Understory_B
+WorldV2_Understory_C
