@@ -1,0 +1,16 @@
+Phase 1A performance, GTX 1080, Direct3D 12, 1600×900, vSync requested (QualitySettings.vSyncCount 1).
+The idle samples exclude screenshot recording. Measured steps are about 7 ms, faster than a 16.7 ms vsync interval, so the request did not hold the player at 60 Hz.
+
+Phase 1 ground bake: 24501 ms for the 4096 unique chart.
+Phase 1A cold build: 1630.50 ms, 16 temporary tiles generated, 0 cache hits. See v2-idle-cold.json.
+Phase 1A warm build: 365.41 ms, 16 cache hits, tile load about 97 ms. See after-march.json buildMs.
+Join plus build on the warm capture: loadingSeconds 4.08. The cold idle launch, including join, was 6.21 s.
+
+Idle frame time, no screenshots:
+- World V2 median 6.95 ms, p95 7.11 ms, 852 samples.
+- Legacy median 6.94 ms, p95 7.09 ms, 864 samples.
+Valley renderer count 176. Temporary tile memory about 12.1 MB. The phase 1 chart was 50.3 MB.
+Profiler allocated about 141 MB in the V2 idle sample and about 439 MB in the legacy idle sample.
+Engine draw-call totals are not exposed on this player.
+
+The after-march sample includes the journey stills, so its p95 of 9.24 ms is not the idle figure.

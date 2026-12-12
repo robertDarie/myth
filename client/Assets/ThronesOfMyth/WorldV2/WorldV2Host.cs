@@ -55,7 +55,7 @@ namespace ThronesOfMyth
                 var root = new GameObject("WorldV2 valley").transform;
                 root.SetParent(transform, false);
                 WorldV2World.Build(root, Span, size, out Ground, out RendererCount);
-                TextureBytes = Ground != null ? Ground.width * Ground.height * 3f : 0f;
+                TextureBytes = WorldV2Art.LastBytes + (Ground != null ? Ground.width * Ground.height * 3f : 0f);
                 LightSun();
                 SoftenFog();
                 logPath = Arg("--thrones-world-v2-log");

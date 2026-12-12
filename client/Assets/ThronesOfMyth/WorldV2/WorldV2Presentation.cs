@@ -14,6 +14,17 @@ namespace ThronesOfMyth
         public static readonly bool Enabled = Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-world-v2") >= 0;
         public static bool HudHidden { get; private set; }
 
+        public static bool UniqueChart
+        {
+            get
+            {
+                var args = Environment.GetCommandLineArgs();
+                for (int i = 0; i < args.Length - 1; i++)
+                    if (args[i] == "--thrones-world-v2-ground") return true;
+                return false;
+            }
+        }
+
         public static int GroundResolution
         {
             get

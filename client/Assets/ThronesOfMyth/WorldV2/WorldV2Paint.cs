@@ -164,6 +164,8 @@ namespace ThronesOfMyth
                     grass = Color.Lerp(grass, bloom, Mathf.Clamp01((cluster - 0.58f) * 2.2f));
                 }
             }
+            if (Mathf.Abs(riverDist) <= WorldV2Channel.WaterReach)
+                return new Color(0.40f, 0.36f, 0.28f);
             float rock = Fbm(wx * 0.05f + 40f, wz * 0.05f, 2);
             if (rock > 0.74f && Mathf.Abs(across) > 3.2f)
                 grass = Color.Lerp(grass, new Color(0.48f, 0.45f, 0.38f), (rock - 0.74f) * 2.2f);
@@ -185,31 +187,18 @@ namespace ThronesOfMyth
 
         public static void RiverFrame(Vector2 p, WorldV2Journey.Span span, out float alongRoad, out float acrossRoad, out float riverDist)
         {
-            alongRoad = WorldV2Journey.Along(p, span);
-            acrossRoad = WorldV2Journey.Across(p, span);
-            float bow = Mathf.Sin(acrossRoad * 0.18f) * 1.6f;
-            riverDist = alongRoad - bow;
+            WorldV2Channel.Frame(p, span, out alongRoad, out acrossRoad, out riverDist);
         }
 
         public static float Bank(float wx, float wz, WorldV2Journey.Span span)
         {
             RiverFrame(new Vector2(wx, wz), span, out _, out _, out float riverDist);
-            return Mathf.Clamp01(1f - (Mathf.Abs(riverDist) - 1.7f) / 1.2f);
+            return Mathf.Clamp01(1f - (Mathf.Abs(riverDist) - WorldV2Channel.WaterReach) / 1.4f);
         }
 
         public static float Height(float wx, float wz, WorldV2Journey.Span span)
         {
-            RiverFrame(new Vector2(wx, wz), span, out float alongRoad, out float acrossRoad, out float riverDist);
-            float homeAlong = -span.length * WorldV2Journey.DeckAlong;
-            float woodAlong = span.length * (1f - WorldV2Journey.DeckAlong);
-            if (Mathf.Abs(acrossRoad) < 2.4f && alongRoad > homeAlong - 1f && alongRoad < woodAlong + 1f) return 0.02f;
-            float hills = (Fbm(wx * 0.03f, wz * 0.03f, 3) - 0.5f) * 0.45f;
-            float banks = Mathf.Clamp01((Mathf.Abs(riverDist) - 1.8f) / 2.2f) * 0.35f;
-            float north = -acrossRoad;
-            float fall = 0f;
-            if (north > 2.4f && north < 14f && Mathf.Abs(riverDist) < 2.6f)
-                fall = Mathf.SmoothStep(2.4f, 7.5f, north) * 0.95f;
-            return Mathf.Clamp(hills + banks + fall, -0.12f, 1.5f);
+            return WorldV2Channel.Height(wx, wz, span);
         }
 
         private static float Hash(int x, int y)

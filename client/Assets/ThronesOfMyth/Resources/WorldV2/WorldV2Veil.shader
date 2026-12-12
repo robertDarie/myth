@@ -15,6 +15,7 @@ Shader "ThronesOfMyth/WorldV2Veil"
         Pass
         {
             CGPROGRAM
+            #pragma target 3.0
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
@@ -26,30 +27,26 @@ Shader "ThronesOfMyth/WorldV2Veil"
             v2f vert(appdata v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.uv; return o; }
             fixed4 frag(v2f i) : SV_Target
             {
-                // Explored cells are discarded. Unexplored interiors stay opaque.
-                // Only the rim facing a clear neighbor feathers, so fog does not punch a hole in each cell.
+                // Explored cells are discarded. Distance is measured to the nearest explored cell.
+                // The feather stays inside the unexplored side, so a hidden army in a cell interior stays covered.
                 float cover = tex2D(_Exploration, i.uv).r;
                 clip(cover - 0.08);
                 float2 texel = _Exploration_TexelSize.xy;
-                float north = tex2D(_Exploration, i.uv + float2(0, texel.y)).r;
-                float south = tex2D(_Exploration, i.uv - float2(0, texel.y)).r;
-                float east = tex2D(_Exploration, i.uv + float2(texel.x, 0)).r;
-                float west = tex2D(_Exploration, i.uv - float2(texel.x, 0)).r;
-                float north2 = tex2D(_Exploration, i.uv + float2(0, texel.y * 2)).r;
-                float south2 = tex2D(_Exploration, i.uv - float2(0, texel.y * 2)).r;
-                float east2 = tex2D(_Exploration, i.uv + float2(texel.x * 2, 0)).r;
-                float west2 = tex2D(_Exploration, i.uv - float2(texel.x * 2, 0)).r;
-                float2 local = frac(i.uv * _Exploration_TexelSize.zw);
-                float dist = 3;
-                if (north < 0.5) dist = min(dist, 1.0 - local.y);
-                else if (north2 < 0.5) dist = min(dist, 1.0 - local.y + 1.0);
-                if (south < 0.5) dist = min(dist, local.y);
-                else if (south2 < 0.5) dist = min(dist, local.y + 1.0);
-                if (east < 0.5) dist = min(dist, 1.0 - local.x);
-                else if (east2 < 0.5) dist = min(dist, 1.0 - local.x + 1.0);
-                if (west < 0.5) dist = min(dist, local.x);
-                else if (west2 < 0.5) dist = min(dist, local.x + 1.0);
-                float fade = smoothstep(0.0, 1.35, dist);
+                float2 grid = i.uv * _Exploration_TexelSize.zw;
+                float best = 4.0;
+                for (int iy = -2; iy <= 2; iy++)
+                {
+                    for (int ix = -2; ix <= 2; ix++)
+                    {
+                        float sample = tex2Dlod(_Exploration, float4(i.uv + float2(ix, iy) * texel, 0, 0)).r;
+                        if (sample < 0.5)
+                        {
+                            float2 cell = floor(grid) + float2(ix, iy) + 0.5;
+                            best = min(best, length(grid - cell));
+                        }
+                    }
+                }
+                float fade = best > 3.5 ? 1.0 : smoothstep(0.35, 0.95, best);
                 float unknown = saturate(cover) * fade;
                 float2 p = i.uv * 48;
                 float t = _Time.y * 0.02 * _Drift;

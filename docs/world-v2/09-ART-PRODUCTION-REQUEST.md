@@ -1,6 +1,8 @@
 # World V2 phase 1 — art production request
 
-The valley prototype reuses project-owned Timber Road illustrations and fills every gap with **temporary** procedural paint or limestone boxes. Nothing in `WorldV2Paint` is final artwork. Do not treat a screenshot of this prototype as an approved texture.
+Phase 1A adds the material slots and the valley coordinate contract in `10-MATERIAL-INTEGRATION.md`. The playable default no longer bakes a unique 4096 chart. It blends tileable slots in world space. The 4096 chart remains an optional authored file, not a required launch step. Every procedural tile is **temporary**.
+
+The valley prototype reuses project-owned Timber Road illustrations and fills every gap with **temporary** procedural paint or limestone boxes. Nothing in `WorldV2Paint` or `WorldV2Art` is final artwork. Do not treat a screenshot of this prototype as an approved texture.
 
 Shared camera and light for every new plate:
 

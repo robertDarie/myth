@@ -1,0 +1,24 @@
+Drop authored PNG files in this folder. The resource name is the filename without an extension.
+If a file is missing, World V2 uses a temporary procedural tile and labels it TEMPORARY.
+A temporary tile is not final artwork.
+
+WorldV2_MeadowSun
+WorldV2_MeadowShade
+WorldV2_MeadowFlowers
+WorldV2_DryGrass
+WorldV2_RockyGround
+WorldV2_OchreRoad
+WorldV2_RoadShoulder
+WorldV2_Riverbed
+WorldV2_ShallowWater
+WorldV2_DeepWater
+WorldV2_RiverFoam
+WorldV2_Riverbank
+WorldV2_MeadowChart
+WorldV2_StoneBridge_EW_Deck
+WorldV2_StoneBridge_EW_NearRail
+WorldV2_StoneBridge_EW_FarRail
+WorldV2_StoneBridge_EW_Arch
+WorldV2_CitadelYard
+WorldV2_MillYard
+WorldV2_GateGround
