@@ -1,3 +1,7 @@
+## Independent Timber Road visual review published (2026-12-12)
+
+Evidence only. No gameplay, balance, or visual-repair change. ChatGPT-ready stills, 31 asset pairs, Valley reference, technical notes, importer discrepancy, and the 17.4 MB H.264 review clip are under `docs/qa/evidence/timber-road-world/independent-visual-review/`. Recorded verdict remains NEEDS FIXES. Bridge-deck crossing stays UNVERIFIED. Diagnostic fog-off frames are labeled separately from normal HUD gameplay. No Meshy. No production deploy.
+
 ## Timber Road map repair — bridge / river / ground (2026-12-11)
 
 Presentation-only painted-mode repair. Bridge: removed ~96° river-Atan2 extra yaw so StoneBridge isometric deck/arch read. River: Cube→flat Quad channel with overlapped spans (white strip / joins). Ground: soft-alpha grade overlays + RGBA32 readable copies; ambient cloud radial disc. Journey décor cleared on citadel→bridge→yard corridor. Evidence: `docs/qa/evidence/timber-road-world/encore/morning/render-fix/` (REVIEW.md, before/after, toggles, gate-bridge-mill-recall.mp4). Player: `dist/TimberRoadWorld-Review`. Tests: timber-road sprites/terrain/encore sites. Ready for owner visual review — commander/NPC deferred. No Meshy. No production deploy.

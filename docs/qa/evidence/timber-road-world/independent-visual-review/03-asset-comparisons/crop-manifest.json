@@ -1,0 +1,433 @@
+[
+  {
+    "asset": "Citadel",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\GreekCitadel.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      630,
+      475,
+      965,
+      790
+    ],
+    "source_width_pixels": 255
+  },
+  {
+    "asset": "Quarry",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Quarry.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      1075,
+      405,
+      1265,
+      630
+    ],
+    "source_width_pixels": 130
+  },
+  {
+    "asset": "Mill",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\TimberMill.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      1175,
+      90,
+      1370,
+      330
+    ],
+    "source_width_pixels": 155
+  },
+  {
+    "asset": "Lavender",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Understory\\Lavender.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      1260,
+      290,
+      1410,
+      400
+    ],
+    "source_width_pixels": 80
+  },
+  {
+    "asset": "Bridge",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\StoneBridge.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      735,
+      260,
+      985,
+      405
+    ],
+    "source_width_pixels": 175,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Spring",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Spring.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      780,
+      335,
+      955,
+      490
+    ],
+    "source_width_pixels": 115,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Crystals",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Crystals.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      803,
+      420,
+      905,
+      506
+    ],
+    "source_width_pixels": 36,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Mine",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Mine.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      755,
+      555,
+      900,
+      728
+    ],
+    "source_width_pixels": 115,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Gold-stock",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Gold.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      770,
+      646,
+      852,
+      715
+    ],
+    "source_width_pixels": 18,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Ancient-olive",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Trees\\AncientOlive.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      827,
+      557,
+      1008,
+      766
+    ],
+    "source_width_pixels": 130,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Grass-stones",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Understory\\GrassStones.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      815,
+      465,
+      940,
+      555
+    ],
+    "source_width_pixels": 100,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Cypress",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Trees\\Cypress.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      779,
+      198,
+      854,
+      386
+    ],
+    "source_width_pixels": 25,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Gate",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\GreekCitadel.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      800,
+      620,
+      945,
+      770
+    ],
+    "source_width_pixels": 107,
+    "visibility": "NORMAL",
+    "source_crop": [
+      298,
+      250,
+      520,
+      480
+    ]
+  },
+  {
+    "asset": "Bound-logs",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Haul\\BoundLogs.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      800,
+      130,
+      920,
+      226
+    ],
+    "source_width_pixels": 82,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "River-deep",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\River\\DeepCurrent.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      470,
+      195,
+      743,
+      382
+    ],
+    "source_width_pixels": 200,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "River-shallows",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\River\\PebbleShallows.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      470,
+      195,
+      743,
+      382
+    ],
+    "source_width_pixels": 200,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Meadow",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Terrain\\SunlitMeadow.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      940,
+      620,
+      1060,
+      740
+    ],
+    "source_width_pixels": 120,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Meadow-flowers",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Terrain\\WildflowerMeadow.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      940,
+      620,
+      1060,
+      740
+    ],
+    "source_width_pixels": 120,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Road",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Terrain\\GoldenDirtRoad.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      570,
+      460,
+      735,
+      730
+    ],
+    "source_width_pixels": 150,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Road-shoulder",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Terrain\\RockyRoadside.png",
+    "player": "captures/09-mill-arrival.png",
+    "player_crop": [
+      570,
+      460,
+      735,
+      730
+    ],
+    "source_width_pixels": 150,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Limestone-stock",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Limestone.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      1090,
+      520,
+      1235,
+      620
+    ],
+    "source_width_pixels": 28,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Boards",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Haul\\Boards.png",
+    "player": "captures/02-home-normal.png",
+    "player_crop": [
+      766,
+      78,
+      888,
+      166
+    ],
+    "source_width_pixels": 92,
+    "visibility": "NORMAL",
+    "source_crop": null
+  },
+  {
+    "asset": "Wet-boulders",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Banks\\WetBoulders.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/toggles/00-all-on.png",
+    "player_crop": [
+      1050,
+      498,
+      1220,
+      620
+    ],
+    "source_width_pixels": 135,
+    "visibility": "DIAGNOSTIC: fog/veil off",
+    "source_crop": null
+  },
+  {
+    "asset": "Flower-ledge",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Banks\\FlowerLedge.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/toggles/00-all-on.png",
+    "player_crop": [
+      1200,
+      530,
+      1375,
+      646
+    ],
+    "source_width_pixels": 145,
+    "visibility": "DIAGNOSTIC: fog/veil off",
+    "source_crop": null
+  },
+  {
+    "asset": "Cattails",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Banks\\Cattails.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/toggles/00-all-on.png",
+    "player_crop": [
+      1450,
+      638,
+      1575,
+      800
+    ],
+    "source_width_pixels": 63,
+    "visibility": "DIAGNOSTIC: fog/veil off; HUD overlaps",
+    "source_crop": null
+  },
+  {
+    "asset": "Forest",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\MediterraneanForest.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/toggles/00-all-on.png",
+    "player_crop": [
+      845,
+      96,
+      997,
+      260
+    ],
+    "source_width_pixels": 130,
+    "visibility": "DIAGNOSTIC: fog/veil off; also seen on far bank in normal capture 08",
+    "source_crop": null
+  },
+  {
+    "asset": "Painted-cliff",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sprites\\LimestoneCliff.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/after/05-far-valley.png",
+    "player_crop": [
+      298,
+      63,
+      375,
+      150
+    ],
+    "source_width_pixels": 45,
+    "visibility": "DIAGNOSTIC: fog/veil off; not verified on normal route",
+    "source_crop": null
+  },
+  {
+    "asset": "Umbrella-pine",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Trees\\UmbrellaPine.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/after/05-far-valley.png",
+    "player_crop": [
+      837,
+      96,
+      910,
+      184
+    ],
+    "source_width_pixels": 58,
+    "visibility": "DIAGNOSTIC: fog/veil off; not verified on normal route",
+    "source_crop": null
+  },
+  {
+    "asset": "Grove",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Trees\\Grove.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/after/05-far-valley.png",
+    "player_crop": [
+      498,
+      199,
+      638,
+      290
+    ],
+    "source_width_pixels": 110,
+    "visibility": "DIAGNOSTIC: fog/veil off; not verified on normal route",
+    "source_crop": null
+  },
+  {
+    "asset": "Granary",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Granary.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/toggles/00-all-on.png",
+    "player_crop": [
+      99,
+      545,
+      222,
+      697
+    ],
+    "source_width_pixels": 90,
+    "visibility": "DIAGNOSTIC: fog/veil off; also partly visible at normal route left edge",
+    "source_crop": null
+  },
+  {
+    "asset": "Wheat-stock",
+    "source": "C:\\Users\\rober\\Documents\\GitHub\\myth\\client\\Assets\\ThronesOfMyth\\Resources\\Art\\TimberRoad\\Sites\\Wheat.png",
+    "player": "Evidence/source/docs/qa/evidence/timber-road-world/encore/morning/render-fix/toggles/00-all-on.png",
+    "player_crop": [
+      122,
+      641,
+      205,
+      698
+    ],
+    "source_width_pixels": 15,
+    "visibility": "DIAGNOSTIC: fog/veil off",
+    "source_crop": null
+  }
+]

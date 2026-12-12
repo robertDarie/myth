@@ -1,0 +1,26 @@
+{
+  "commit": "f268927614152fc0b037764a9ce1ee02f5e6db2a",
+  "archive_entries": 1347,
+  "missing": [
+    "client/Assets/ThronesOfMyth/Resources/Art/Candidates/AgoraOfFates/AgoraOfFates.fbm.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/Candidates/AthenaeumOfAges/AthenaeumOfAges.fbm.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/Candidates/ForgeOfDawn/ForgeOfDawn.fbm.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/Candidates/HouseOfRenewal/HouseOfRenewal.fbm.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/Candidates/SanctuaryOfBeasts/SanctuaryOfBeasts.fbm.meta"
+  ],
+  "changed_after_build": [
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/FloraSprites.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/IvoryStone.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/Limestone.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/MeadowGrass.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/MillProps.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/River/DeepCurrent.png.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/River/FoamMask.png.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/River/PebbleShallows.png.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/River/RippleMask.png.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/ShallowWater.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/TerracottaRoof.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/TreeSprites.jpg.meta",
+    "client/Assets/ThronesOfMyth/Resources/Art/TimberRoad/WornRoad.jpg.meta"
+  ]
+}
