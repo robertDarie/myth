@@ -1,3 +1,7 @@
+## World V2 phase 0 — architecture audit (2026-12-12)
+
+Documentation only. No gameplay, renderer, balance, or asset-generation change. Owner visual approval remains withheld. The audit recommends a hybrid chunked terrain plus illustrated props (option D), isolated behind a future `--thrones-world-v2` flag, with the current Built-in pipeline left in place. The 1024² ground atlas is treated as a density ceiling, and the painted bridge is not treated as a legal crossing until a server polyline enters its deck. Documents: `docs/world-v2/`. Baseline evidence: `3739bc00e656626c97ffe893b67fde1d8e167782`. No Meshy. No production deploy.
+
 ## Independent Timber Road visual review published (2026-12-12)
 
 Evidence only. No gameplay, balance, or visual-repair change. ChatGPT-ready stills, 31 asset pairs, Valley reference, technical notes, importer discrepancy, and the 17.4 MB H.264 review clip are under `docs/qa/evidence/timber-road-world/independent-visual-review/`. Recorded verdict remains NEEDS FIXES. Bridge-deck crossing stays UNVERIFIED. Diagnostic fog-off frames are labeled separately from normal HUD gameplay. No Meshy. No production deploy.
