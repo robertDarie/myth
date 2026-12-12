@@ -29,6 +29,11 @@ namespace ThronesOfMyth
         private void Awake()
         {
             gameObject.AddComponent<BattlefieldAudio>(); gameObject.AddComponent<BattlefieldFeedback>();
+            if (WorldV2Presentation.Enabled)
+            {
+                Debug.Log("WorldV2 presentation active; legacy kingdom environment was not built.");
+                return;
+            }
             BuildKingdomEnvironment();
         }
         private Piece Create(string id, string kind, float x, float z, Color color)
@@ -162,6 +167,7 @@ namespace ThronesOfMyth
                 pieces[place.id].icon = "city";
             }
             ObserveCompletedBattles(world,ownId);
+            if (WorldV2Presentation.Enabled) WorldV2Host.Present(world, ownId);
             var removed = new List<string>();
             foreach (var pair in pieces) if (!seen.Contains(pair.Key))
             {
@@ -175,8 +181,11 @@ namespace ThronesOfMyth
                 Destroy(pair.Value.root);removed.Add(pair.Key);
             }
             foreach (var id in removed) pieces.Remove(id);synchronizedAt=Time.unscaledTime;
-            DrawSupply(world, allianceId);
-            DrawPassTopology(world);
+            if (!WorldV2Presentation.Enabled)
+            {
+                DrawSupply(world, allianceId);
+                DrawPassTopology(world);
+            }
         }
         private void Update()
         {

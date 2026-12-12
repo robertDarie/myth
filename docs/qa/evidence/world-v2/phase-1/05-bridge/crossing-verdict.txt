@@ -1,0 +1,8 @@
+enteredShot True
+exitedShot True
+recalled True
+crossedBothEnds True
+woodBefore 49608
+woodAfter 49694
+clipSeconds 13.4
+No client redirect. Positions are server army.x/z.

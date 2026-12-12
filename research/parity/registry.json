@@ -81,6 +81,14 @@
     {
       "kind": "bug-fix",
       "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.Interface.cs"
+      ],
+      "reason": "2026-12-12 World V2 valley presentation opt-in (--thrones-world-v2, default off). Skips the legacy kingdom atlas, province ridges and supply rings while that flag is set, and adds an F9 HUD hide for QA captures. Server mechanics, routes, schemas, costs and Mana/Aether identities are unchanged. Scope: docs/world-v2/."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
         "client/Assets/ThronesOfMyth/Scripts/CaptainPresentation.cs",
         "client/Assets/ThronesOfMyth/Scripts/CityDiorama.cs",
         "client/Assets/ThronesOfMyth/Scripts/MythHudIcons.cs",

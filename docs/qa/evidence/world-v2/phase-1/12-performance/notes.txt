@@ -1,0 +1,15 @@
+GTX 1080, Direct3D 12, windowed 1600x900, QualitySettings.vSyncCount = 1.
+
+Idle valley, before the march (frame-sample.json):
+median 6.94 ms, p95 7.09 ms, 433 samples.
+That is faster than a 16.7 ms vsync step. The player had already reported that vsync was not limiting until the window was moved. The 6.94 ms figure is the measured frame time, not a 60 Hz claim.
+
+After the march (after-march.json), the same counter includes screenshot stalls:
+median 7.02 ms, p95 39.96 ms, 941 samples.
+
+Valley object count: 213 renderers. Engine draw-call totals are not exposed on this player.
+Ground texture: 50,331,650 bytes (4096 RGB24).
+Profiler allocated memory: about 199 MB. Managed heap: about 11 MB.
+Loading: 27.71 s, of which the 4096 ground bake was 24.5 s.
+
+No separate legacy frame-time sample was recorded. The legacy launch is the still in 02-legacy-comparison/legacy-normal-1600x900.png.

@@ -245,6 +245,11 @@ namespace ThronesOfMyth
             }
             if (map != null) map.reducedMotion = reducedMotion;
             if(cameraControl!=null)cameraControl.reducedMotion=reducedMotion;
+            if (WorldV2Presentation.Enabled && WorldV2Presentation.HudHidden && !LoadingActive && !string.IsNullOrEmpty(token))
+            {
+                GUI.color = colorBefore; GUI.matrix = matrixBefore; GUI.skin = skinBefore;
+                return;
+            }
             if (!LoadingActive && world != null && interfacePage == InterfacePage.World && !cityExperience.BlocksWorld) { DrawMarchRoute(); map.labelScale = InterfaceScale; if (labelsEnabled) map.DrawLabels(Camera.main,theme); }
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(InterfaceScale, InterfaceScale, 1));
             GUI.color = Color.white;

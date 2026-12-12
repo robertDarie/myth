@@ -1,0 +1,16 @@
+{
+  "medianMs": 7.02,
+  "p95Ms": 39.96,
+  "samples": 941,
+  "gpu": "NVIDIA GeForce GTX 1080",
+  "api": "Direct3D 12 [level 12.1]",
+  "vSync": 1,
+  "valleyRenderers": 213,
+  "groundTextureBytes": 50331650,
+  "managedBytes": 11239424,
+  "profilerAllocatedBytes": 199427417,
+  "loadingSeconds": 27.71,
+  "resolution": "1600x900",
+  "afterMarch": true,
+  "drawCallNote": "Valley renderer count is the World V2 object count. Engine draw-call totals are not exposed on this player."
+}

@@ -1,0 +1,17 @@
+Ortho size 14 sees 28 world units of height.
+
+1600x900: 900/28 = 32.1 screen pixels per world unit.
+1920x1080: 1080/28 = 38.6 screen pixels per world unit.
+
+Chunk is 64 world units.
+2048 chart: 32.0 texels per unit. About 1.0 texel per screen pixel at 1600x900, and 0.83 at 1920x1080.
+4096 chart: 64.0 texels per unit. About 2.0 texels per screen pixel at 1600x900, and 1.66 at 1920x1080.
+
+Default player bake is 4096. Comparison stills use --thrones-world-v2-ground 2048:
+ground-2048-1600x900.png
+ground-2048-near-1600x900.png
+
+The 4096 view of the same bridge is 10-near-normal-far/G-near-1600x900.png.
+The paint is a temporary procedural chart, so 2048 and 4096 look similar. The density numbers are the resolution result. They are not a claim that the paint is final artwork.
+
+4096 bake on this GTX 1080: 24501 ms in the final capture (loadingSeconds 27.71 includes join and that bake).

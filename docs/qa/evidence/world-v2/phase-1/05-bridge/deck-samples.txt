@@ -1,0 +1,18 @@
+Final capture. Positions are server army.x/z. Segments interpolate only between consecutive server samples on the straight march, and only when the gap is under 6 units.
+
+home 130.361 116.383
+wood frontier-112-112-wood 107 115
+length 23.401
+center 119.147 115.719
+half 2.7 1.15
+corners 121.775,117.027  121.911,114.731  116.384,116.708  116.520,114.412
+
+East end, then the deck, then the west exit:
+army 121.034 115.831 inside True along -1.89
+army 120.168 115.780 inside True along -1.022
+army 118.873 115.703 inside True along 0.275
+army 117.573 115.626 inside True along 1.577
+segment covered along -2.326 to 2.332
+army 116.712 115.575 inside False along 2.44 crossedEnds True
+
+Return traversal is in the same log. crossing-verdict.txt: entered, exited, recalled, crossedBothEnds, wood 49608 -> 49694.

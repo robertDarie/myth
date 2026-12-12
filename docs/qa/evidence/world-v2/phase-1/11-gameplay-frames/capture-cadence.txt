@@ -1,0 +1,13 @@
+frames 351
+elapsed 12.29 s
+actualFps 28.57
+lateFrames 349 against a 30 Hz schedule
+playback framerate of valley-journey.mp4: 28.57
+source: one JPG per captured frame, then one H.264 encode
+frames were not duplicated to invent 30 fps
+
+Representative stills copied from that sequence:
+journey-00020.jpg journey-00080.jpg journey-00140.jpg
+journey-00200.jpg journey-00260.jpg journey-00320.jpg
+
+The raw JPG sequence is not in git. It was encoded once and removed from this folder.

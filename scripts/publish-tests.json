@@ -986,6 +986,15 @@
       ]
     },
     {
+      "name": "World V2 review-save crossing is a straight deck, not a corner",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_world_v2_route.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",
