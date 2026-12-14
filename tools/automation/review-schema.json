@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "summary", "defects", "imagesIngested", "acceptanceRecommendation"],
+  "properties": {
+    "verdict": { "type": "string", "enum": ["accept", "needs_fixes"] },
+    "summary": { "type": "string" },
+    "defects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "detail"],
+        "properties": {
+          "category": { "type": "string" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "imagesIngested": { "type": "array", "items": { "type": "string" } },
+    "acceptanceRecommendation": { "type": "string", "enum": ["recommend", "withhold"] }
+  }
+}

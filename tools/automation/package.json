@@ -1,0 +1,10 @@
+{
+  "name": "myth-automation-hub",
+  "private": true,
+  "type": "module",
+  "description": "Local orchestrator for Thrones of Myth. It is not part of the game server.",
+  "scripts": {
+    "start": "node --experimental-strip-types src/main.ts",
+    "check": "node --experimental-strip-types --test src/self-check.test.ts"
+  }
+}

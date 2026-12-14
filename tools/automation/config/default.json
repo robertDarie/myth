@@ -1,0 +1,16 @@
+{
+  "host": "127.0.0.1",
+  "port": 18770,
+  "maxAttempts": 3,
+  "runtimeBudgetSeconds": 1200,
+  "overnight": {
+    "enabled": false,
+    "startTime": "23:00",
+    "stopTime": "07:00",
+    "maxDurationMinutes": 240,
+    "maxRetries": 3,
+    "taskSelection": "authorized-ready",
+    "workingDirectories": [],
+    "publication": "none"
+  }
+}

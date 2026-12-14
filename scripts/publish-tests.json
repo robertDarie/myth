@@ -995,6 +995,15 @@
       ]
     },
     {
+      "name": "Myth automation hub keeps queue state local and does not fake a missing Cursor agent",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tools/automation/src/self-check.test.ts"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

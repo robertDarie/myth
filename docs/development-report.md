@@ -1,3 +1,7 @@
+## Myth automation hub — local orchestrator (2026-12-14)
+
+Infrastructure only. No gameplay, balance, schema, or visual-repair change. The hub in `tools/automation/` queues tasks and serves `http://127.0.0.1:18770/`. Codex CLI 0.167.0-alpha.3.2 is logged in with ChatGPT. A disposable review reached Codex and received a usage limit for 7:34 AM; the task stayed `WAITING_FOR_QUOTA` and no credits were purchased. Cursor Agent CLI is not installed, so that adapter stays UNAVAILABLE. Overnight mode stays off. Check: `node --experimental-strip-types --test tools/automation/src/self-check.test.ts`. Evidence: `docs/qa/evidence/automation-hub/`.
+
 ## World V2 phase 1B — road facing and material slots (2026-12-12)
 
 Opt-in presentation only. `--thrones-world-v2` stays off. The road triangle order `(row, next row, row+1)` faced down because `perp` is `(-dir.y, dir.x)`, so backface culling removed the ribbon. The corrected order faces up on all 336 triangles. The previous order on those same vertices faced up on 0%. `Cull Back` stays on. The river mesh was not rewound. Shoulder alpha blends only the outer band. A Unity import probe checked 27 catalog slots and deleted the diagnostic textures before the player build. The review-save march still crossed both deck ends and returned. Wood went from 49608 to 49694. No server rule change. Evidence: `docs/qa/evidence/world-v2/phase-1b/`. Material contract: `docs/world-v2/10-MATERIAL-INTEGRATION.md`. Temporary tiles are not final art. Visual approval remains pending.

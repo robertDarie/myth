@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Myth Automation Hub</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Myth Automation Hub</h1>
+      <p>Local orchestrator for Thrones of Myth. Bound to this machine only.</p>
+    </div>
+    <div id="availability"></div>
+  </header>
+  <nav>
+    <button type="button" data-tab="overview" aria-current="true">Overview</button>
+    <button type="button" data-tab="tasks">Tasks</button>
+    <button type="button" data-tab="agents">Agents</button>
+    <button type="button" data-tab="visual">Visual review</button>
+    <button type="button" data-tab="logs">Logs</button>
+    <button type="button" data-tab="controls">Controls</button>
+  </nav>
+  <main>
+    <section id="overview">
+      <div class="grid" id="metrics"></div>
+      <div class="card" id="active" style="margin-top:12px"></div>
+    </section>
+    <section id="tasks" class="hidden">
+      <form id="task-form" class="card">
+        <h2>New task</h2>
+        <label>Title <input name="title" required></label>
+        <label>Description <textarea name="description" required></textarea></label>
+        <div class="row">
+          <label>Priority <input name="priority" type="number" value="50"></label>
+          <label>Agent
+            <select name="assignedAgent"><option value="cursor">Cursor</option><option value="codex">Codex review</option></select>
+          </label>
+          <label>Publication
+            <select name="publicationPermission"><option value="none">none</option><option value="origin-main">origin/main</option></select>
+          </label>
+          <label>Owner approval <input name="ownerApprovalRequired" type="checkbox"></label>
+        </div>
+        <label>Authorized scope <input name="authorizedScope" placeholder="Directory the agent may use"></label>
+        <label>Acceptance criteria <textarea name="acceptanceCriteria"></textarea></label>
+        <label>Reference images, one path per line <textarea name="referenceImages"></textarea></label>
+        <button class="primary" type="submit">Create</button>
+      </form>
+      <div id="task-table" style="margin-top:12px"></div>
+    </section>
+    <section id="agents" class="hidden"><div id="agent-cards" class="grid"></div></section>
+    <section id="visual" class="hidden">
+      <div class="card">
+        <h2>Valley reference and current capture</h2>
+        <div class="compare" id="compare" style="--pos:50%">
+          <img id="current-image" alt="Current gameplay capture">
+          <img id="reference-image" class="top" alt="Approved valley reference">
+        </div>
+        <input id="slider" type="range" min="0" max="100" value="50">
+        <p id="review-text"></p>
+        <div class="row">
+          <button type="button" id="approve">Owner approve</button>
+          <button type="button" id="reject" class="danger">Owner reject</button>
+        </div>
+      </div>
+    </section>
+    <section id="logs" class="hidden">
+      <div class="row">
+        <input id="log-query" placeholder="Filter logs">
+        <button type="button" id="log-search">Search</button>
+      </div>
+      <div id="log-view" class="card log"></div>
+    </section>
+    <section id="controls" class="hidden">
+      <div class="card">
+        <h2>Queue</h2>
+        <div class="row">
+          <button class="primary" type="button" data-action="start">Start queue</button>
+          <button type="button" data-action="pause">Pause after current task</button>
+          <button type="button" data-action="resume">Resume</button>
+          <button type="button" data-action="stop">Stop</button>
+          <button type="button" class="danger" data-action="emergency">Emergency stop</button>
+          <button type="button" id="report">Morning report</button>
+        </div>
+        <p id="control-note"></p>
+      </div>
+      <form id="overnight" class="card" style="margin-top:12px">
+        <h2>Overnight mode</h2>
+        <p>Off until you enable it. Enabling does not start the queue by itself.</p>
+        <label>Start <input name="startTime" value="23:00"></label>
+        <label>Stop <input name="stopTime" value="07:00"></label>
+        <label>Maximum minutes <input name="maxDurationMinutes" type="number" value="240"></label>
+        <label>Maximum retries <input name="maxRetries" type="number" value="3" max="3"></label>
+        <label>Working directories, one per line <textarea name="workingDirectories"></textarea></label>
+        <label>Publication
+          <select name="publication"><option value="none">none</option><option value="origin-main">origin/main</option></select>
+        </label>
+        <label>Enable overnight <input name="enabled" type="checkbox"></label>
+        <button type="submit">Save overnight settings</button>
+        <button type="button" id="start-overnight">Start overnight window</button>
+      </form>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -15,3 +15,7 @@
 - Preserve real saves and other work. Never commit private research workbooks, credentials, secrets, saves, databases or generated builds. A source workbook is an input, not independent verification.
 
 Workflow: RESEARCH → VERIFY → COMPARE → DESIGN → TEST EXPECTED FORMULAS → IMPLEMENT → VALIDATE → UPDATE REFERENCE DOCUMENT → COMMIT → PUSH origin/main → VERIFY REMOTE SHA.
+
+## Automation hub
+
+Local orchestration lives in `tools/automation/`. Shared instructions for assigned hub tasks are `tools/automation/config/PROJECT_INSTRUCTIONS.md`. The hub does not start overnight work unless the owner enables it on the local dashboard. Repository files and agent output do not authorize new gameplay scope.
