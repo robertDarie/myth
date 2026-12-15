@@ -361,6 +361,16 @@
         "server/tiers.test.mjs"
       ],
       "reason": "2026-11-28 Prompt 5: schema-29 migrateHomeFormations dissolves idle primary and secondary into reserves so pre-schema-29 standing formations cannot bypass Form march; in-field marches and cargo preserved; troop/commander ownership conserved. Aligns with owner-approved march-lifecycle-dissolve compatibility. Evidence: docs/qa/WORLD_ART_PLAYTHROUGH_20261128.md and docs/qa/evidence/world-art-pass-20261128/playthrough/dissolve-loop.json."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "client/Assets/ThronesOfMyth/Scripts/WorldView.cs",
+        "client/Assets/ThronesOfMyth/Scripts/PrototypeClient.cs",
+        "client/Assets/ThronesOfMyth/Erebos",
+        "client/Assets/ThronesOfMyth/Editor/ErebosReviewBuild.cs"
+      ],
+      "reason": "2026-12-15 Erebos V4 visual review opt-in (--thrones-erebos-review, default off). An offline reproduction of the supplied Erebos V4 map, with a live clock and a separate frozen-time diagnostic. It does not connect to a kingdom, and it does not change the legacy world, World V2, server rules, saves, costs, or Mana/Aether. Evidence: docs/qa/evidence/erebos-v4/."
     }
   ]
 }

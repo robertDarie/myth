@@ -1,0 +1,5 @@
+profile without screenshots
+idle n=709 median=5.079 p95=5.939 p99=6.37 worst=7.093
+scroll n=561 median=6.504 p95=7.992 p99=8.551 worst=9.379
+zoom n=607 median=5.819 p95=7.597 p99=8.866 worst=9.468
+combat n=406 median=13.74 p95=15.788 p99=16.372 worst=17.591

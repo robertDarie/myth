@@ -1,0 +1,14 @@
+Placement stills are HUD-off on both sides. Mean absolute channel error, 1440x888, no resize.
+
+grove mean-abs 0.37 browser grove-world.png unity grove-world-1440x888.png
+fields mean-abs 0.43 browser fields-world.png unity fields-world-1440x888.png
+full mean-abs 0.59 browser full-world.png unity full-world-1440x888.png
+
+The browser JPEG stills include the browser HUD and JPEG compression. The Unity world stills for Shadowlands and the central region are HUD-off. Those pairs are visual comparisons, not placement scores.
+
+grove-hud mean-abs 5.69 browser grove.jpg unity grove-hud-1440x888.png
+shadowlands mean-abs 7.29 browser dark.jpg unity dark-world-1440x888.png
+central mean-abs 7.69 browser core.jpg unity core-world-1440x888.png
+full-hud mean-abs 8.10 browser full.jpg unity full-hud-1440x888.png
+
+1920x1080 Unity frames are native framebuffers. The camera center and zoom match the 1440 presets. The orthographic height stays the 888-pixel logical view, so the extra pixels show more of the map.

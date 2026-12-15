@@ -1004,6 +1004,15 @@
       ]
     },
     {
+      "name": "Erebos V4 review stays opt-in, offline, and out of the authoritative map",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_erebos_review.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

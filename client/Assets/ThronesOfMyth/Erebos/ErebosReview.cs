@@ -1,0 +1,1225 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEngine;
+
+namespace ThronesOfMyth
+{
+    /// <summary>
+    /// Opt-in offline reproduction of the Erebos V4 world map.
+    /// Launch with --thrones-erebos-review. Nothing is sent to a kingdom server.
+    /// </summary>
+    public sealed class ErebosReview : MonoBehaviour
+    {
+        public static readonly bool Enabled = Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-erebos-review") >= 0;
+        const float MapW = 3600f, MapH = 2220f, ViewW = 1440f, ViewH = 888f;
+        static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-US");
+
+        public sealed class Node
+        {
+            public int id, level, zone;
+            public string type = "", name = "", art = "";
+            public float x, y, a, size, radius, spriteHeight, until;
+            public bool done;
+            public int item = -1, drawOrder;
+            public SpriteRenderer plate;
+        }
+
+        struct Tree { public float x, y, height; public int cell, flip, bed; }
+        struct Cell { public int x, y, width, height; }
+        struct Cam { public string name; public float cx, cy, zoom; }
+
+        Camera cam;
+        Transform root;
+        Material ink;
+        Sprite glowSprite;
+        Texture2D vignette, circle, white;
+        readonly List<Node> nodes = new List<Node>();
+        readonly List<Cam> cameras = new List<Cam>();
+        readonly Dictionary<string, Texture2D> art = new Dictionary<string, Texture2D>();
+        readonly List<Texture2D> kept = new List<Texture2D>();
+        Node selected, altar;
+        readonly ErebosLive live = new ErebosLive();
+        readonly ErebosMotion motion = new ErebosMotion();
+        float cx = 1800f, cy = 1110f, zoom = 0.4f;
+        Texture2D roundTex;
+        Font titleFont, bodyFont;
+        bool paused;
+        bool interfaceHidden, scripted, measuring, dragging, dragMoved;
+        float dragSx, dragSy, dragCx, dragCy;
+        Vector3 focus;
+        bool focusActive;
+        Mesh selectionMesh;
+        MeshRenderer selectionRenderer;
+        readonly List<float> frameMs = new List<float>(1024);
+        string kit, output, selectionNote = "not exercised";
+        int spriteCount, meshCount;
+        readonly List<string> warnings = new List<string>();
+
+        public static void Boot()
+        {
+            if (FindAnyObjectByType<ErebosReview>() != null) return;
+            new GameObject("Erebos review").AddComponent<ErebosReview>();
+        }
+
+        void Start()
+        {
+            kit = Arg("--thrones-erebos-kit") ?? Path.Combine(Repo(), "work", "Erebos-V4", "Erebos-V4");
+            output = Arg("--thrones-erebos-out") ?? Path.Combine(Repo(), "docs", "qa", "evidence", "erebos-v4", "player");
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            foreach (var light in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)) light.enabled = false;
+            RenderSettings.fog = false;
+            cam = Camera.main != null ? Camera.main : new GameObject("Erebos camera").AddComponent<Camera>();
+            foreach (var other in FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (other != cam) other.enabled = false;
+            cam.enabled = true;
+            cam.orthographic = true;
+            cam.allowHDR = false;
+            cam.allowMSAA = false;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = ErebosFrame.Hex("#040813");
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 40f;
+            cam.transform.rotation = Quaternion.identity;
+            foreach (var renderer in FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                renderer.enabled = false;
+            if (!File.Exists(Path.Combine(kit, "art", "land.jpg")))
+            {
+                Debug.LogError("Erebos review blocked. The kit is not at " + kit);
+                return;
+            }
+            BuildWorld();
+            ApplyCamera();
+            Debug.Log("Erebos review built offline. Sprites " + spriteCount + " meshes " + meshCount + ". Coordinates were not sent to a kingdom.");
+            var args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args, "--thrones-erebos-evidence") >= 0) StartCoroutine(Evidence());
+            else if (Array.IndexOf(args, "--thrones-erebos-capture") >= 0) StartCoroutine(Capture());
+            else if (Array.IndexOf(args, "--thrones-erebos-freeze") >= 0) live.Frozen = true;
+        }
+
+        void BuildWorld()
+        {
+            root = new GameObject("Erebos world").transform;
+            white = Solid(Color.white);
+            var shader = Shader.Find("Sprites/Default");
+            ink = new Material(shader) { mainTexture = white, color = Color.white };
+            glowSprite = Sprite.Create(GlowTex(), new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 128f, 0, SpriteMeshType.FullRect);
+            circle = CircleTex();
+            vignette = VignetteTex();
+            LoadArt();
+            roundTex = MakeRound();
+            titleFont = Font.CreateDynamicFontFromOSFont(new[] { "Georgia", "Times New Roman", "Arial" }, 48);
+            bodyFont = Font.CreateDynamicFontFromOSFont(new[] { "Arial", "Segoe UI" }, 32);
+            PlaceGround();
+            PlaceForest();
+            PlaceNodes();
+            motion.Install(root, ink, glowSprite);
+            var sel = new GameObject("selection");
+            sel.transform.SetParent(root, false);
+            selectionRenderer = sel.AddComponent<MeshRenderer>();
+            selectionRenderer.sharedMaterial = ink;
+            selectionRenderer.sortingOrder = 7900;
+            sel.AddComponent<MeshFilter>();
+            PrepareSelection(null);
+            foreach (var camPreset in ReadObjects(Path.Combine(kit, "layout", "cameras.json")))
+                cameras.Add(new Cam { name = Str(camPreset, "name"), cx = Num(camPreset, "cx"), cy = Num(camPreset, "cy"), zoom = Num(camPreset, "zoom") });
+        }
+
+        void LoadArt()
+        {
+            foreach (var name in new[] { "mount", "ruin", "base", "tower", "city", "camp", "fort", "keep", "temple", "altar", "gate", "greek", "mill", "bridge", "farm", "quarry", "mine", "trees", "mini" })
+            {
+                string path = Path.Combine(kit, "art", name + (name == "mini" ? ".jpg" : ".png"));
+                if (File.Exists(path)) art[name] = LoadTex(path);
+            }
+        }
+
+        void PlaceGround()
+        {
+            var tex = LoadTex(Path.Combine(kit, "art", "land.jpg"));
+            if (tex.width != 3600 || tex.height != 2220) warnings.Add("land.jpg is " + tex.width + "x" + tex.height + "; placed at 3600x2220.");
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0f, 1f), tex.height / MapH, 0, SpriteMeshType.FullRect);
+            var go = SpriteObject("land", sprite, 0);
+            go.transform.position = Vector3.zero;
+            float naturalW = tex.width / (tex.height / MapH);
+            go.transform.localScale = new Vector3(MapW / naturalW, 1f, 1f);
+        }
+
+        void PlaceForest()
+        {
+            var cells = new Dictionary<int, Cell>();
+            foreach (var block in ReadObjects(Path.Combine(kit, "layout", "atlas.json")))
+                cells[(int)Num(block, "cell")] = new Cell { x = (int)Num(block, "x"), y = (int)Num(block, "y"), width = (int)Num(block, "width"), height = (int)Num(block, "height") };
+            var trees = new List<Tree>();
+            foreach (var block in ReadObjects(Path.Combine(kit, "layout", "trees.json")))
+                trees.Add(new Tree { x = Num(block, "x"), y = Num(block, "y"), height = Num(block, "height"), cell = (int)Num(block, "cell"), flip = (int)Num(block, "flip"), bed = (int)Num(block, "bed") });
+            var sheet = art["trees"];
+            var beds = new Dictionary<int, Sprite>();
+            for (int i = 0; i < trees.Count; i++)
+            {
+                Tree tree = trees[i];
+                Cell cell = cells[tree.cell];
+                float bedW = tree.height * (tree.cell == 4 || tree.cell == 5 ? 0.77f : 1.04f);
+                float bedH = bedW * 70f / 180f;
+                if (!beds.TryGetValue(tree.bed, out var bedSprite))
+                {
+                    string bedPath = Path.Combine(kit, "composites", "beds", tree.bed + ".png");
+                    if (!File.Exists(bedPath)) { warnings.Add("missing bed " + tree.bed); continue; }
+                    var bedTex = LoadTex(bedPath);
+                    bedSprite = Sprite.Create(bedTex, new Rect(0, 0, bedTex.width, bedTex.height), new Vector2(0f, 1f), bedTex.height, 0, SpriteMeshType.FullRect);
+                    beds[tree.bed] = bedSprite;
+                }
+                var bedGo = SpriteObject("bed", bedSprite, 10 + i * 2);
+                bedGo.transform.position = new Vector3(tree.x - bedW / 2f, -(tree.y - bedW * 0.208f), 0f);
+                float unitW = bedSprite.rect.width / bedSprite.rect.height;
+                bedGo.transform.localScale = new Vector3(bedW / unitW, bedH, 1f);
+                var rect = new Rect(cell.x, sheet.height - cell.y - cell.height, cell.width, cell.height);
+                float ppu = cell.height / tree.height;
+                var sprite = Sprite.Create(sheet, rect, new Vector2(0.5f, 0f), ppu, 0, SpriteMeshType.FullRect);
+                var go = SpriteObject("tree", sprite, 11 + i * 2);
+                go.transform.position = new Vector3(tree.x, -(tree.y + tree.height * 0.016f), 0f);
+                go.GetComponent<SpriteRenderer>().flipX = tree.flip < 0;
+            }
+        }
+
+        void PlaceNodes()
+        {
+            foreach (var block in ReadObjects(Path.Combine(kit, "layout", "entities.json")))
+            {
+                var node = new Node
+                {
+                    id = (int)Num(block, "id"), type = Str(block, "type"), name = Str(block, "name"), art = Str(block, "art"),
+                    x = Num(block, "x"), y = Num(block, "y"), a = Num(block, "a"), size = Num(block, "size"), radius = Num(block, "r"),
+                    level = (int)Num(block, "level"), zone = (int)Num(block, "zone"),
+                    item = Str(block, "art") == "farm" ? 1 : Str(block, "art") == "quarry" ? 2 : Str(block, "art") == "mine" ? 3 : Str(block, "art") == "mill" ? 0 : -1
+                };
+                nodes.Add(node);
+                if (altar == null && node.type == "altar") altar = node;
+            }
+            live.Bind(nodes);
+            nodes.Sort((a, b) => a.y.CompareTo(b.y));
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                Node node = nodes[i];
+                node.drawOrder = i;
+                int order = 8000 + i * 6;
+                if (node.type == "enemy") continue;
+                if (node.type == "res")
+                {
+                    string site = Path.Combine(kit, "composites", "sites", node.id + ".png");
+                    if (File.Exists(site))
+                    {
+                        float k = node.size / 72f;
+                        node.plate = PlaceImage(LoadTex(site), node.x - 90f * k, node.y - 107f * k, 180f * k, 142.5f * k, order + 1);
+                    }
+                    else warnings.Add("missing site " + node.id);
+                    continue;
+                }
+                if (node.type == "bridge")
+                {
+                    PlaceBridge(node, order + 1);
+                    continue;
+                }
+                if (!art.TryGetValue(node.art, out var tex)) { warnings.Add("missing art " + node.art); continue; }
+                node.spriteHeight = node.size * tex.height / tex.width;
+                node.plate = PlaceStamp(tex, node.x, node.y, node.size, order + 1);
+            }
+        }
+
+        void PlaceBridge(Node node, int order)
+        {
+            if (!art.TryGetValue("bridge", out var tex)) return;
+            float angle = Mathf.Atan2(0.62f * Mathf.Sin(node.a), Mathf.Cos(node.a));
+            if (Mathf.Cos(node.a) < 0f) angle += Mathf.PI;
+            var pivot = new GameObject("bridge " + node.name);
+            pivot.transform.SetParent(root, false);
+            pivot.transform.position = new Vector3(node.x, -node.y, 0f);
+            pivot.transform.rotation = Quaternion.Euler(0f, 0f, -angle * Mathf.Rad2Deg);
+            pivot.transform.localScale = new Vector3(1f, 0.89f, 1f);
+            float height = node.size * tex.height / tex.width;
+            float ppu = tex.height / height;
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0f), ppu, 0, SpriteMeshType.FullRect);
+            var go = SpriteObject("bridge plate", sprite, order);
+            go.transform.SetParent(pivot.transform, false);
+            go.transform.localPosition = new Vector3(0f, -35f, 0f);
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+        }
+
+        void PlaceFog()
+        {
+            for (int j = 0; j < 73; j++)
+            {
+                float x = Mathf.Repeat(j * 741f + ErebosFrame.Clock * 7f, 3800f) - 100f;
+                float y = (j * 1151f) % MapH;
+                var go = Glow(x, y, 175f, ErebosFrame.Hex("#aac1cc"), 0.11f, 22000);
+                go.transform.localScale = new Vector3(350f, 350f * 0.27f, 1f);
+            }
+        }
+
+        SpriteRenderer PlaceStamp(Texture2D tex, float x, float y, float width, int order)
+        {
+            float height = width * tex.height / tex.width;
+            float ppu = tex.height / height;
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0f), ppu, 0, SpriteMeshType.FullRect);
+            var go = SpriteObject(tex.name, sprite, order);
+            go.transform.position = new Vector3(x, -y, 0f);
+            return go.GetComponent<SpriteRenderer>();
+        }
+
+        SpriteRenderer PlaceImage(Texture2D tex, float left, float top, float width, float height, int order)
+        {
+            float ppu = tex.height / height;
+            var sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0f, 1f), ppu, 0, SpriteMeshType.FullRect);
+            var go = SpriteObject(tex.name, sprite, order);
+            go.transform.position = new Vector3(left, -top, 0f);
+            float naturalW = tex.width / ppu;
+            go.transform.localScale = new Vector3(width / naturalW, 1f, 1f);
+            return go.GetComponent<SpriteRenderer>();
+        }
+
+        ErebosFrame.Sheet ErebosFrameRiver()
+        {
+            var sheet = new ErebosFrame.Sheet();
+            ErebosFrame.RiverGlints(sheet);
+            return sheet;
+        }
+
+        ErebosFrame.Sheet ErebosFrameBirds()
+        {
+            var sheet = new ErebosFrame.Sheet();
+            ErebosFrame.Birds(sheet);
+            return sheet;
+        }
+
+        void Emit(ErebosFrame.Sheet sheet, int order, string name)
+        {
+            if (sheet.Vertices == 0) return;
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = sheet.ToMesh();
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = ink;
+            renderer.sortingOrder = order;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            meshCount++;
+        }
+
+        GameObject SpriteObject(string name, Sprite sprite, int order)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingOrder = order;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            spriteCount++;
+            return go;
+        }
+
+        GameObject Glow(float x, float y, float radius, Color color, float alpha, int order)
+        {
+            var go = SpriteObject("glow", glowSprite, order);
+            go.transform.position = new Vector3(x, -y, 0f);
+            go.transform.localScale = Vector3.one * (radius * 2f);
+            go.GetComponent<SpriteRenderer>().color = new Color(color.r, color.g, color.b, alpha);
+            return go;
+        }
+
+        void Update()
+        {
+            if (measuring && frameMs.Count < 8000) frameMs.Add(Time.unscaledDeltaTime * 1000f);
+            if (!scripted) HandleInput();
+            if (!live.Frozen) live.Tick(Time.unscaledDeltaTime, ref cx, ref cy, ref zoom);
+            if (motion != null && root != null) motion.Present(live, nodes, selected, cx, cy, zoom);
+            if (focusActive && !scripted)
+            {
+                float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 6f);
+                cx = Mathf.Lerp(cx, focus.x, k);
+                cy = Mathf.Lerp(cy, focus.y, k);
+                zoom = Mathf.Lerp(zoom, focus.z, k);
+                if (Mathf.Abs(cx - focus.x) < 0.4f && Mathf.Abs(zoom - focus.z) < 0.008f) focusActive = false;
+            }
+            if (cam != null) ApplyCamera();
+            RefreshSelection();
+        }
+
+        void HandleInput()
+        {
+            if (Input.GetKeyDown(KeyCode.V) || Input.GetKeyDown(KeyCode.F9)) interfaceHidden = !interfaceHidden;
+            if (Input.GetKeyDown(KeyCode.M)) Look(MapW / 2f, MapH / 2f, 0.4f);
+            if (Input.GetKeyDown(KeyCode.H)) Look(892f, 1590f, 1.08f);
+            if (Input.GetKeyDown(KeyCode.Alpha1)) LookNamed("grove");
+            if (Input.GetKeyDown(KeyCode.Alpha2)) LookNamed("fields");
+            if (Input.GetKeyDown(KeyCode.Alpha3)) LookNamed("full");
+            if (Input.GetKeyDown(KeyCode.Escape)) { selected = null; interfaceHidden = false; }
+            if (Input.GetKeyDown(KeyCode.Space)) { paused = !paused; live.Paused = paused; }
+            if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus)) ZoomBy(1.25f, ViewW / 2f, ViewH / 2f);
+            if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus)) ZoomBy(0.8f, ViewW / 2f, ViewH / 2f);
+            float dx = (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow) ? 1f : 0f);
+            float dy = (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) ? 1f : 0f) - (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow) ? 1f : 0f);
+            if (dx != 0f || dy != 0f) { focusActive = false; cx += dx * Time.unscaledDeltaTime * 510f / zoom; cy += dy * Time.unscaledDeltaTime * 510f / zoom; }
+            Vector2 pointer = Pointer();
+            if (Input.GetMouseButtonDown(0)) { dragging = true; dragMoved = false; dragSx = pointer.x; dragSy = pointer.y; dragCx = cx; dragCy = cy; focusActive = false; }
+            if (dragging && Input.GetMouseButton(0))
+            {
+                float mx = pointer.x - dragSx, my = pointer.y - dragSy;
+                if (mx * mx + my * my > 16f) dragMoved = true;
+                if (dragMoved) { cx = dragCx - mx / zoom; cy = dragCy - my / zoom; }
+            }
+            if (Input.GetMouseButtonUp(0))
+            {
+                if (dragging && !dragMoved) Click(pointer.x, pointer.y);
+                dragging = false;
+            }
+            if (Input.GetMouseButtonDown(1)) selected = null;
+            float wheel = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(wheel) > 0.01f) ZoomBy(Mathf.Exp(-wheel * 0.22f), pointer.x, pointer.y);
+        }
+
+        void Click(float x, float y)
+        {
+            if (!interfaceHidden)
+            {
+                if (Hit(x, y, 1174, 21, 129, 44)) { Look(MapW / 2f, MapH / 2f, 0.4f); return; }
+                if (Hit(x, y, 1313, 21, 105, 44)) { Look(892f, 1590f, 1.08f); return; }
+                if (Hit(x, y, ViewW - 75f, ViewH - 187f, 52, 48)) { ZoomBy(1.34f, ViewW / 2f, ViewH / 2f); return; }
+                if (Hit(x, y, ViewW - 75f, ViewH - 132f, 52, 48)) { ZoomBy(0.75f, ViewW / 2f, ViewH / 2f); return; }
+                if (selected != null && Hit(x, y, 1016f, ViewH - 100f, 50f, 47f)) { selected = null; return; }
+                if (live.Current != null && live.Current.Phase != "back" && live.Current.Phase != "fight" && Hit(x, y, 862f, ViewH - 100f, 140f, 47f)) { live.Recall(); return; }
+                if (selected != null && Hit(x, y, 824f, ViewH - 100f, 176f, 47f))
+                {
+                    if (live.Current == null && !live.Conquered(selected)) live.Begin(selected);
+                    else Look(selected.x, selected.y - 30f, 2.1f);
+                    return;
+                }
+                if (Hit(x, y, 24, ViewH - 157f, 217, 134))
+                {
+                    Look((x - 24f) * MapW / 217f, (y - (ViewH - 157f)) * MapH / 134f, Mathf.Max(1f, zoom));
+                    selected = null;
+                    return;
+                }
+                for (int i = 0; i < 4; i++) if (Hit(x, y, 542f + i * 113f, 21, 110, 49)) { FocusResource(i); return; }
+            }
+            Pick(x, y);
+        }
+
+        static bool Hit(float x, float y, float rx, float ry, float rw, float rh) => x >= rx && x <= rx + rw && y >= ry && y <= ry + rh;
+
+        void Pick(float x, float y)
+        {
+            Node best = null;
+            float bestScore = 1f;
+            foreach (var node in nodes)
+            {
+                Vector2 s = ScreenOf(node.x, node.y);
+                float dist = Hypot(s.x - x, s.y - y - node.size * zoom * 0.3f);
+                if (zoom > 0.75f && node.type != "res" && node.type != "enemy" && Mathf.Abs(s.y + 11f - y) < 11f && Mathf.Abs(s.x - x) < node.name.Length * 4f)
+                    dist = Mathf.Min(7f, dist);
+                float score = dist / Mathf.Max(24f, node.size * zoom * 0.76f);
+                if (score < bestScore) { bestScore = score; best = node; }
+            }
+            selected = best;
+            if (selected != null) selectionNote = selected.id + " " + selected.name + " " + selected.type;
+        }
+
+        void FocusResource(int item)
+        {
+            Node best = null;
+            float bestDist = float.MaxValue;
+            float ox = zoom < 0.67f ? 594.76f : cx, oy = zoom < 0.67f ? 1714.27f : cy;
+            foreach (var node in nodes)
+            {
+                if (node.type != "res") continue;
+                int kind = node.art == "farm" ? 1 : node.art == "quarry" ? 2 : node.art == "mine" ? 3 : 0;
+                if (kind != item) continue;
+                if (zoom < 0.67f && node.zone != 1) continue;
+                float d = Hypot(ox - node.x, oy - node.y);
+                if (d < bestDist) { bestDist = d; best = node; }
+            }
+            if (best == null) return;
+            selected = best;
+            Look(best.x, best.y - 30f, 2.4f);
+        }
+
+        void Look(float x, float y, float nextZoom)
+        {
+            focus = new Vector3(x, y, nextZoom);
+            focusActive = true;
+        }
+
+        void LookNamed(string name)
+        {
+            foreach (var preset in cameras) if (preset.name == name) Look(preset.cx, preset.cy, preset.zoom);
+        }
+
+        void ZoomBy(float factor, float sx, float sy)
+        {
+            focusActive = false;
+            float next = Mathf.Clamp(zoom * factor, 0.4f, 3.6f);
+            cx += (sx - ViewW / 2f) * (1f / zoom - 1f / next);
+            cy += (sy - ViewH / 2f) * (1f / zoom - 1f / next);
+            zoom = next;
+        }
+
+        void ApplyCamera()
+        {
+            zoom = Mathf.Clamp(zoom, 0.4f, 3.6f);
+            float halfW = ViewW / 2f / zoom, halfH = ViewH / 2f / zoom;
+            cx = Mathf.Clamp(cx, halfW, MapW - halfW);
+            cy = Mathf.Clamp(cy, halfH, MapH - halfH);
+            cam.orthographicSize = (ViewH / 2f) / zoom;
+            cam.transform.position = new Vector3(cx, -cy, -10f);
+        }
+
+        int selectionId = -2;
+        float selectionZoom;
+        readonly ErebosFrame.Sheet selectionSheet = new ErebosFrame.Sheet();
+        void RefreshSelection()
+        {
+            int id = selected == null ? -1 : selected.id;
+            if (id == selectionId && Mathf.Abs(zoom - selectionZoom) < 0.001f)
+            {
+                selectionRenderer.enabled = selected != null;
+                return;
+            }
+            selectionId = id;
+            selectionZoom = zoom;
+            if (selected == null) { selectionRenderer.enabled = false; return; }
+            selectionRenderer.enabled = true;
+            selectionSheet.Clear();
+            selectionSheet.Disk(selected.x, selected.y - 4f, selected.size * 0.67f, selected.size * 0.3f, ErebosFrame.Hex("#ffd6781a"));
+            selectionSheet.Ring(selected.x, selected.y - 4f, selected.size * 0.67f, selected.size * 0.3f, ErebosFrame.Hex("#ffd27e"), 2f / zoom);
+            if (selectionMesh == null) selectionMesh = new Mesh();
+            selectionSheet.Apply(selectionMesh);
+            selectionRenderer.GetComponent<MeshFilter>().sharedMesh = selectionMesh;
+        }
+
+        void PrepareSelection(Node node) { selected = node; }
+
+        Vector2 ScreenOf(float x, float y) => new Vector2(ViewW / 2f + (x - cx) * zoom, ViewH / 2f + (y - cy) * zoom);
+        static Vector2 Pointer()
+        {
+            return new Vector2(Input.mousePosition.x * ViewW / Mathf.Max(1, Screen.width), (Screen.height - Input.mousePosition.y) * ViewH / Mathf.Max(1, Screen.height));
+        }
+        static float Hypot(float a, float b) => Mathf.Sqrt(a * a + b * b);
+
+        void OnGUI()
+        {
+            if (vignette == null || Event.current.type != EventType.Repaint) return;
+            var previous = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(Screen.width / ViewW, Screen.height / ViewH, 1f));
+            GUI.DrawTexture(new Rect(0, 0, ViewW, ViewH), vignette);
+            if (!interfaceHidden)
+            {
+                DrawLabels();
+                DrawHud();
+            }
+            GUI.matrix = previous;
+        }
+
+        void DrawLabels()
+        {
+            foreach (var node in nodes)
+            {
+                Vector2 s = ScreenOf(node.x, node.y);
+                if (s.x < -100 || s.x > ViewW + 100 || s.y < 60 || s.y > ViewH + 90) continue;
+                if (node.type == "enemy")
+                {
+                    if (zoom > 0.6f)
+                    {
+                        DrawDisk(s.x, s.y - 36f * zoom - 7f, 11f, ErebosFrame.Hex("#561a27"));
+                        GUI.Label(new Rect(s.x - 10, s.y - 36f * zoom - 16f, 20, 18), node.level.ToString(), Tiny(ErebosFrame.Hex("#fff0c8")));
+                        if (node == selected || zoom > 1.8f) Tag("Forsaken", s.x, s.y + 21f, ErebosFrame.Hex("#ff9877"));
+                    }
+                }
+                else if (node.type == "res" && zoom > 0.78f)
+                {
+                    float bx = s.x + node.size * zoom * 0.34f;
+                    DrawDisk(bx, s.y - 4f, 9f, ErebosFrame.Hex("#12271c"));
+                    GUI.Label(new Rect(bx - 8, s.y - 13f, 16, 16), node.level.ToString(), Tiny(ErebosFrame.Hex("#d4f5ae")));
+                }
+                else if (node.type != "tower" && node.type != "bridge" && node.type != "res" && (zoom > 0.75f || node.type == "home" || node.type == "keep" || node == altar))
+                {
+                    if (zoom > 0.75f || node.type == "home" || node.type == "keep")
+                    {
+                        bool friendly = node.type == "ally" || node.type == "base" || node.type == "home";
+                        bool hostile = node.type == "fort" || node.type == "camp" || node.type == "keep";
+                        Tag(node.name, s.x, s.y + 11f, friendly ? ErebosFrame.Hex("#71eaff") : hostile ? ErebosFrame.Hex("#ff9877") : ErebosFrame.Hex("#ffd27e"));
+                    }
+                }
+            }
+            if (zoom < 0.66f)
+            {
+                Zone(420f, 1090f, "I    EOS FIELDS", ErebosFrame.Hex("#ffedb9"));
+                Zone(1800f, 544f, "II    SHADOWLANDS", ErebosFrame.Hex("#c6eaff"));
+                Zone(1800f, 1237f, "III    ASHES OF THE GODS", ErebosFrame.Hex("#ffbf83"));
+            }
+        }
+
+        void DrawHud()
+        {
+            GUI.color = new Color(0.01f, 0.035f, 0.07f, 0.7f);
+            GUI.DrawTexture(new Rect(0, 0, ViewW, 120), white);
+            GUI.color = Color.white;
+            Box(22, 20, 293, 76, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#b89557"));
+            Sunburst(63, 58);
+            Label("THRONES OF MYTH", 92, 34, 180, 22, 16, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+            Label("EREBOS     •     [EOS] ASTERIA", 92, 58, 210, 18, 11, ErebosFrame.Hex("#ffd27e"), TextAnchor.MiddleLeft);
+            Box(530, 21, 461, 49, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#b7985e"));
+            int[] stock = live.Stock;
+            string[] icons = { "mill", "farm", "quarry", "mine" };
+            for (int i = 0; i < 4; i++)
+            {
+                float x = 564 + i * 113;
+                if (art.TryGetValue(icons[i], out var icon))
+                    GUI.DrawTexture(new Rect(x - 16, 36, 32, 32f * icon.height / icon.width), icon);
+                Label(stock[i].ToString("N0", En), x + 18, 32, 80, 28, 15, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+            }
+            Box(1174, 21, 129, 44, ErebosFrame.Hex("#24394a"), ErebosFrame.Hex("#9e926f"));
+            Label("Realm", 1174, 21, 129, 44, 16, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+            Box(1313, 21, 105, 44, ErebosFrame.Hex("#24394a"), ErebosFrame.Hex("#9e926f"));
+            Label("Home", 1313, 21, 105, 44, 16, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+            Box(21, 113, 274, 77, ErebosFrame.Hex("#0a1525"), ErebosFrame.Hex("#877755"));
+            Label("CAMPAIGN   /   " + live.CampaignCount() + " OF 5", 37, 122, 240, 20, 11, ErebosFrame.Hex("#ffd27e"), TextAnchor.MiddleLeft);
+            Label(live.ObjectiveText(), 37, 148, 230, 28, 16, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+            if (live.MessageUntil > live.Time)
+            {
+                Box(456, 90, 528, 45, ErebosFrame.Hex("#071625"), ErebosFrame.Hex("#dfbc7d"));
+                Label(live.Message, 456, 90, 528, 45, 15, ErebosFrame.Hex("#ffd27e"), TextAnchor.MiddleCenter);
+            }
+            if (art.TryGetValue("mini", out var mini))
+            {
+                Box(19, ViewH - 162, 227, 144, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#b7945c"));
+                GUI.DrawTexture(new Rect(24, ViewH - 157, 217, 134), mini);
+                foreach (var node in nodes)
+                {
+                    if (node.type != "home" && node.type != "gate" && node.type != "fort" && node.type != "altar" && node.type != "shrine" && node.type != "keep" && node.type != "ally" && node.type != "base") continue;
+                    bool friendly = node == live.Home || node.type == "ally" || node.done;
+                    bool hostile = node.type == "keep" || node.type == "fort";
+                    float mx = 24f + node.x * 217f / MapW;
+                    float my = ViewH - 157f + node.y * 134f / MapH;
+                    DrawDisk(mx, my, node == live.Home ? 4f : 2.6f, friendly ? ErebosFrame.Hex("#71eaff") : hostile ? ErebosFrame.Hex("#ff5a4a") : ErebosFrame.Hex("#ffd27e"));
+                }
+                float vx = 24 + (cx - ViewW / 2f / zoom) * 217f / MapW;
+                float vy = ViewH - 157 + (cy - ViewH / 2f / zoom) * 134f / MapH;
+                Outline(vx, vy, ViewW * 217f / MapW / zoom, ViewH * 134f / MapH / zoom, ErebosFrame.Hex("#ffedbe"));
+            }
+            Box(ViewW - 75, ViewH - 187, 52, 48, ErebosFrame.Hex("#24394a"), ErebosFrame.Hex("#9e926f"));
+            Label("+", ViewW - 75, ViewH - 187, 52, 48, 22, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+            Box(ViewW - 75, ViewH - 132, 52, 48, ErebosFrame.Hex("#24394a"), ErebosFrame.Hex("#9e926f"));
+            Label("−", ViewW - 75, ViewH - 132, 52, 48, 22, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+            if (selected == null && live.Current == null && zoom > 0.66f)
+            {
+                Box(469, ViewH - 70, 502, 45, ErebosFrame.Hex("#0b1626"), ErebosFrame.Hex("#809298"));
+                Label("Drag to pan   •   Scroll to zoom   •   Select a target", 469, ViewH - 70, 502, 45, 14, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+            }
+            if (selected == null && live.Current == null && zoom <= 0.66f)
+            {
+                Box(330, ViewH - 83, 780, 61, ErebosFrame.Hex("#081320"), ErebosFrame.Hex("#b29460"));
+                Label("I   Eos Fields", 339, ViewH - 83, 219, 61, 16, ErebosFrame.Hex("#ffe2a1"), TextAnchor.MiddleCenter);
+                Label("II   Shadowlands", 590, ViewH - 83, 219, 61, 16, ErebosFrame.Hex("#afe6ff"), TextAnchor.MiddleCenter);
+                Label("III   Ashes of the Gods", 841, ViewH - 83, 250, 61, 16, ErebosFrame.Hex("#ffb181"), TextAnchor.MiddleCenter);
+            }
+            if (selected != null) DrawInspector();
+        }
+
+        void DrawInspector()
+        {
+            Box(348, ViewH - 133, 744, 111, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#caa764"));
+            string zone = selected.zone == 1 ? "Eos Fields" : selected.zone == 2 ? "Shadowlands" : "Ashes of the Gods";
+            string action = selected.type == "res" ? "Gather" : selected.type == "gate" ? "Capture" : selected.type == "altar" ? "Light" : selected.type == "shrine" ? "Claim" : selected.type == "keep" ? "Siege" : selected.type == "enemy" || selected.type == "fort" || selected.type == "camp" ? "Attack" : "Zoom in";
+            if (live.Current != null || live.Conquered(selected)) action = "Zoom in";
+            if (live.Current == null)
+            {
+                Label(selected.name, 464, ViewH - 108, 280, 26, 18, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+                Label(zone + "   ·   Lv. " + selected.level, 464, ViewH - 74, 280, 22, 14, ErebosFrame.Hex("#71eaff"), TextAnchor.MiddleLeft);
+            }
+            if (live.Current != null)
+            {
+                string phase = live.Current.Phase == "out" ? "March" : live.Current.Phase == "fight" ? "Battle" : live.Current.Phase == "gather" ? "Gathering" : "Returning";
+                Label(phase + "  ·  " + selected.name, 464, ViewH - 118, 330, 24, 18, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+                string details = "Eos  " + Mathf.CeilToInt(100f * live.Current.Hp) + "%";
+                if (live.Current.Phase == "fight") details += "     /     Enemy  " + Mathf.Max(0, Mathf.CeilToInt(100f * live.Current.Foe)) + "%";
+                Label(details, 464, ViewH - 94, 330, 20, 14, ErebosFrame.Hex("#71eaff"), TextAnchor.MiddleLeft);
+                Bar(464, ViewH - 70, 220, live.Current.Hp, ErebosFrame.Hex("#71eaff"));
+                float rage = live.Time - live.Current.Fire < 0.54f ? 1f : live.Current.Rage / 100f;
+                Bar(464, ViewH - 58, 220, rage, ErebosFrame.Hex("#ffad32"));
+            }
+            Box(824, ViewH - 100, 176, 47, ErebosFrame.Hex("#ffe5a0"), ErebosFrame.Hex("#ffedbe"));
+            Label(action, 824, ViewH - 100, 176, 47, 16, ErebosFrame.Hex("#332515"), TextAnchor.MiddleCenter);
+            Box(1016, ViewH - 100, 50, 47, ErebosFrame.Hex("#24394a"), ErebosFrame.Hex("#9e926f"));
+            Label("×", 1016, ViewH - 100, 50, 47, 18, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+        }
+
+        void Tag(string text, float x, float y, Color color)
+        {
+            float w = 15f + 8.1f * text.Length;
+            Box(x - w / 2f, y - 11f, w, 22f, ErebosFrame.Hex("#08101d"), ErebosFrame.Hex("#bcad87"));
+            Label(text, x - w / 2f, y - 11f, w, 22f, 12, color, TextAnchor.MiddleCenter);
+        }
+
+        void Zone(float x, float y, string text, Color color)
+        {
+            Vector2 s = ScreenOf(x, y);
+            Label(text, s.x - 140, s.y - 14, 280, 28, 18, color, TextAnchor.MiddleCenter);
+        }
+
+        void Box(float x, float y, float w, float h, Color fill, Color edge)
+        {
+            if (roundTex == null)
+            {
+                GUI.color = fill;
+                GUI.DrawTexture(new Rect(x, y, w, h), white);
+                GUI.color = Color.white;
+                return;
+            }
+            if (edge.a > 0.01f) Slice(x - 1.6f, y - 1.6f, w + 3.2f, h + 3.2f, edge, false);
+            if (fill.a > 0.01f) Slice(x, y, w, h, fill, true);
+        }
+
+        void Outline(float x, float y, float w, float h, Color color)
+        {
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(x, y, w, 1.6f), white);
+            GUI.DrawTexture(new Rect(x, y + h - 1.6f, w, 1.6f), white);
+            GUI.DrawTexture(new Rect(x, y, 1.6f, h), white);
+            GUI.DrawTexture(new Rect(x + w - 1.6f, y, 1.6f, h), white);
+            GUI.color = Color.white;
+        }
+
+        void Slice(float x, float y, float w, float h, Color color, bool center)
+        {
+            GUI.color = color;
+            const float b = 16f;
+            if (w <= b * 2f || h <= b * 2f) { GUI.DrawTexture(new Rect(x, y, w, h), roundTex); GUI.color = Color.white; return; }
+            float u = 16f / 64f;
+            GUI.DrawTextureWithTexCoords(new Rect(x, y, b, b), roundTex, new Rect(0f, 1f - u, u, u));
+            GUI.DrawTextureWithTexCoords(new Rect(x + w - b, y, b, b), roundTex, new Rect(1f - u, 1f - u, u, u));
+            GUI.DrawTextureWithTexCoords(new Rect(x, y + h - b, b, b), roundTex, new Rect(0f, 0f, u, u));
+            GUI.DrawTextureWithTexCoords(new Rect(x + w - b, y + h - b, b, b), roundTex, new Rect(1f - u, 0f, u, u));
+            GUI.DrawTextureWithTexCoords(new Rect(x + b, y, w - b * 2f, b), roundTex, new Rect(u, 1f - u, 1f - 2f * u, u));
+            GUI.DrawTextureWithTexCoords(new Rect(x + b, y + h - b, w - b * 2f, b), roundTex, new Rect(u, 0f, 1f - 2f * u, u));
+            GUI.DrawTextureWithTexCoords(new Rect(x, y + b, b, h - b * 2f), roundTex, new Rect(0f, u, u, 1f - 2f * u));
+            GUI.DrawTextureWithTexCoords(new Rect(x + w - b, y + b, b, h - b * 2f), roundTex, new Rect(1f - u, u, u, 1f - 2f * u));
+            if (center) GUI.DrawTextureWithTexCoords(new Rect(x + b, y + b, w - b * 2f, h - b * 2f), roundTex, new Rect(u, u, 1f - 2f * u, 1f - 2f * u));
+            GUI.color = Color.white;
+        }
+
+        void Bar(float x, float y, float w, float amount, Color color)
+        {
+            Box(x, y, w, 8f, ErebosFrame.Hex("#070d18"), ErebosFrame.Hex("#12202a"));
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(x + 1f, y + 1f, Mathf.Max(1f, (w - 2f) * Mathf.Clamp01(amount)), 6f), white);
+            GUI.color = Color.white;
+        }
+
+        void DrawDisk(float x, float y, float radius, Color color)
+        {
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(x - radius, y - radius, radius * 2f, radius * 2f), circle);
+            GUI.color = Color.white;
+        }
+
+        void Sunburst(float x, float y)
+        {
+            DrawDisk(x, y, 33f, ErebosFrame.Hex("#ffd27e"));
+            DrawDisk(x, y, 31f, ErebosFrame.Hex("#172a43"));
+            var basis = GUI.matrix;
+            GUI.color = ErebosFrame.Hex("#ffd27e");
+            for (int j = 0; j < 12; j++)
+            {
+                GUI.matrix = basis * Matrix4x4.TRS(new Vector3(x, y, 0f), Quaternion.Euler(0f, 0f, j * 30f), Vector3.one);
+                float thick = j % 2 == 1 ? 2f : 4f;
+                GUI.DrawTexture(new Rect(12f, -thick * 0.5f, 12f, thick), white);
+            }
+            GUI.matrix = basis;
+            GUI.color = Color.white;
+            DrawDisk(x, y, 9f, ErebosFrame.Hex("#eda846"));
+        }
+
+        readonly Dictionary<int, GUIStyle> labelStyles = new Dictionary<int, GUIStyle>();
+        void Label(string text, float x, float y, float w, float h, int size, Color color, TextAnchor anchor)
+        {
+            int key = size * 17 + (int)anchor * 131 + color.GetHashCode();
+            if (!labelStyles.TryGetValue(key, out var style))
+            {
+                style = new GUIStyle(GUI.skin.label) { fontSize = size, alignment = anchor, fontStyle = FontStyle.Bold, font = size >= 18 ? titleFont : bodyFont };
+                style.normal.textColor = color;
+                labelStyles[key] = style;
+            }
+            GUI.Label(new Rect(x, y, w, h), text, style);
+        }
+
+        GUIStyle Tiny(Color color)
+        {
+            var style = new GUIStyle(GUI.skin.label) { fontSize = 12, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            style.normal.textColor = color;
+            return style;
+        }
+
+        IEnumerator Capture()
+        {
+            live.Frozen = true;
+            ErebosFrame.Time = ErebosLive.ReferenceTime;
+            scripted = true;
+            focusActive = false;
+            interfaceHidden = true;
+            Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
+            for (int i = 0; i < 90 && (Screen.width != 1440 || Screen.height != 888); i++) yield return null;
+            Directory.CreateDirectory(output);
+            Directory.CreateDirectory(Path.Combine(output, "pan"));
+            foreach (var name in new[] { "grove", "fields", "full" })
+            {
+                Snap(name);
+                yield return new WaitForEndOfFrame();
+                yield return new WaitForEndOfFrame();
+                Save(name + "-world.png");
+            }
+            interfaceHidden = false;
+            Snap("grove");
+            yield return new WaitForEndOfFrame();
+            yield return new WaitForEndOfFrame();
+            Save("grove-hud.png");
+            interfaceHidden = true;
+            Snap("grove");
+            yield return null;
+            Vector2 mill = Vector2.zero;
+            Node site = null;
+            float best = float.MaxValue;
+            foreach (var node in nodes)
+            {
+                if (node.type != "res") continue;
+                float d = Hypot(node.x - 774f, node.y - 1930f);
+                if (d < best) { best = d; site = node; mill = ScreenOf(node.x, node.y); }
+            }
+            Pick(mill.x, mill.y);
+            yield return new WaitForEndOfFrame();
+            Save("grove-selected.png");
+            selectionNote = (selected == null ? "none" : selected.id + " " + selected.name) + (site != null ? " expected " + site.id + " " + site.name : "");
+            selected = null;
+            Node asteria = null;
+            foreach (var node in nodes) if (node.type == "home") { asteria = node; break; }
+            Cam grove = default;
+            foreach (var preset in cameras) if (preset.name == "grove") grove = preset;
+            for (int i = 0; i < 8; i++)
+            {
+                float u = i / 7f;
+                u = u * u * (3f - 2f * u);
+                cx = Mathf.Lerp(asteria.x, grove.cx, u);
+                cy = Mathf.Lerp(asteria.y, grove.cy, u);
+                zoom = Mathf.Exp(Mathf.Lerp(Mathf.Log(1.08f), Mathf.Log(grove.zoom), u));
+                ApplyCamera();
+                yield return new WaitForEndOfFrame();
+                Save(Path.Combine("pan", "frame-" + i.ToString("00") + ".png"));
+            }
+            frameMs.Clear();
+            measuring = true;
+            float elapsed = 0f;
+            while (elapsed < 4f)
+            {
+                float u = Mathf.SmoothStep(0f, 1f, elapsed / 4f);
+                cx = Mathf.Lerp(asteria.x, grove.cx, u);
+                cy = Mathf.Lerp(asteria.y, grove.cy, u);
+                zoom = Mathf.Exp(Mathf.Lerp(Mathf.Log(1.08f), Mathf.Log(grove.zoom), u));
+                ApplyCamera();
+                yield return null;
+                elapsed += Time.unscaledDeltaTime;
+            }
+            measuring = false;
+            WriteReport(asteria);
+            yield return null;
+            Application.Quit();
+        }
+
+        void Snap(string name)
+        {
+            foreach (var preset in cameras)
+                if (preset.name == name) { cx = preset.cx; cy = preset.cy; zoom = preset.zoom; }
+            ApplyCamera();
+        }
+
+        void Save(string name)
+        {
+            int w = Screen.width, h = Screen.height;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            File.WriteAllBytes(Path.Combine(output, name), tex.EncodeToPNG());
+            Destroy(tex);
+        }
+
+        void WriteReport(Node asteria)
+        {
+            frameMs.Sort();
+            float median = frameMs.Count == 0 ? 0 : frameMs[frameMs.Count / 2];
+            float p95 = frameMs.Count == 0 ? 0 : frameMs[Mathf.Min(frameMs.Count - 1, (int)(frameMs.Count * 0.95f))];
+            float max = frameMs.Count == 0 ? 0 : frameMs[frameMs.Count - 1];
+            float avg = 0;
+            foreach (var ms in frameMs) avg += ms;
+            if (frameMs.Count > 0) avg /= frameMs.Count;
+            var text = new StringBuilder();
+            text.AppendLine("offline yes");
+            text.AppendLine("server none");
+            text.AppendLine("clock 18");
+            text.AppendLine("resolution " + Screen.width + " " + Screen.height);
+            text.AppendLine("sprites " + spriteCount);
+            text.AppendLine("meshes " + meshCount);
+            text.AppendLine("selection " + selectionNote);
+            text.AppendLine("pan from " + asteria.x.ToString("0.##") + " " + asteria.y.ToString("0.##") + " zoom 1.08");
+            text.AppendLine("pan to grove 774 1930 zoom 3.012");
+            text.AppendLine("frames " + frameMs.Count + " avg " + avg.ToString("0.###") + " median " + median.ToString("0.###") + " p95 " + p95.ToString("0.###") + " max " + max.ToString("0.###"));
+            text.AppendLine("vsync 0");
+            foreach (var warning in warnings) text.AppendLine("warning " + warning);
+            File.WriteAllText(Path.Combine(output, "player-report.txt"), text.ToString());
+            Debug.Log("Erebos capture wrote " + output);
+        }
+
+        Texture2D LoadTex(string path)
+        {
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            tex.LoadImage(File.ReadAllBytes(path), false);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.name = Path.GetFileNameWithoutExtension(path);
+            kept.Add(tex);
+            return tex;
+        }
+
+        Texture2D Solid(Color color)
+        {
+            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            tex.SetPixels(new[] { color, color, color, color });
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        Texture2D GlowTex()
+        {
+            var tex = new Texture2D(128, 128, TextureFormat.RGBA32, false);
+            var pixels = new Color[128 * 128];
+            for (int y = 0; y < 128; y++)
+            for (int x = 0; x < 128; x++)
+            {
+                float d = Hypot(x - 63.5f, y - 63.5f) / 63.5f;
+                pixels[y * 128 + x] = new Color(1, 1, 1, Mathf.Clamp01(1f - d));
+            }
+            tex.SetPixels(pixels);
+            tex.Apply(false, true);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return tex;
+        }
+
+        Texture2D MakeRound()
+        {
+            const int n = 64;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+            var pixels = new Color[n * n];
+            float radius = 16f;
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = x < radius ? radius - x : x >= n - radius ? x - (n - 1 - radius) : 0f;
+                float dy = y < radius ? radius - y : y >= n - radius ? y - (n - 1 - radius) : 0f;
+                float outside = dx * dx + dy * dy;
+                pixels[y * n + x] = new Color(1f, 1f, 1f, outside <= radius * radius ? 1f : 0f);
+            }
+            tex.SetPixels(pixels);
+            tex.Apply(false, true);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return tex;
+        }
+
+        Texture2D CircleTex()
+        {
+            var tex = new Texture2D(64, 64, TextureFormat.RGBA32, false);
+            var pixels = new Color[64 * 64];
+            for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 64; x++)
+                pixels[y * 64 + x] = new Color(1, 1, 1, Hypot(x - 31.5f, y - 31.5f) <= 30f ? 1f : 0f);
+            tex.SetPixels(pixels);
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        Texture2D VignetteTex()
+        {
+            var tex = new Texture2D(720, 444, TextureFormat.RGBA32, false);
+            var pixels = new Color[720 * 444];
+            for (int y = 0; y < 444; y++)
+            for (int x = 0; x < 720; x++)
+            {
+                float d = Hypot((x + 0.5f) * 2f - ViewW / 2f, (y + 0.5f) * 2f - ViewH / 2f);
+                float t = d <= 300f ? 0f : Mathf.Clamp01((d - 300f) / (875f - 300f));
+                pixels[y * 720 + x] = new Color(4f / 255f, 8f / 255f, 21f / 255f, (0x99 / 255f) * t);
+            }
+            tex.SetPixels(pixels);
+            tex.Apply(false, true);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return tex;
+        }
+
+        static List<string> ReadObjects(string path)
+        {
+            var list = new List<string>();
+            foreach (Match match in Regex.Matches(File.ReadAllText(path), "\\{[^{}]*\\}", RegexOptions.Singleline))
+                list.Add(match.Value);
+            return list;
+        }
+
+        static float Num(string block, string key)
+        {
+            var match = Regex.Match(block, "\"" + key + "\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)");
+            return match.Success ? float.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : 0f;
+        }
+
+        static string Str(string block, string key)
+        {
+            var match = Regex.Match(block, "\"" + key + "\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
+            return match.Success ? match.Groups[1].Value : "";
+        }
+
+        static string Arg(string name)
+        {
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++) if (args[i] == name) return args[i + 1];
+            return null;
+        }
+
+        IEnumerator Evidence()
+        {
+            scripted = true;
+            live.Frozen = true;
+            live.Time = ErebosLive.ReferenceTime;
+            Directory.CreateDirectory(output);
+            foreach (var size in new[] { new Vector2Int(1440, 888), new Vector2Int(1920, 1080) })
+            {
+                Screen.SetResolution(size.x, size.y, FullScreenMode.Windowed);
+                for (int i = 0; i < 90 && (Screen.width != size.x || Screen.height != size.y); i++) yield return null;
+                interfaceHidden = true;
+                foreach (var name in new[] { "grove", "fields", "dark", "core", "full" })
+                {
+                    Snap(name);
+                    yield return new WaitForEndOfFrame();
+                    yield return new WaitForEndOfFrame();
+                    Save(name + "-world-" + size.x + "x" + size.y + ".png");
+                }
+                interfaceHidden = false;
+                Snap("grove");
+                yield return new WaitForEndOfFrame();
+                Save("grove-hud-" + size.x + "x" + size.y + ".png");
+                Snap("full");
+                yield return new WaitForEndOfFrame();
+                Save("full-hud-" + size.x + "x" + size.y + ".png");
+            }
+            foreach (var size in new[] { new Vector2Int(1440, 888), new Vector2Int(1920, 1080) })
+            {
+                Screen.SetResolution(size.x, size.y, FullScreenMode.Windowed);
+                for (int i = 0; i < 90 && (Screen.width != size.x || Screen.height != size.y); i++) yield return null;
+                yield return Closeups(size.x + "x" + size.y);
+            }
+            Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
+            for (int i = 0; i < 60 && Screen.width != 1440; i++) yield return null;
+            yield return Profile();
+            yield return Video();
+            File.AppendAllText(Path.Combine(output, "player-report.txt"),
+                "evidence complete\nclock live with freeze diagnostic\nframebuffer " + Screen.width + "x" + Screen.height + "\n");
+            yield return null;
+            Application.Quit();
+        }
+
+        IEnumerator Settle()
+        {
+            yield return null;
+            yield return new WaitForEndOfFrame();
+        }
+
+        IEnumerator Closeups(string suffix)
+        {
+            live.Frozen = false;
+            live.ResetFixture();
+            interfaceHidden = true;
+            selected = null;
+            Node timber = null, foe = null;
+            float bestWood = 1e9f, bestFoe = 1e9f;
+            foreach (var node in nodes)
+            {
+                if (node.type == "res" && node.item == 0)
+                {
+                    float d = Hypot(node.x - 774f, node.y - 1930f);
+                    if (d < bestWood) { bestWood = d; timber = node; }
+                }
+                if (node.type == "enemy")
+                {
+                    float d = Hypot(node.x - live.Home.x, node.y - live.Home.y);
+                    if (d < bestFoe) { bestFoe = d; foe = node; }
+                }
+            }
+            if (timber != null) { cx = timber.x; cy = timber.y - 20f; zoom = 2.4f; }
+            yield return Settle();
+            Save("resource-world-" + suffix + ".png");
+            if (foe != null) { cx = foe.x; cy = foe.y; zoom = 2.8f; selected = foe; }
+            yield return Settle();
+            Save("soldiers-world-" + suffix + ".png");
+            interfaceHidden = false;
+            yield return Settle();
+            Save("soldiers-hud-" + suffix + ".png");
+            if (foe != null) { selected = foe; live.Begin(foe); live.Follow = true; }
+            float wait = 0f;
+            while (live.Current != null && live.Current.Phase != "fight" && wait < 20f)
+            {
+                yield return null;
+                wait += Time.unscaledDeltaTime;
+            }
+            yield return Settle();
+            interfaceHidden = true;
+            yield return Settle();
+            Save("combat-world-" + suffix + ".png");
+            interfaceHidden = false;
+            yield return Settle();
+            Save("combat-hud-" + suffix + ".png");
+            live.Recall();
+            live.ResetFixture();
+            selected = null;
+        }
+
+        IEnumerator Profile()
+        {
+            var report = new StringBuilder();
+            report.AppendLine("profile without screenshots");
+            yield return Sample("idle", 4f, _ => { Snap("grove"); live.Follow = false; }, report);
+            yield return Sample("scroll", 4f, t => { cx = 774f + Mathf.Sin(t) * 180f; cy = 1930f + Mathf.Cos(t * 0.7f) * 80f; zoom = 2.2f; }, report);
+            yield return Sample("zoom", 4f, t => { cx = 774f; cy = 1930f; zoom = Mathf.Lerp(0.6f, 3f, 0.5f + 0.5f * Mathf.Sin(t)); }, report);
+            Node foe = null;
+            float best = 1e9f;
+            foreach (var node in nodes) if (node.type == "enemy")
+            {
+                float d = Hypot(node.x - live.Home.x, node.y - live.Home.y);
+                if (d < best) { best = d; foe = node; }
+            }
+            if (foe != null) { selected = foe; live.Begin(foe); live.Follow = true; }
+            yield return Sample("combat", 6f, _ => { }, report);
+            live.ResetFixture();
+            selected = null;
+            File.WriteAllText(Path.Combine(output, "profile.txt"), report.ToString());
+        }
+
+        IEnumerator Sample(string name, float seconds, System.Action<float> drive, StringBuilder report)
+        {
+            var samples = new List<float>(4000);
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                drive(elapsed);
+                yield return null;
+                float ms = Time.unscaledDeltaTime * 1000f;
+                if (elapsed > 0.35f) samples.Add(ms);
+                elapsed += Time.unscaledDeltaTime;
+            }
+            samples.Sort();
+            float At(float p) => samples.Count == 0 ? 0f : samples[Mathf.Clamp(Mathf.RoundToInt((samples.Count - 1) * p), 0, samples.Count - 1)];
+            report.AppendLine(name + " n=" + samples.Count
+                + " median=" + At(0.5f).ToString("0.###")
+                + " p95=" + At(0.95f).ToString("0.###")
+                + " p99=" + At(0.99f).ToString("0.###")
+                + " worst=" + At(1f).ToString("0.###"));
+        }
+
+        IEnumerator Video()
+        {
+            Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
+            for (int i = 0; i < 60 && (Screen.width != 1440 || Screen.height != 888); i++) yield return null;
+            live.ResetFixture();
+            live.Frozen = false;
+            interfaceHidden = false;
+            string ffmpeg = ResolveFfmpeg();
+            string mp4 = Path.Combine(output, "erebos-live-60s.mp4");
+            var process = new System.Diagnostics.Process();
+            process.StartInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = "-y -f rawvideo -pix_fmt rgb24 -s 1440x888 -r 30 -i - -an -c:v libx264 -pix_fmt yuv420p -crf 20 \"" + mp4 + "\"",
+                UseShellExecute = false,
+                RedirectStandardInput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            try { process.Start(); }
+            catch (Exception ex)
+            {
+                File.AppendAllText(Path.Combine(output, "player-report.txt"), "video failed " + ex.Message + "\n");
+                yield break;
+            }
+            process.ErrorDataReceived += (_, __) => { };
+            process.BeginErrorReadLine();
+            var stdin = process.StandardInput.BaseStream;
+            var frame = new Texture2D(1440, 888, TextureFormat.RGB24, false);
+            float clock = 0f;
+            int written = 0;
+            Node foe = null;
+            float best = 1e9f;
+            foreach (var node in nodes) if (node.type == "enemy")
+            {
+                float d = Hypot(node.x - live.Home.x, node.y - live.Home.y);
+                if (d < best) { best = d; foe = node; }
+            }
+            while (written < 1800 && clock < 75f)
+            {
+                float show = Mathf.Min(clock, 59.999f);
+                if (show < 8f) { Snap("grove"); live.Follow = false; interfaceHidden = false; }
+                else if (show < 16f)
+                {
+                    float u = (show - 8f) / 8f;
+                    cx = Mathf.Lerp(774f, 711f, u);
+                    cy = Mathf.Lerp(1930f, 1762f, u);
+                    zoom = Mathf.Lerp(3.012f, 1.26f, u);
+                    interfaceHidden = true;
+                }
+                else if (show < 48f)
+                {
+                    interfaceHidden = show < 46f;
+                    if (live.Current == null && foe != null && show < 20f) { selected = foe; live.Begin(foe); live.Follow = true; }
+                }
+                else { live.Follow = false; Snap("full"); interfaceHidden = false; }
+                yield return new WaitForEndOfFrame();
+                if (Screen.width == 1440 && Screen.height == 888)
+                {
+                    frame.ReadPixels(new Rect(0, 0, 1440, 888), 0, 0);
+                    frame.Apply();
+                    var raw = frame.GetRawTextureData();
+                    int stride = 1440 * 3;
+                    while (written < 1800 && clock + 0.0001f >= written / 30f)
+                    {
+                        for (int y = 887; y >= 0; y--) stdin.Write(raw, y * stride, stride);
+                        written++;
+                    }
+                }
+                clock += Time.unscaledDeltaTime;
+            }
+            stdin.Close();
+            process.WaitForExit(20000);
+            Destroy(frame);
+            File.AppendAllText(Path.Combine(output, "player-report.txt"), "video frames " + written + " exit " + process.ExitCode + "\n");
+        }
+
+        static string ResolveFfmpeg()
+        {
+            string winget = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Microsoft", "WinGet", "Packages", "Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe",
+                "ffmpeg-8.1.2-full_build", "bin", "ffmpeg.exe");
+            return File.Exists(winget) ? winget : "ffmpeg";
+        }
+
+        static string Repo() => Directory.GetParent(Application.dataPath).Parent.FullName;
+    }
+}

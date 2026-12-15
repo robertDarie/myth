@@ -28,6 +28,12 @@ namespace ThronesOfMyth
         private Transform Shape(PrimitiveType type, Transform parent, Vector3 local, Vector3 scale, Color color) => art.Shape(parent, type, local, scale, color);
         private void Awake()
         {
+            if (ErebosReview.Enabled)
+            {
+                Debug.Log("Erebos review owns this launch. The legacy kingdom and World V2 were not built.");
+                enabled = false;
+                return;
+            }
             gameObject.AddComponent<BattlefieldAudio>(); gameObject.AddComponent<BattlefieldFeedback>();
             if (WorldV2Presentation.Enabled)
             {

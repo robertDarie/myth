@@ -1,5 +1,9 @@
 # V1 functional backlog
 
+## Erebos V4 offline visual review — 2026-12-15
+
+Not a gameplay feature and not RoK parity. Opt-in `--thrones-erebos-review`. Live animation, articulated soldiers, and automatic Rage / Solar Fury are confined to the offline fixture. The authoritative map, server rules, saves, Mana, and Aether are unchanged. Owner visual approval is withheld. Evidence: `docs/qa/evidence/erebos-v4/`.
+
 ## Timber Road Phase 2–3 painted art — 2026-12-09 / 2026-12-11
 
 Opt-in `--thrones-timber-road-world` only. Owned albedo atlases under `Resources/Art/TimberRoad`, extracted 2.5D cutout sprites via `TimberRoadSprites` from native **1536×1024** Atlas 01, and Phase 3 hand-painted terrain from **1254×1254** Atlas 02 (`SunlitMeadow`/`WildflowerMeadow`/`GoldenDirtRoad`/`RockyRoadside`) baked into the realm ground with wildflower blotches and rocky shoulders. Capacity-% cargo stacks, orthographic occlusion fade, hoist-below-boom motion, dual-march harness. No Meshy spend. Server authority unchanged. Visual acceptance vs `Valley.png` remains **open** — interactive review deferred. Evidence: `docs/qa/evidence/timber-road-world/`. Scope: `docs/qa/TIMBER_ROAD_20261209.md`.

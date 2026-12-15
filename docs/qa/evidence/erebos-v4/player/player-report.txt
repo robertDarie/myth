@@ -1,0 +1,21 @@
+offline yes
+server none
+launch flag --thrones-erebos-review
+frozen diagnostic --thrones-erebos-freeze
+evidence stills use clock 18
+close-ups, combat, profile, and the video use the live clock
+native framebuffers 1440x888 and 1920x1080
+coordinates were not sent to a kingdom
+
+profile without screenshots
+idle n=709 median=5.079 p95=5.939 p99=6.37 worst=7.093
+scroll n=561 median=6.504 p95=7.992 p99=8.551 worst=9.379
+zoom n=607 median=5.819 p95=7.597 p99=8.866 worst=9.468
+combat n=406 median=13.74 p95=15.788 p99=16.372 worst=17.591
+
+earlier frozen pan without screenshots: 4000 samples, average 0.514, median 0.48, p95 0.856, worst 92.018
+the 92 ms figure is one sample on that pass. It did not recur in the live scenario profile.
+
+video erebos-live-60s.mp4 1440x888 30 fps 1800 frames 60.000 seconds
+browser placement, mean absolute channel error at 1440x888: grove 0.37, fields 0.43, full 0.59
+owner visual approval withheld

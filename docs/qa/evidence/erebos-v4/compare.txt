@@ -1,0 +1,3 @@
+grove mean abs 0.40  anchor search (0, 0) residual 0.7
+fields mean abs 0.44  anchor search (0, 0) residual 1.0
+full mean abs 0.60  anchor search (0, 0) residual 1.2

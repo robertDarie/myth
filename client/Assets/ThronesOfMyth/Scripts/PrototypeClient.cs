@@ -52,6 +52,13 @@ namespace ThronesOfMyth
         }
         private void Awake()
         {
+            if (ErebosReview.Enabled)
+            {
+                Application.runInBackground = true;
+                enabled = false;
+                ErebosReview.Boot();
+                return;
+            }
             Application.runInBackground = true;
             var args=Environment.GetCommandLineArgs();clientOnlyConnection=Array.IndexOf(args,"--thrones-client-only")>=0;
             if(clientOnlyConnection){advancedConnection=true;serverUrl=PlayerPrefs.GetString("ThronesOfMyth.remoteServer",serverUrl);}
