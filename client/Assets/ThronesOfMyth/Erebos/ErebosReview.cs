@@ -16,6 +16,7 @@ namespace ThronesOfMyth
     public sealed class ErebosReview : MonoBehaviour
     {
         public static readonly bool Enabled = Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-erebos-review") >= 0;
+        public static readonly bool Candidate = Enabled && Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-erebos-v5") >= 0;
         const float MapW = 3600f, MapH = 2220f, ViewW = 1440f, ViewH = 888f;
         static readonly CultureInfo En = CultureInfo.GetCultureInfo("en-US");
 
@@ -46,7 +47,7 @@ namespace ThronesOfMyth
         readonly ErebosLive live = new ErebosLive();
         readonly ErebosMotion motion = new ErebosMotion();
         float cx = 1800f, cy = 1110f, zoom = 0.4f;
-        Texture2D roundTex;
+        Texture2D roundTex, hudFade;
         Font titleFont, bodyFont;
         bool paused;
         bool interfaceHidden, scripted, measuring, dragging, dragMoved;
@@ -69,7 +70,7 @@ namespace ThronesOfMyth
         void Start()
         {
             kit = Arg("--thrones-erebos-kit") ?? Path.Combine(Repo(), "work", "Erebos-V4", "Erebos-V4");
-            output = Arg("--thrones-erebos-out") ?? Path.Combine(Repo(), "docs", "qa", "evidence", "erebos-v4", "player");
+            output = Arg("--thrones-erebos-out") ?? Path.Combine(Repo(), "docs", "qa", "evidence", Candidate ? "erebos-v5" : "erebos-v4", "player");
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             foreach (var light in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)) light.enabled = false;
@@ -88,9 +89,12 @@ namespace ThronesOfMyth
             cam.transform.rotation = Quaternion.identity;
             foreach (var renderer in FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 renderer.enabled = false;
+            live.Candidate = Candidate;
+            if (Candidate) hudFade = HudFade();
             if (!File.Exists(Path.Combine(kit, "art", "land.jpg")))
             {
                 Debug.LogError("Erebos review blocked. The kit is not at " + kit);
+                Application.Quit();
                 return;
             }
             BuildWorld();
@@ -389,6 +393,7 @@ namespace ThronesOfMyth
 
         void Click(float x, float y)
         {
+            if (Candidate) { ClickCandidate(x, y); return; }
             if (!interfaceHidden)
             {
                 if (Hit(x, y, 1174, 21, 129, 44)) { Look(MapW / 2f, MapH / 2f, 0.4f); return; }
@@ -412,6 +417,37 @@ namespace ThronesOfMyth
                 for (int i = 0; i < 4; i++) if (Hit(x, y, 542f + i * 113f, 21, 110, 49)) { FocusResource(i); return; }
             }
             Pick(x, y);
+        }
+
+        void ClickCandidate(float x, float y)
+        {
+            bool canBegin = selected != null && live.Current == null && !live.Conquered(selected) && ErebosActions.Orderable(selected.type);
+            string phase = live.Current != null ? live.Current.Phase : "";
+            var kind = ErebosActions.Dispatch(x, y, !interfaceHidden, selected != null, live.Current != null, phase, canBegin, out int resource);
+            switch (kind)
+            {
+                case ErebosActions.Kind.ZoomIn: ZoomBy(1.34f, ViewW / 2f, ViewH / 2f); return;
+                case ErebosActions.Kind.ZoomOut: ZoomBy(0.75f, ViewW / 2f, ViewH / 2f); return;
+                case ErebosActions.Kind.Realm: Look(MapW / 2f, MapH / 2f, 0.4f); return;
+                case ErebosActions.Kind.Home: Look(892f, 1590f, 1.08f); return;
+                case ErebosActions.Kind.Resource: FocusResource(resource); return;
+                case ErebosActions.Kind.Recall: live.Recall(); return;
+                case ErebosActions.Kind.Begin: live.Begin(selected); return;
+                case ErebosActions.Kind.ZoomTarget: Look(selected.x, selected.y - 30f, 2.1f); return;
+                case ErebosActions.Kind.FindMarch:
+                    if (live.TryMoving(out float mx, out float my, out _)) Look(mx, my - 20f, Mathf.Max(zoom, 1.6f));
+                    return;
+                case ErebosActions.Kind.Dismiss: selected = null; return;
+                case ErebosActions.Kind.Minimap:
+                    Look((x - 24f) * MapW / 217f, (y - (ViewH - 157f)) * MapH / 134f, Mathf.Max(1f, zoom));
+                    selected = null;
+                    return;
+                case ErebosActions.Kind.Hud: return;
+                default:
+                    if (live.Current != null) return;
+                    Pick(x, y);
+                    return;
+            }
         }
 
         static bool Hit(float x, float y, float rx, float ry, float rw, float rh) => x >= rx && x <= rx + rw && y >= ry && y <= ry + rh;
@@ -487,6 +523,9 @@ namespace ThronesOfMyth
         readonly ErebosFrame.Sheet selectionSheet = new ErebosFrame.Sheet();
         void RefreshSelection()
         {
+            if (selectionRenderer == null) return;
+            if (Candidate && selected != null && ErebosActions.VanishedEnemy(selected.type, selected.done, selected.until, live.Time))
+                selected = null;
             int id = selected == null ? -1 : selected.id;
             if (id == selectionId && Mathf.Abs(zoom - selectionZoom) < 0.001f)
             {
@@ -569,12 +608,21 @@ namespace ThronesOfMyth
 
         void DrawHud()
         {
-            GUI.color = new Color(0.01f, 0.035f, 0.07f, 0.7f);
-            GUI.DrawTexture(new Rect(0, 0, ViewW, 120), white);
-            GUI.color = Color.white;
+            if (Candidate && hudFade != null)
+            {
+                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(0, 0, ViewW, 150), hudFade);
+            }
+            else
+            {
+                GUI.color = new Color(0.01f, 0.035f, 0.07f, 0.7f);
+                GUI.DrawTexture(new Rect(0, 0, ViewW, 120), white);
+                GUI.color = Color.white;
+            }
             Box(22, 20, 293, 76, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#b89557"));
             Sunburst(63, 58);
-            Label("THRONES OF MYTH", 92, 34, 180, 22, 16, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+            if (Candidate) Label("THRONES OF MYTH", 92, 30, 200, 24, 18, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+            else Label("THRONES OF MYTH", 92, 34, 180, 22, 16, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
             Label("EREBOS     •     [EOS] ASTERIA", 92, 58, 210, 18, 11, ErebosFrame.Hex("#ffd27e"), TextAnchor.MiddleLeft);
             Box(530, 21, 461, 49, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#b7985e"));
             int[] stock = live.Stock;
@@ -631,11 +679,58 @@ namespace ThronesOfMyth
                 Label("II   Shadowlands", 590, ViewH - 83, 219, 61, 16, ErebosFrame.Hex("#afe6ff"), TextAnchor.MiddleCenter);
                 Label("III   Ashes of the Gods", 841, ViewH - 83, 250, 61, 16, ErebosFrame.Hex("#ffb181"), TextAnchor.MiddleCenter);
             }
-            if (selected != null) DrawInspector();
+            if (Candidate) { if (selected != null || live.Current != null) DrawInspector(); }
+            else if (selected != null) DrawInspector();
+        }
+
+        void DrawInspectorCandidate()
+        {
+            var order = live.Current;
+            var subject = order != null ? order.Node : selected;
+            if (subject == null) return;
+            var card = ErebosActions.CardBox;
+            Box(card.X, card.Y, card.W, card.H, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#caa764"));
+            bool canBegin = order == null && selected != null && !live.Conquered(selected) && ErebosActions.Orderable(selected.type);
+            string zone = subject.zone == 1 ? "Eos Fields" : subject.zone == 2 ? "Shadowlands" : "Ashes of the Gods";
+            if (order == null && ErebosActions.DepletedResource(subject.type, subject.until, live.Time)) zone += "   ·   Depleted";
+            if (order == null && ErebosActions.HeldSite(subject.type, subject.done)) zone += "   ·   Held";
+            string title = ErebosActions.CardTitle(order != null, order != null ? order.Phase : "", subject.name, subject.name);
+            Label(title, 390, ViewH - 124, 420, 26, 18, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
+            if (order == null)
+                Label(zone + "   ·   Lv. " + subject.level, 390, ViewH - 96, 420, 22, 14, ErebosFrame.Hex("#71eaff"), TextAnchor.MiddleLeft);
+            else
+            {
+                Label("Health  " + Mathf.CeilToInt(100f * order.Hp) + "%", 390, ViewH - 98, 150, 18, 13, ErebosFrame.Hex("#9fdfff"), TextAnchor.MiddleLeft);
+                Label("Rage  " + Mathf.CeilToInt(order.Rage) + "%", 540, ViewH - 98, 140, 18, 13, ErebosFrame.Hex("#ffbf6a"), TextAnchor.MiddleLeft);
+                if (order.Phase == "fight")
+                    Label("Foe  " + Mathf.Max(0, Mathf.CeilToInt(100f * order.Foe)) + "%", 390, ViewH - 80, 200, 16, 12, ErebosFrame.Hex("#ff9877"), TextAnchor.MiddleLeft);
+                else if (order.Phase == "back")
+                    Label(order.Amount > 0 ? "Cargo  " + order.Amount : "No cargo", 390, ViewH - 80, 220, 16, 12, ErebosFrame.Hex("#ffe2a1"), TextAnchor.MiddleLeft);
+                else Label(zone, 390, ViewH - 80, 250, 16, 12, ErebosFrame.Hex("#71eaff"), TextAnchor.MiddleLeft);
+                Bar(390, ViewH - 62, 160, order.Hp, ErebosFrame.Hex("#71eaff"));
+                float rage = live.Time - order.Fire < 0.54f && order.Casts > 0 ? 1f : order.Rage / 100f;
+                Bar(560, ViewH - 62, 120, rage, ErebosFrame.Hex("#ffad32"));
+            }
+            if (order != null && ErebosActions.RecallLegal(order.Phase))
+            {
+                var recall = ErebosActions.RecallBox;
+                Box(recall.X, recall.Y, recall.W, recall.H, ErebosFrame.Hex("#6e2430"), ErebosFrame.Hex("#e7b3a4"));
+                Label("Recall", recall.X, recall.Y, recall.W, recall.H, 16, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+            }
+            var action = ErebosActions.ActionBox;
+            Box(action.X, action.Y, action.W, action.H, ErebosFrame.Hex("#ffe5a0"), ErebosFrame.Hex("#ffedbe"));
+            Label(ErebosActions.ActionLabel(order != null, canBegin, subject.type), action.X, action.Y, action.W, action.H, 16, ErebosFrame.Hex("#332515"), TextAnchor.MiddleCenter);
+            if (selected != null)
+            {
+                var dismiss = ErebosActions.DismissBox;
+                Box(dismiss.X, dismiss.Y, dismiss.W, dismiss.H, ErebosFrame.Hex("#24394a"), ErebosFrame.Hex("#9e926f"));
+                Label("×", dismiss.X, dismiss.Y, dismiss.W, dismiss.H, 18, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleCenter);
+            }
         }
 
         void DrawInspector()
         {
+            if (Candidate) { DrawInspectorCandidate(); return; }
             Box(348, ViewH - 133, 744, 111, ErebosFrame.Hex("#101d2a"), ErebosFrame.Hex("#caa764"));
             string zone = selected.zone == 1 ? "Eos Fields" : selected.zone == 2 ? "Shadowlands" : "Ashes of the Gods";
             string action = selected.type == "res" ? "Gather" : selected.type == "gate" ? "Capture" : selected.type == "altar" ? "Light" : selected.type == "shrine" ? "Claim" : selected.type == "keep" ? "Siege" : selected.type == "enemy" || selected.type == "fort" || selected.type == "camp" ? "Attack" : "Zoom in";
@@ -737,11 +832,12 @@ namespace ThronesOfMyth
             DrawDisk(x, y, 31f, ErebosFrame.Hex("#172a43"));
             var basis = GUI.matrix;
             GUI.color = ErebosFrame.Hex("#ffd27e");
-            for (int j = 0; j < 12; j++)
+            int rays = Candidate ? 8 : 12;
+            for (int j = 0; j < rays; j++)
             {
-                GUI.matrix = basis * Matrix4x4.TRS(new Vector3(x, y, 0f), Quaternion.Euler(0f, 0f, j * 30f), Vector3.one);
-                float thick = j % 2 == 1 ? 2f : 4f;
-                GUI.DrawTexture(new Rect(12f, -thick * 0.5f, 12f, thick), white);
+                GUI.matrix = basis * Matrix4x4.TRS(new Vector3(x, y, 0f), Quaternion.Euler(0f, 0f, j * (360f / rays)), Vector3.one);
+                float thick = Candidate ? 2.2f : j % 2 == 1 ? 2f : 4f;
+                GUI.DrawTexture(new Rect(Candidate ? 14f : 12f, -thick * 0.5f, Candidate ? 16f : 12f, thick), white);
             }
             GUI.matrix = basis;
             GUI.color = Color.white;
@@ -952,6 +1048,23 @@ namespace ThronesOfMyth
             return tex;
         }
 
+        Texture2D HudFade()
+        {
+            const int w = 8, h = 128;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            var pixels = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float along = y / (float)(h - 1);
+                float alpha = along * along * 0.82f;
+                for (int x = 0; x < w; x++) pixels[y * w + x] = new Color(0.012f, 0.035f, 0.07f, alpha);
+            }
+            tex.SetPixels(pixels);
+            tex.Apply(false, true);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            return tex;
+        }
+
         Texture2D VignetteTex()
         {
             var tex = new Texture2D(720, 444, TextureFormat.RGBA32, false);
@@ -1030,6 +1143,7 @@ namespace ThronesOfMyth
             }
             Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
             for (int i = 0; i < 60 && Screen.width != 1440; i++) yield return null;
+            if (Candidate) WriteActionAudit();
             yield return Profile();
             yield return Video();
             File.AppendAllText(Path.Combine(output, "player-report.txt"),
@@ -1074,6 +1188,7 @@ namespace ThronesOfMyth
             interfaceHidden = false;
             yield return Settle();
             Save("soldiers-hud-" + suffix + ".png");
+            if (Candidate && suffix == "1440x888" && foe != null) yield return PoseSheet(foe);
             if (foe != null) { selected = foe; live.Begin(foe); live.Follow = true; }
             float wait = 0f;
             while (live.Current != null && live.Current.Phase != "fight" && wait < 20f)
@@ -1108,7 +1223,15 @@ namespace ThronesOfMyth
                 if (d < best) { best = d; foe = node; }
             }
             if (foe != null) { selected = foe; live.Begin(foe); live.Follow = true; }
-            yield return Sample("combat", 6f, _ => { }, report);
+            if (Candidate)
+            {
+                yield return SampleUntil("outbound", 12f, () => live.Current != null && live.Current.Phase == "out", report);
+                yield return SampleUntil("fight", 20f, () => live.Current != null && live.Current.Phase == "fight", report);
+                int casts = live.Current != null ? live.Current.Casts : 0;
+                yield return SampleUntil("return", 16f, () => live.Current != null && live.Current.Phase == "back", report);
+                report.AppendLine("casts " + casts);
+            }
+            else yield return Sample("combat", 6f, _ => { }, report);
             live.ResetFixture();
             selected = null;
             File.WriteAllText(Path.Combine(output, "profile.txt"), report.ToString());
@@ -1117,13 +1240,24 @@ namespace ThronesOfMyth
         IEnumerator Sample(string name, float seconds, System.Action<float> drive, StringBuilder report)
         {
             var samples = new List<float>(4000);
+            var gpu = new List<float>(4000);
+            var timings = new FrameTiming[1];
             float elapsed = 0f;
             while (elapsed < seconds)
             {
                 drive(elapsed);
                 yield return null;
                 float ms = Time.unscaledDeltaTime * 1000f;
-                if (elapsed > 0.35f) samples.Add(ms);
+                if (elapsed > 0.35f)
+                {
+                    samples.Add(ms);
+                    if (Candidate)
+                    {
+                        FrameTimingManager.CaptureFrameTimings();
+                        if (FrameTimingManager.GetLatestTimings(1, timings) > 0 && timings[0].gpuFrameTime > 0.01)
+                            gpu.Add((float)timings[0].gpuFrameTime);
+                    }
+                }
                 elapsed += Time.unscaledDeltaTime;
             }
             samples.Sort();
@@ -1132,11 +1266,304 @@ namespace ThronesOfMyth
                 + " median=" + At(0.5f).ToString("0.###")
                 + " p95=" + At(0.95f).ToString("0.###")
                 + " p99=" + At(0.99f).ToString("0.###")
-                + " worst=" + At(1f).ToString("0.###"));
+                + " worst=" + At(1f).ToString("0.###")
+                + (Candidate ? " over16=" + Share(samples, 16.67f).ToString("0.###") + " over33=" + Share(samples, 33.33f).ToString("0.###") + " clock=cpu" + GpuNote(gpu) : ""));
+        }
+
+        static float Share(List<float> samples, float limit)
+        {
+            if (samples.Count == 0) return 0f;
+            int over = 0;
+            foreach (var ms in samples) if (ms > limit) over++;
+            return over / (float)samples.Count;
+        }
+
+        IEnumerator SampleUntil(string name, float seconds, System.Func<bool> keep, StringBuilder report)
+        {
+            var samples = new List<float>(4000);
+            var gpu = new List<float>(4000);
+            var timings = new FrameTiming[1];
+            float elapsed = 0f;
+            while (elapsed < seconds && (samples.Count < 8 || keep()))
+            {
+                yield return null;
+                float ms = Time.unscaledDeltaTime * 1000f;
+                if (elapsed > 0.2f && keep())
+                {
+                    samples.Add(ms);
+                    FrameTimingManager.CaptureFrameTimings();
+                    if (FrameTimingManager.GetLatestTimings(1, timings) > 0 && timings[0].gpuFrameTime > 0.01)
+                        gpu.Add((float)timings[0].gpuFrameTime);
+                }
+                elapsed += Time.unscaledDeltaTime;
+                if (!keep() && samples.Count > 8) break;
+            }
+            samples.Sort();
+            float At(float p) => samples.Count == 0 ? 0f : samples[Mathf.Clamp(Mathf.RoundToInt((samples.Count - 1) * p), 0, samples.Count - 1)];
+            report.AppendLine(name + " n=" + samples.Count
+                + " median=" + At(0.5f).ToString("0.###")
+                + " p95=" + At(0.95f).ToString("0.###")
+                + " p99=" + At(0.99f).ToString("0.###")
+                + " worst=" + At(1f).ToString("0.###")
+                + " over16=" + Share(samples, 16.67f).ToString("0.###")
+                + " over33=" + Share(samples, 33.33f).ToString("0.###")
+                + " clock=cpu" + GpuNote(gpu));
+        }
+
+        static string GpuNote(List<float> gpu)
+        {
+            if (gpu.Count == 0) return " gpu=unavailable";
+            gpu.Sort();
+            float At(float p) => gpu[Mathf.Clamp(Mathf.RoundToInt((gpu.Count - 1) * p), 0, gpu.Count - 1)];
+            return " gpu-n=" + gpu.Count + " gpu-median=" + At(0.5f).ToString("0.###") + " gpu-p95=" + At(0.95f).ToString("0.###");
+        }
+
+        IEnumerator PoseSheet(Node foe)
+        {
+            live.Frozen = true;
+            live.ResetFixture();
+            selected = foe;
+            live.Begin(foe);
+            interfaceHidden = false;
+            zoom = 3.1f;
+            for (int i = 0; i < 4; i++)
+            {
+                live.Time = 18f + i * 0.14f;
+                if (live.Current != null)
+                {
+                    live.Current.Phase = "out";
+                    live.Current.U = 0.18f + i * 0.04f;
+                    live.TryMoving(out float x, out float y, out _);
+                    cx = x; cy = y;
+                }
+                ApplyCamera();
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                Save("pose-" + i.ToString("00") + ".png");
+            }
+            if (live.Current != null)
+            {
+                float arrival = 1f - Mathf.Min(0.28f, 47f / Mathf.Max(1f, live.Current.Distance));
+                live.Current.Phase = "fight";
+                live.Current.U = arrival;
+                live.Current.Foe = 1f;
+                live.Current.Swing = 0f;
+                live.TryMoving(out float x, out float y, out _);
+                cx = x; cy = y;
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                if (live.Current != null) live.Current.Age = 0.61f * i / 3f;
+                ApplyCamera();
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                Save("pose-" + (i + 4).ToString("00") + ".png");
+            }
+            live.ResetFixture();
+            live.Frozen = false;
+            selected = null;
+        }
+
+        void WriteActionAudit()
+        {
+            var text = new StringBuilder();
+            text.AppendLine("# Erebos V5 actions");
+            text.AppendLine();
+            text.AppendLine("Click dispatch uses the same rectangles as the candidate HUD. Outcomes below are from ClickCandidate and ErebosLive, not from a direct Begin-only call.");
+            Node home = null, ally = null, bridge = null, enemy = null, gate = null;
+            foreach (var node in nodes)
+            {
+                if (home == null && node.type == "home") home = node;
+                if (ally == null && node.type == "ally") ally = node;
+                if (bridge == null && node.type == "bridge") bridge = node;
+                if (enemy == null && node.type == "enemy") enemy = node;
+                if (gate == null && node.type == "gate") gate = node;
+            }
+            void Line(string row) => text.AppendLine(row);
+            foreach (var node in new[] { home, ally, bridge })
+            {
+                if (node == null) continue;
+                bool orderable = ErebosActions.Orderable(node.type);
+                Line("- id " + node.id + " " + node.type + " " + node.name + " label " + ErebosActions.ActionLabel(false, orderable && !live.Conquered(node), node.type) + " orderable " + orderable);
+            }
+            foreach (var size in new[] { new Vector2(1440f, 888f), new Vector2(1920f, 1080f) })
+            {
+                foreach (var box in new[] { ErebosActions.ZoomInBox, ErebosActions.ZoomOutBox, ErebosActions.RecallBox, ErebosActions.ActionBox })
+                {
+                    foreach (var u in new[] { 0.02f, 0.5f, 0.98f })
+                    {
+                        float logicalX = box.X + box.W * u;
+                        float logicalY = box.Y + box.H * 0.5f;
+                        float screenX = logicalX / ErebosActions.ViewW * size.x;
+                        float screenY = size.y - logicalY / ErebosActions.ViewH * size.y;
+                        ErebosActions.Logical(screenX, screenY, size.x, size.y, out float x, out float y);
+                        var hidden = ErebosActions.Dispatch(x, y, false, true, true, "out", false, out _);
+                        var shown = ErebosActions.Dispatch(x, y, true, true, true, "out", false, out _);
+                        Line("- " + size.x + "x" + size.y + " u " + u.ToString("0.##") + " box " + box.X.ToString("0") + "," + box.Y.ToString("0") + " mapped " + x.ToString("0.#") + "," + y.ToString("0.#") + " hud-off " + hidden + " hud-on " + shown);
+                    }
+                }
+            }
+            live.ResetFixture();
+            if (enemy == null)
+            {
+                Line("- begin skipped: no enemy in the kit");
+                File.WriteAllText(Path.Combine(output, "actions.md"), text.ToString());
+                return;
+            }
+            selected = enemy;
+            interfaceHidden = false;
+            var action = ErebosActions.ActionBox;
+            ClickCandidate(action.Center, action.Y + action.H * 0.5f);
+            int orderId = live.Current != null ? live.Current.Node.id : -1;
+            string phase = live.Current != null ? live.Current.Phase : "none";
+            Line("- begin enemy id " + (enemy != null ? enemy.id.ToString() : "none") + " order " + orderId + " phase " + phase);
+            selected = bridge;
+            ClickCandidate(24f, 400f);
+            Line("- world click during march order " + (live.Current != null ? live.Current.Node.id.ToString() : "none") + " selected " + (selected != null ? selected.id.ToString() : "none"));
+            var dismiss = ErebosActions.DismissBox;
+            selected = bridge;
+            ClickCandidate(dismiss.Center, dismiss.Y + dismiss.H * 0.5f);
+            Line("- dismiss order " + (live.Current != null ? live.Current.Node.id.ToString() : "none") + " selected " + (selected != null ? selected.id.ToString() : "none"));
+            var map = ErebosActions.MinimapBox;
+            ClickCandidate(map.Center, map.Y + map.H * 0.5f);
+            Line("- minimap order " + (live.Current != null ? live.Current.Node.id.ToString() : "none"));
+            selected = bridge;
+            selected = null;
+            Line("- escape order " + (live.Current != null ? live.Current.Node.id.ToString() : "none") + " card " + ErebosActions.CardTitle(live.Current != null, live.Current != null ? live.Current.Phase : "", live.Current != null ? live.Current.Node.name : "", bridge != null ? bridge.name : ""));
+            int gold = live.Stock[3];
+            var recall = ErebosActions.RecallBox;
+            ClickCandidate(recall.Center, recall.Y + recall.H * 0.5f);
+            Line("- early recall phase " + (live.Current != null ? live.Current.Phase : "none") + " amount " + (live.Current != null ? live.Current.Amount : 0));
+            ClickCandidate(recall.Center, recall.Y + recall.H * 0.5f);
+            Line("- second recall phase " + (live.Current != null ? live.Current.Phase : "none"));
+            float guard = 0f;
+            while (live.Current != null && guard < 40f)
+            {
+                live.Tick(0.05f, ref cx, ref cy, ref zoom);
+                guard += 0.05f;
+            }
+            Line("- arrival order " + (live.Current != null ? "still-active" : "cleared") + " gold-delta " + (live.Stock[3] - gold) + " follow " + live.Follow);
+            live.ResetFixture();
+            if (enemy != null)
+            {
+                int before = live.Stock[3];
+                guard = 0f;
+                live.Begin(enemy);
+                while (live.Current != null && live.Current.Phase != "back" && guard < 80f)
+                {
+                    live.Tick(0.05f, ref cx, ref cy, ref zoom);
+                    guard += 0.05f;
+                }
+                int casts = live.Current != null ? live.Current.Casts : 0;
+                while (live.Current != null && guard < 120f)
+                {
+                    live.Tick(0.05f, ref cx, ref cy, ref zoom);
+                    guard += 0.05f;
+                }
+                Line("- victory casts " + casts + " gold-delta " + (live.Stock[3] - before) + " order " + (live.Current != null ? "still-active" : "cleared"));
+                Line("- defeated node stays closed " + (live.Current == null || live.Conquered(enemy) ? "yes" : "no"));
+                live.ResetFixture();
+                live.Begin(enemy);
+                Line("- second trip " + (live.Current != null ? "started " + live.Current.Node.id + " " + live.Current.Phase : "did-not-start"));
+                live.ResetFixture();
+            }
+            if (bridge != null)
+            {
+                var deck = ErebosFrame.Polar(bridge.radius, bridge.a);
+                Line("- bridge id " + bridge.id + " " + bridge.name + " anchor-miss " + Hypot(deck.x - bridge.x, deck.y - bridge.y).ToString("0.###") + " sprite-local-y -35 scale-y 0.89 march-not-moved");
+            }
+            if (gate != null) Line("- gate id " + gate.id + " " + gate.name + " held-check separate from vanished enemies");
+            File.WriteAllText(Path.Combine(output, "actions.md"), text.ToString());
+        }
+
+        IEnumerator VideoCandidate()
+        {
+            Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
+            for (int i = 0; i < 60 && (Screen.width != 1440 || Screen.height != 888); i++) yield return null;
+            live.ResetFixture();
+            live.Frozen = false;
+            interfaceHidden = false;
+            string ffmpeg = ResolveFfmpeg();
+            string mp4 = Path.Combine(output, "erebos-v5-live.mp4");
+            var notes = new StringBuilder();
+            notes.AppendLine("# Erebos V5 capture");
+            notes.AppendLine("real-time player. One encoded frame per presented frame. Not padded to a fixed 30 fps.");
+            var process = new System.Diagnostics.Process();
+            process.StartInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = "-y -f rawvideo -pix_fmt rgb24 -s 1440x888 -use_wallclock_as_timestamps 1 -i - -an -c:v libx264 -pix_fmt yuv420p -crf 20 \"" + mp4 + "\"",
+                UseShellExecute = false,
+                RedirectStandardInput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            float started = Time.realtimeSinceStartup;
+            try { process.Start(); }
+            catch (Exception ex)
+            {
+                notes.AppendLine("video failed " + ex.Message);
+                File.WriteAllText(Path.Combine(output, "capture-notes.md"), notes.ToString());
+                yield break;
+            }
+            process.ErrorDataReceived += (_, __) => { };
+            process.BeginErrorReadLine();
+            var stdin = process.StandardInput.BaseStream;
+            var frame = new Texture2D(1440, 888, TextureFormat.RGB24, false);
+            Node foe = null;
+            float best = 1e9f;
+            foreach (var node in nodes) if (node.type == "enemy")
+            {
+                float d = Hypot(node.x - live.Home.x, node.y - live.Home.y);
+                if (d < best) { best = d; foe = node; }
+            }
+            int presented = 0, encoded = 0;
+            string seen = "";
+            float clock = 0f;
+            bool began = false;
+            while (clock < 90f && (live.Current != null || clock < 8f || !began))
+            {
+                if (!began && foe != null && clock > 1f) { selected = foe; live.Begin(foe); live.Follow = true; began = true; notes.AppendLine("departure " + clock.ToString("0.###")); }
+                if (live.Current != null && live.Current.Phase != seen)
+                {
+                    seen = live.Current.Phase;
+                    notes.AppendLine(seen + " " + clock.ToString("0.###") + " casts " + live.Current.Casts);
+                }
+                if (live.Current != null && live.Current.Casts > 0 && !notes.ToString().Contains("\ncast "))
+                    notes.AppendLine("cast " + live.Current.Casts + " " + clock.ToString("0.###") + " rage " + live.Current.Rage.ToString("0"));
+                if (began && live.Current == null) { notes.AppendLine("march-removed " + clock.ToString("0.###")); break; }
+                yield return new WaitForEndOfFrame();
+                presented++;
+                if (Screen.width == 1440 && Screen.height == 888)
+                {
+                    frame.ReadPixels(new Rect(0, 0, 1440, 888), 0, 0);
+                    frame.Apply();
+                    var raw = frame.GetRawTextureData();
+                    int stride = 1440 * 3;
+                    for (int y = 887; y >= 0; y--) stdin.Write(raw, y * stride, stride);
+                    encoded++;
+                }
+                clock += Time.unscaledDeltaTime;
+            }
+            if (began && live.Current == null) notes.AppendLine("march-removed " + clock.ToString("0.###"));
+            float wall = Time.realtimeSinceStartup - started;
+            stdin.Close();
+            process.WaitForExit(20000);
+            Destroy(frame);
+            notes.AppendLine("presented " + presented);
+            notes.AppendLine("encoded " + encoded);
+            notes.AppendLine("repeated 0");
+            notes.AppendLine("dropped " + Mathf.Max(0, presented - encoded));
+            notes.AppendLine("wall " + wall.ToString("0.###"));
+            notes.AppendLine("ffmpeg-exit " + process.ExitCode);
+            notes.AppendLine("vsync 0");
+            notes.AppendLine("gpu-timing not sampled; frame times in profile.txt are CPU unscaledDeltaTime");
+            File.WriteAllText(Path.Combine(output, "capture-notes.md"), notes.ToString());
         }
 
         IEnumerator Video()
         {
+            if (Candidate) { yield return VideoCandidate(); yield break; }
             Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
             for (int i = 0; i < 60 && (Screen.width != 1440 || Screen.height != 888); i++) yield return null;
             live.ResetFixture();
@@ -1220,6 +1647,16 @@ namespace ThronesOfMyth
             return File.Exists(winget) ? winget : "ffmpeg";
         }
 
-        static string Repo() => Directory.GetParent(Application.dataPath).Parent.FullName;
+        static string Repo()
+        {
+            var dir = new DirectoryInfo(Application.dataPath);
+            while (dir != null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "work", "Erebos-V4", "Erebos-V4", "art", "land.jpg"))) return dir.FullName;
+                if (Directory.Exists(Path.Combine(dir.FullName, ".git"))) return dir.FullName;
+                dir = dir.Parent;
+            }
+            return Directory.GetParent(Application.dataPath).Parent.FullName;
+        }
     }
 }

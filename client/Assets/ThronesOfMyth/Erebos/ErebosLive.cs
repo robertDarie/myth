@@ -38,7 +38,10 @@ namespace ThronesOfMyth
             public float Distance, Seconds, U, Age, Hp = 1f, Foe = 1f, Rage, Swing, Fire = -10f;
             public string Phase = "out";
             public int Loot, Amount, Casts;
+            public bool Paid;
         }
+
+        public bool Candidate;
 
         public void Bind(List<ErebosReview.Node> parsedInOrder)
         {
@@ -135,7 +138,8 @@ namespace ThronesOfMyth
                     order.U = Mathf.Max(0f, order.U - dt / order.Seconds);
                     if (order.U <= 0f)
                     {
-                        if (order.Amount > 0) Stock[order.Loot] += order.Amount;
+                        if (Candidate) ErebosActions.ApplyOnce(ref order.Paid, order.Amount, order.Loot, Stock);
+                        else if (order.Amount > 0) Stock[order.Loot] += order.Amount;
                         Status(order.Amount > 0 ? "Delivered to Asteria   ·   +" + order.Amount : "Army returned to Asteria");
                         Current = null;
                         Follow = false;
@@ -153,7 +157,7 @@ namespace ThronesOfMyth
                         Burst((mx + order.Node.x) / 2f, (my + order.Node.y) / 2f - 12f, ErebosFrame.Hex("#ffc075"), 9);
                     }
                     if (order.Foe <= 0f) { if (Time - order.Fire > 0.76f) Award(order); }
-                    else if (order.Hp <= 0f) { Recall(); Status("Retreating to Asteria"); }
+                    else if (order.Hp <= 0f) { BeginReturn(); Status("Retreating to Asteria"); }
                 }
                 else if (order.Age > 3f) Award(order);
             }
@@ -169,6 +173,7 @@ namespace ThronesOfMyth
         public void Begin(ErebosReview.Node node)
         {
             if (node == null || Current != null || Conquered(node)) return;
+            if (Candidate && !ErebosActions.Orderable(node.type)) return;
             if (node.zone > 1 && Wins == 0) { Status("Defeat an outer patrol to unlock the bridges"); return; }
             if ((node.type == "shrine" || node.type == "gate" || node.zone == 3) && !HasAltar()) { Status("Light an altar in the Shadowlands first"); return; }
             if ((node.type == "gate" || node.zone == 3) && !HasShrine()) { Status("Claim a sanctuary before besieging the wall"); return; }
@@ -191,6 +196,13 @@ namespace ThronesOfMyth
         public void Recall()
         {
             if (Current == null) return;
+            if (Candidate && !ErebosActions.RecallLegal(Current.Phase)) return;
+            BeginReturn();
+        }
+
+        void BeginReturn()
+        {
+            if (Current == null || Current.Phase == "back") return;
             Current.Phase = "back";
             Current.Age = 0f;
             Current.Rage = 0f;
@@ -271,7 +283,7 @@ namespace ThronesOfMyth
                 Status(node.name + "   ·   Held by Eos");
             }
             Burst(node.x, node.y - 22f, ErebosFrame.Hex("#ffd27e"), 42);
-            Recall();
+            BeginReturn();
         }
 
         void GainRage(Order order)

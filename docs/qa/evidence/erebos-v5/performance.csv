@@ -1,0 +1,7 @@
+phase,n,median_ms,p95_ms,p99_ms,worst_ms,share_over_16_67,share_over_33_33,clock,gpu
+idle,928,3.845,4.716,5.115,5.768,0,0,cpu,unavailable
+scroll,821,4.391,5.441,6.007,6.648,0,0,cpu,unavailable
+zoom,843,4.195,5.582,6.342,8.940,0,0,cpu,unavailable
+outbound,604,8.671,10.071,10.484,11.545,0,0,cpu,unavailable
+fight,588,9.048,10.126,10.909,12.606,0,0,cpu,unavailable
+return,656,7.988,9.367,10.100,10.668,0,0,cpu,unavailable

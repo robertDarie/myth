@@ -1,5 +1,9 @@
 # V1 functional backlog
 
+## Erebos V5 offline visual candidate — 2026-12-15
+
+Not a gameplay feature and not RoK parity. The candidate runs only with both `--thrones-erebos-review` and `--thrones-erebos-v5`. It does not change the authoritative map, server rules, saves, Mana, or Aether. V4 remains the comparison control. Owner visual approval is pending. Evidence: `docs/qa/evidence/erebos-v5/`.
+
 ## Erebos V4 offline visual review — 2026-12-15
 
 Not a gameplay feature and not RoK parity. Opt-in `--thrones-erebos-review`. Live animation, articulated soldiers, and automatic Rage / Solar Fury are confined to the offline fixture. The authoritative map, server rules, saves, Mana, and Aether are unchanged. Owner visual approval is withheld. Evidence: `docs/qa/evidence/erebos-v4/`.

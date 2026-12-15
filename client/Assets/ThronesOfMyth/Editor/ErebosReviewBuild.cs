@@ -33,5 +33,38 @@ namespace ThronesOfMyth.Editor
                 + "The review does not connect to a kingdom. V or F9 hides the interface. 1 grove, 2 fields, 3 realm, H home, M realm.\n");
             Debug.Log("Erebos review player: " + output);
         }
+
+        /// <summary>
+        /// Windows player for the offline Erebos V5 candidate. It does not replace the V4 player or the desktop shortcut.
+        /// Batch: -executeMethod ThronesOfMyth.Editor.ErebosReviewBuild.BuildV5FromCommandLine
+        /// </summary>
+        public static void BuildV5FromCommandLine()
+        {
+            string project = Directory.GetParent(Application.dataPath).FullName;
+            string repository = Directory.GetParent(project).FullName;
+            PrototypeSceneBuilder.EnsureBuildScene();
+            string folder = Path.Combine(repository, "dist", "Erebos-V5-Review");
+            string output = Path.Combine(folder, "Game", "ThronesOfMyth.exe");
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/ThronesOfMyth/Scenes/Prototype.unity" },
+                locationPathName = output,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new System.Exception("Erebos V5 review player failed: " + report.summary.result + " errors " + report.summary.totalErrors);
+            File.WriteAllText(Path.Combine(folder, "README.txt"),
+                "Offline Erebos V5 visual candidate. This build does not change the default world or the V4 control.\n\n"
+                + "V5 candidate (both flags are required):\n  Game\\ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 -screen-fullscreen 0 -screen-width 1440 -screen-height 888\n\n"
+                + "V4 control, if the earlier player is still installed:\n  ..\\Erebos-Review\\Game\\ThronesOfMyth.exe --thrones-erebos-review -screen-fullscreen 0 -screen-width 1440 -screen-height 888\n\n"
+                + "Passing only --thrones-erebos-v5 does not open a review. The review does not connect to a kingdom.\n");
+            File.WriteAllText(Path.Combine(folder, "Launch-V5.cmd"),
+                "@echo off\r\ncd /d \"%~dp0Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-kit \"%~dp0..\\..\\work\\Erebos-V4\\Erebos-V4\" -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
+            File.WriteAllText(Path.Combine(folder, "Launch-V4.cmd"),
+                "@echo off\r\ncd /d \"%~dp0..\\Erebos-Review\\Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-kit \"%~dp0..\\..\\work\\Erebos-V4\\Erebos-V4\" -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
+            Debug.Log("Erebos V5 review player: " + output);
+        }
     }
 }

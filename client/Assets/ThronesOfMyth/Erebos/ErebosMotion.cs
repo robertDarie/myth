@@ -35,13 +35,18 @@ namespace ThronesOfMyth
         public void Present(ErebosLive live, List<ErebosReview.Node> nodes, ErebosReview.Node selected, float cx, float cy, float zoom)
         {
             ErebosFrame.Time = live.Time;
+            ErebosFrame.Candidate = live.Candidate;
+            bool fightingNow = live.Current != null && live.Current.Phase == "fight";
+            ErebosFrame.Strike = fightingNow ? Mathf.Clamp01((live.Current.Age - live.Current.Swing) / 0.61f) : 0f;
+            ErebosFrame.Casting = fightingNow && live.Current.Casts > 0 && live.Time - live.Current.Fire >= 0f && live.Time - live.Current.Fire < 0.76f;
             glowCursor = 0;
             meshCursor = 0;
             float halfW = 720f / zoom + 220f;
             float halfH = 444f / zoom + 260f;
             bool see(float x, float y) => Mathf.Abs(x - cx) < halfW && Mathf.Abs(y - cy) < halfH;
 
-            Paint(river, () => ErebosFrame.RiverGlints(scratch));
+            if (live.Candidate) Paint(river, () => { ErebosFrame.RiverGlints(scratch); ErebosFigures.Ground(scratch, nodes); });
+            else Paint(river, () => ErebosFrame.RiverGlints(scratch));
             Paint(sparks, () => ErebosFrame.PolarFires(scratch, GlowAt(3)));
             foreach (var node in nodes)
             {
@@ -76,7 +81,9 @@ namespace ThronesOfMyth
                 string state = live.Current.Phase == "fight" ? "attack" : live.Current.Phase == "gather" ? "idle" : "walk";
                 float health = Mathf.Max(0.05f, live.Current.Hp);
                 Paint(units, () => ErebosFrame.Formation(scratch, ux, uy, udir, 0, state, health, 1f));
-                Paint(route, () => Dash(scratch, live.Current.Path, new Color(0.44f, 0.92f, 1f, 0.95f), 2f / zoom, 6f / zoom, 6f / zoom, (live.Current.Phase == "back" ? 1f : -1f) * live.Time * 23f / zoom));
+                bool hideCombatDash = live.Candidate && live.Current.Phase == "fight";
+                if (hideCombatDash) Hide(route);
+                else Paint(route, () => Dash(scratch, live.Current.Path, new Color(0.44f, 0.92f, 1f, 0.95f), 2f / zoom, 6f / zoom, 6f / zoom, (live.Current.Phase == "back" ? 1f : -1f) * live.Time * 23f / zoom));
             }
             else
             {
