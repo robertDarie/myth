@@ -58,6 +58,7 @@ namespace ThronesOfMyth
             if (fighting && strike < 0.18f) lean = friend ? 2.4f : -3.6f;
             else if (fighting && strike > 0.72f) lean = -1.2f;
             float dx = Mathf.Cos(heading), dy = Mathf.Sin(heading);
+            bool far = ErebosFrame.Zoom > 0f && ErebosFrame.Zoom < 0.72f;
 
             Vector2 P(float forward, float lateral, float up)
             {
@@ -66,7 +67,21 @@ namespace ThronesOfMyth
                     y + ((dy * (forward + lean) + dx * lateral) * 0.68f - up) * scale);
             }
 
+            if (far)
+            {
+                sheet.Quad(P(-0.8f, -2.8f, 0.6f), P(-0.8f, 2.8f, 0.6f), P(0.5f, friend ? 2.4f : 3.1f, 8.4f), P(0.5f, -2.6f, 8.4f), cloth);
+                sheet.Quad(P(0.4f, -1.5f, 8.2f), P(0.4f, 1.5f, 8.2f), P(-0.2f, 0.8f, 11.2f), P(-0.2f, -0.8f, 11.2f), friend ? bronze : charcoal);
+                if (leader)
+                {
+                    Vector2 grip = P(-0.6f, 0f, 8f);
+                    Vector2 top = P(-0.8f, 0f, 13.5f);
+                    Limb(sheet, grip, top, 0.18f, scale, charcoal);
+                    sheet.Quad(top, P(-0.2f, 0.2f, 13f), P(-2.2f, -2.2f, 10.4f), P(-2.4f, -1.4f, 10.8f), friend ? cloth : ErebosFrame.Hex("#5c1e28"));
+                }
+                return;
+            }
             sheet.Disk(x, y + 0.6f * scale, 3.6f * scale, 1.3f * scale, new Color(0.05f, 0.04f, 0.04f, 0.4f));
+            sheet.Quad(P(-0.5f, -2.5f, 5.6f), P(-0.5f, 2.5f, 5.6f), P(0.2f, 2.9f, 11.2f), P(0.2f, -2.9f, 11.2f), new Color(0.05f, 0.04f, 0.05f, 0.85f));
 
             for (int s = -1; s <= 1; s += 2)
             {
@@ -76,13 +91,13 @@ namespace ThronesOfMyth
                 Vector2 hip = P(0.1f, s * 0.85f, 6.1f);
                 Vector2 knee = P(swing * 0.7f, s * 0.9f, 3.2f + lift * 0.35f);
                 Vector2 foot = P(swing, s * 0.95f, 0.35f + lift);
-                Limb(sheet, hip, knee, 0.72f, scale, clothDeep);
-                Limb(sheet, knee, foot, 0.55f, scale, bronze);
+                Limb(sheet, hip, knee, 1.05f, scale, clothDeep);
+                Limb(sheet, knee, foot, 0.82f, scale, bronze);
                 sheet.Quad(foot, P(swing + 1.15f, s * 0.95f, 0.35f + lift), P(swing + 1.05f, s * 0.95f, 1.05f + lift), P(swing - 0.15f, s * 0.95f, 1.05f + lift), charcoal);
             }
 
-            float hipW = friend ? 1.7f : 1.9f;
-            float shoulder = friend ? 2.05f : 2.35f;
+            float hipW = friend ? 2.35f : 2.55f;
+            float shoulder = friend ? 2.7f : 3.05f;
             sheet.Quad(P(-0.3f, -hipW, 6.2f), P(-0.3f, hipW, 6.2f), P(0.35f, shoulder, 10.6f), P(0.35f, -shoulder, friend ? 10.6f : 9.7f), cloth);
             sheet.Quad(P(0.45f, -0.45f, 7.1f), P(0.45f, 0.55f, 7.1f), P(0.55f, 0.4f, 10.0f), P(0.55f, -0.35f, 10.0f), gold);
 

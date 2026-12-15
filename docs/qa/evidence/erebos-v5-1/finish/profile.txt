@@ -1,0 +1,10 @@
+profile without screenshots
+candidate v5.1
+idle n=747 median=3.498 p95=4.236 p99=4.671 worst=11.116 over16=0 over33=0 clock=cpu gpu=unavailable
+scroll n=693 median=3.769 p95=4.622 p99=4.874 worst=5.264 over16=0 over33=0 clock=cpu gpu=unavailable
+zoom n=731 median=3.574 p95=4.498 p99=5.012 worst=6.578 over16=0 over33=0 clock=cpu gpu=unavailable
+crossing n=369 median=5.078 p95=6.145 p99=6.417 worst=6.843 over16=0 over33=0 clock=cpu gpu=unavailable
+fight n=1166 median=4.68 p95=5.587 p99=5.985 worst=6.725 over16=0 over33=0 clock=cpu gpu=unavailable
+return n=3468 median=4.58 p95=5.557 p99=6.017 worst=11.802 over16=0 over33=0 clock=cpu gpu=unavailable
+casts 1
+gold 922

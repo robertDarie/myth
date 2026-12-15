@@ -1,5 +1,9 @@
 # V1 functional backlog
 
+## Erebos V5.1 finish — 2026-12-15
+
+Not a gameplay feature and not RoK parity. The seam, the bank halos, the four bridge marches, and the cast card were repaired inside the existing three-flag review. The march, the awards, Mana, and Aether are unchanged. The Iron Gate wall remains an open art gap. Owner visual approval is pending. Evidence: `docs/qa/evidence/erebos-v5-1/finish/`.
+
 ## Erebos V5.1 offline visual candidate — 2026-12-15
 
 Not a gameplay feature and not RoK parity. The candidate runs only with `--thrones-erebos-review`, `--thrones-erebos-v5`, and `--thrones-erebos-v5-1`. It does not change the authoritative map, server rules, saves, Mana, or Aether. V4 and V5 remain the comparison controls. Owner visual approval is pending. Evidence: `docs/qa/evidence/erebos-v5-1/`.

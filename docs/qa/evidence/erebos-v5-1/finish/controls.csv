@@ -1,0 +1,7 @@
+step,phase,target,gold,wood,note
+early-recall,back,24,0,0,clicked Recall
+early-home,cleared,24,0,0,zero payout expected
+gather-recall,back,69,0,0,clicked during gather
+gather-home,cleared,69,0,0,recalled before load
+gather-paid,cleared,69,0,120,one load expected
+second-mission,out,1,886,6940,started

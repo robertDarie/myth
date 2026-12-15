@@ -34,6 +34,8 @@ namespace ThronesOfMyth
 
         public void Present(ErebosLive live, List<ErebosReview.Node> nodes, ErebosReview.Node selected, float cx, float cy, float zoom)
         {
+            var view = Camera.main;
+            ErebosFrame.Zoom = view != null && view.orthographicSize > 1f ? 444f / view.orthographicSize : 1f;
             ErebosFrame.Time = live.Time;
             ErebosFrame.Candidate = live.Candidate;
             ErebosFrame.Detail = ErebosReview.Detail;
@@ -115,11 +117,21 @@ namespace ThronesOfMyth
             Paint(birds, () => ErebosFrame.Birds(scratch));
             Paint(particles, () =>
             {
+                bool crest = ErebosReview.Detail && ErebosFrame.Casting && live.Current != null;
+                if (crest)
+                {
+                    float age = Mathf.Clamp01(ErebosFrame.CastAge / 0.76f);
+                    float alpha = 1f - age;
+                    var node = live.Current.Node;
+                    scratch.Ring(node.x, node.y - 6f, 18f + age * 22f, 4.4f, new Color(1f, 0.84f, 0.38f, 0.9f * alpha), 1.6f);
+                    scratch.Disk(node.x, node.y - 8f, 7f, 3.2f, new Color(1f, 0.9f, 0.55f, 0.4f * alpha));
+                }
                 for (int i = live.Particles.Count - 1; i >= 0; i--)
                 {
                     var p = live.Particles[i];
                     float age = live.Time - p.born;
                     if (age > 0.66f) { live.Particles.RemoveAt(i); continue; }
+                    if (crest) continue;
                     scratch.Disk(p.x + p.vx * age, p.y + p.vy * age + 88f * age * age, 1.55f, 1.55f, p.color);
                 }
             });

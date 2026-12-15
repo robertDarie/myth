@@ -15,6 +15,9 @@ namespace ErebosV51DeckTests
             float near = ThronesOfMyth.ErebosDeck.ParentY(ThronesOfMyth.ErebosDeck.NearRow, 164f, offset, 1.45f);
             Check(far > 0f && near < 0f, "the far parapet and the near lip must sit on opposite sides of the route");
             Check(Math.Abs(offset - (-35f)) > 5f, "the old local offset is not the paving row");
+            int lip = ThronesOfMyth.ErebosDeck.FrontStart(3, 81);
+            Check(lip > ThronesOfMyth.ErebosDeck.WalkRow, "the near lip starts below the paving row");
+            Check(lip == 68, "the arch lip follows the bottom of the opaque run");
             if (failures > 0)
             {
                 Console.Error.WriteLine("erebos v5.1 deck tests failed: " + failures);

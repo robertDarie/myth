@@ -98,5 +98,39 @@ namespace ThronesOfMyth.Editor
                 "@echo off\r\ncd /d \"%~dp0..\\Erebos-V5-Review\\Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-kit \"%~dp0..\\..\\work\\Erebos-V4\\Erebos-V4\" -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
             Debug.Log("Erebos V5.1 review player: " + output);
         }
+
+        /// <summary>
+        /// Fresh V5.1 finish player. The earlier V5.1 build stays in dist/Erebos-V5-1-Review.
+        /// Batch: -executeMethod ThronesOfMyth.Editor.ErebosReviewBuild.BuildFinishFromCommandLine
+        /// </summary>
+        public static void BuildFinishFromCommandLine()
+        {
+            string project = Directory.GetParent(Application.dataPath).FullName;
+            string repository = Directory.GetParent(project).FullName;
+            PrototypeSceneBuilder.EnsureBuildScene();
+            string folder = Path.Combine(repository, "dist", "Erebos-V5-1-Finish");
+            string output = Path.Combine(folder, "Game", "ThronesOfMyth.exe");
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/ThronesOfMyth/Scenes/Prototype.unity" },
+                locationPathName = output,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new System.Exception("Erebos V5.1 finish player failed: " + report.summary.result + " errors " + report.summary.totalErrors);
+            string kit = "\"%~dp0..\\..\\work\\Erebos-V4\\Erebos-V4\"";
+            File.WriteAllText(Path.Combine(folder, "README.txt"),
+                "Offline Erebos V5.1 finish candidate. Earlier players stay in place.\n"
+                + "Launch-V51.cmd uses all three flags. The V5.1 flag alone does not build a review.\n");
+            File.WriteAllText(Path.Combine(folder, "Launch-V51.cmd"),
+                "@echo off\r\ncd /d \"%~dp0Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-v5-1 --thrones-erebos-kit " + kit + " -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
+            File.WriteAllText(Path.Combine(folder, "Launch-V5.cmd"),
+                "@echo off\r\ncd /d \"%~dp0..\\Erebos-V5-Review\\Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-kit " + kit + " -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
+            File.WriteAllText(Path.Combine(folder, "Launch-V4.cmd"),
+                "@echo off\r\ncd /d \"%~dp0..\\Erebos-Review\\Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-kit " + kit + " -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
+            Debug.Log("Erebos V5.1 finish player: " + output);
+        }
     }
 }

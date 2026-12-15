@@ -12,6 +12,7 @@ namespace ThronesOfMyth
         public const float WalkRow = 32f;
         public const float NearRow = 52f;
         public const float LipRow = 48f;
+        public const int LipDepth = 14;
 
         public static float Pixel(float size)
         {
@@ -40,6 +41,18 @@ namespace ThronesOfMyth
         public static float ParentY(float rowFromTop, float size, float childY, float scaleY)
         {
             return (LocalY(rowFromTop, size) + childY) * scaleY;
+        }
+
+        /// <summary>
+        /// First texture row of the near lip. The row is measured from the top.
+        /// The paving row stays above this when the opaque run is the arch.
+        /// </summary>
+        public static int FrontStart(int runTop, int runBottom)
+        {
+            if (runBottom < runTop) return -1;
+            int start = runBottom - LipDepth + 1;
+            if (start < runTop) start = runTop;
+            return start;
         }
     }
 }

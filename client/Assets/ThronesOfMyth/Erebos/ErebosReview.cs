@@ -252,10 +252,9 @@ namespace ThronesOfMyth
             float ppu = tex.height / height;
             if (Detail)
             {
-                SplitBridge(tex, out var far, out var near);
-                Hang(far, pivot.transform, childY, ppu, order, "bridge far");
-                Hang(near, pivot.transform, childY, ppu, 24600, "bridge near");
-                if (node.id == 18) PlaceBanks(node);
+                ComposeBridge(tex, out var back, out var front);
+                Hang(back, pivot.transform, childY, ppu, order, "bridge deck");
+                Hang(front, pivot.transform, childY, ppu, 24600, "bridge lip");
             }
             else
             {
@@ -278,67 +277,66 @@ namespace ThronesOfMyth
             go.transform.localScale = Vector3.one;
         }
 
-        void SplitBridge(Texture2D source, out Texture2D far, out Texture2D near)
+        void ComposeBridge(Texture2D source, out Texture2D back, out Texture2D front)
         {
             int w = source.width, h = source.height;
-            var pixels = source.GetPixels();
-            var farPx = new Color[pixels.Length];
-            var nearPx = new Color[pixels.Length];
-            int lip = Mathf.RoundToInt(ErebosDeck.LipRow);
-            for (int py = 0; py < h; py++)
+            var src = source.GetPixels32();
+            var backPx = new Color32[src.Length];
+            var frontPx = new Color32[src.Length];
+            System.Array.Copy(src, backPx, src.Length);
+            for (int x = 0; x < w; x++)
             {
-                int uy = h - 1 - py;
-                for (int x = 0; x < w; x++)
+                int best = 0, bestTop = -1, bestBottom = -1, y = 0;
+                while (y < h)
                 {
-                    var color = pixels[uy * w + x];
-                    if (py < lip) farPx[uy * w + x] = color;
-                    else nearPx[uy * w + x] = color;
+                    bool opaque = src[(h - 1 - y) * w + x].a > 128;
+                    int y2 = y;
+                    while (y2 < h && (src[(h - 1 - y2) * w + x].a > 128) == opaque) y2++;
+                    if (opaque && y2 - y > best)
+                    {
+                        best = y2 - y;
+                        bestTop = y;
+                        bestBottom = y2 - 1;
+                    }
+                    y = y2;
+                }
+                int start = ErebosDeck.FrontStart(bestTop, bestBottom);
+                if (start < 0) continue;
+                for (int py = start; py <= bestBottom; py++)
+                {
+                    var color = src[(h - 1 - py) * w + x];
+                    if (color.a > 250) frontPx[(h - 1 - py) * w + x] = color;
                 }
             }
-            far = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            near = new Texture2D(w, h, TextureFormat.RGBA32, false);
-            far.SetPixels(farPx);
-            near.SetPixels(nearPx);
-            far.Apply(false, true);
-            near.Apply(false, true);
-            far.filterMode = FilterMode.Bilinear;
-            near.filterMode = FilterMode.Bilinear;
-            kept.Add(far);
-            kept.Add(near);
-        }
-
-        void PlaceBanks(Node node)
-        {
-            var rock = RockTex();
-            float angle = node.a;
-            for (int side = -1; side <= 1; side += 2)
+            var bled = new Color32[frontPx.Length];
+            System.Array.Copy(frontPx, bled, frontPx.Length);
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
             {
-                var p = ErebosFrame.Polar(node.radius + side * 34f, angle);
-                var sprite = Sprite.Create(rock, new Rect(0, 0, rock.width, rock.height), new Vector2(0.5f, 0.5f), rock.height / 18f, 0, SpriteMeshType.FullRect);
-                var go = SpriteObject("bank", sprite, 30);
-                go.transform.position = new Vector3(p.x, -p.y, 0f);
+                if (frontPx[y * w + x].a != 0) continue;
+                for (int oy = -1; oy <= 1 && bled[y * w + x].r == 0; oy++)
+                for (int ox = -1; ox <= 1; ox++)
+                {
+                    int nx = x + ox, ny = y + oy;
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                    var neighbor = frontPx[ny * w + nx];
+                    if (neighbor.a > 250)
+                    {
+                        bled[y * w + x] = new Color32(neighbor.r, neighbor.g, neighbor.b, 0);
+                        break;
+                    }
+                }
             }
-        }
-
-        Texture2D RockTex()
-        {
-            const int n = 48;
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
-            var pixels = new Color[n * n];
-            for (int y = 0; y < n; y++)
-            for (int x = 0; x < n; x++)
-            {
-                float u = (x - n * 0.5f) / (n * 0.5f);
-                float v = (y - n * 0.42f) / (n * 0.5f);
-                float d = u * u * 1.3f + v * v;
-                float shade = 0.45f + 0.08f * Mathf.Sin(x * 0.7f) + 0.05f * Mathf.Cos(y * 0.5f);
-                pixels[y * n + x] = d < 1f ? new Color(shade * 0.55f, shade * 0.48f, shade * 0.4f, 0.92f) : Color.clear;
-            }
-            tex.SetPixels(pixels);
-            tex.Apply(false, true);
-            tex.filterMode = FilterMode.Bilinear;
-            kept.Add(tex);
-            return tex;
+            back = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            front = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            back.SetPixels32(backPx);
+            front.SetPixels32(bled);
+            back.Apply(false, true);
+            front.Apply(false, true);
+            back.filterMode = FilterMode.Bilinear;
+            front.filterMode = FilterMode.Bilinear;
+            kept.Add(back);
+            kept.Add(front);
         }
 
         void PlaceFog()
@@ -430,7 +428,9 @@ namespace ThronesOfMyth
         {
             if (measuring && frameMs.Count < 8000) frameMs.Add(Time.unscaledDeltaTime * 1000f);
             if (!scripted) HandleInput();
-            if (!live.Frozen) live.Tick(Time.unscaledDeltaTime, ref cx, ref cy, ref zoom);
+            float step = Time.unscaledDeltaTime;
+            if (scripted && step > 1f / 30f) step = 1f / 30f;
+            if (!live.Frozen) live.Tick(step, ref cx, ref cy, ref zoom);
             if (motion != null && root != null) motion.Present(live, nodes, selected, cx, cy, zoom);
             if (focusActive && !scripted)
             {
@@ -665,7 +665,11 @@ namespace ThronesOfMyth
                     {
                         DrawDisk(s.x, s.y - 36f * zoom - 7f, 11f, ErebosFrame.Hex("#561a27"));
                         GUI.Label(new Rect(s.x - 10, s.y - 36f * zoom - 16f, 20, 18), node.level.ToString(), Tiny(ErebosFrame.Hex("#fff0c8")));
-                        if (node == selected || zoom > 1.8f) Tag("Forsaken", s.x, s.y + 21f, ErebosFrame.Hex("#ff9877"));
+                        if (node == selected || zoom > 1.8f)
+                        {
+                            float tagY = Detail ? s.y + 16f + node.size * zoom * 0.42f : s.y + 21f;
+                            Tag("Forsaken", s.x, tagY, ErebosFrame.Hex("#ff9877"));
+                        }
                     }
                 }
                 else if (node.type == "res" && zoom > 0.78f)
@@ -769,6 +773,22 @@ namespace ThronesOfMyth
             else if (selected != null) DrawInspector();
         }
 
+        void DrawDetailReadout(ErebosLive.Order order)
+        {
+            string zone = order.Node.zone == 1 ? "Eos Fields" : order.Node.zone == 2 ? "Shadowlands" : "Ashes of the Gods";
+            Label("Health  " + Mathf.CeilToInt(100f * order.Hp) + "%", 390, ViewH - 108, 78, 16, 12, ErebosFrame.Hex("#9fdfff"), TextAnchor.MiddleLeft);
+            Bar(470, ViewH - 104, 150, order.Hp, ErebosFrame.Hex("#71eaff"));
+            if (order.Phase == "fight")
+                Label("Foe  " + Mathf.Max(0, Mathf.CeilToInt(100f * order.Foe)) + "%", 390, ViewH - 86, 160, 16, 12, ErebosFrame.Hex("#ff9877"), TextAnchor.MiddleLeft);
+            else if (order.Phase == "back")
+                Label(order.Amount > 0 ? "Cargo  " + order.Amount : "No cargo", 390, ViewH - 86, 200, 16, 12, ErebosFrame.Hex("#ffe2a1"), TextAnchor.MiddleLeft);
+            else Label(zone, 390, ViewH - 86, 220, 16, 12, ErebosFrame.Hex("#71eaff"), TextAnchor.MiddleLeft);
+            float fill = order.Rage / 100f;
+            Label("Rage  " + Mathf.CeilToInt(order.Rage) + "%", 390, ViewH - 64, 78, 16, 12, ErebosFrame.Hex("#ffbf6a"), TextAnchor.MiddleLeft);
+            Bar(470, ViewH - 60, 96, fill, ErebosFrame.Hex("#ffad32"));
+            if (ErebosFrame.Casting) Label("Eos · Solar Fury", 575, ViewH - 64, 140, 16, 12, ErebosFrame.Hex("#ffd27e"), TextAnchor.MiddleLeft);
+        }
+
         void DrawInspectorCandidate()
         {
             var order = live.Current;
@@ -784,6 +804,8 @@ namespace ThronesOfMyth
             Label(title, 390, ViewH - 124, 420, 26, 18, ErebosFrame.Hex("#fff0c8"), TextAnchor.MiddleLeft);
             if (order == null)
                 Label(zone + "   ·   Lv. " + subject.level, 390, ViewH - 96, 420, 22, 14, ErebosFrame.Hex("#71eaff"), TextAnchor.MiddleLeft);
+            else if (Detail)
+                DrawDetailReadout(order);
             else
             {
                 float shownRage = order.Rage / 100f;
@@ -1197,8 +1219,443 @@ namespace ThronesOfMyth
             return null;
         }
 
+        IEnumerator FinishPass()
+        {
+            scripted = true;
+            live.Frozen = false;
+            live.ResetFixture();
+            Directory.CreateDirectory(output);
+            Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
+            for (int i = 0; i < 40 && (Screen.width != 1440 || Screen.height != 888); i++) yield return null;
+            interfaceHidden = true;
+            foreach (int id in new[] { 18, 3, 35, 52 })
+            {
+                Node bridge = ById(id);
+                if (bridge == null) continue;
+                cx = bridge.x; cy = bridge.y; zoom = 1.15f; live.Follow = false; ApplyCamera();
+                yield return Settle();
+                Save("bridge-" + id + "-normal.png");
+                zoom = 2.5f; ApplyCamera();
+                yield return Settle();
+                Save("bridge-" + id + "-close.png");
+                if (id == 18)
+                {
+                    cx = bridge.x - 40f; ApplyCamera(); yield return null; Save("bridge-18-pan-a.png");
+                    cx = bridge.x + 40f; ApplyCamera(); yield return null; Save("bridge-18-pan-b.png");
+                    cx = bridge.x; ApplyCamera();
+                }
+            }
+            interfaceHidden = false;
+            string part = "all";
+            foreach (var arg in Environment.GetCommandLineArgs())
+            {
+                if (arg == "--thrones-erebos-finish-crossings") part = "crossings";
+                if (arg == "--thrones-erebos-finish-gauge") part = "gauge";
+            }
+            if (part != "gauge")
+            {
+                var crossings = new StringBuilder();
+                crossings.AppendLine("bridge,dest,dir,time,along,center_world,center_px,outer_world,frame");
+                yield return WatchCrossing(18, 24, crossings, true);
+                yield return WatchCrossing(3, 9, crossings, false);
+                yield return WatchCrossing(35, 41, crossings, false);
+                yield return WatchCrossing(52, 58, crossings, false);
+                File.WriteAllText(Path.Combine(output, "crossings.csv"), crossings.ToString());
+            }
+            if (part == "crossings")
+            {
+                File.AppendAllText(Path.Combine(output, "player-report.txt"), "crossings complete\n");
+                yield return null;
+                Application.Quit();
+                yield break;
+            }
+            if (part == "gauge")
+            {
+                live.ResetFixture();
+                yield return FinishFight();
+                File.AppendAllText(Path.Combine(output, "player-report.txt"), "gauge complete\n");
+                yield return null;
+                Application.Quit();
+                yield break;
+            }
+            live.ResetFixture();
+            yield return FinishClip("erebos-finish-24.mp4", 24, true);
+            live.ResetFixture();
+            yield return FinishClip("erebos-finish-mist-fixed.mp4", 24, false);
+            live.ResetFixture();
+            yield return FinishFight();
+            live.ResetFixture();
+            yield return FinishControls();
+            yield return DetailProfile();
+            File.AppendAllText(Path.Combine(output, "player-report.txt"), "finish complete\n");
+            yield return null;
+            Application.Quit();
+        }
+
+        IEnumerator WatchCrossing(int bridgeId, int destId, StringBuilder log, bool strides)
+        {
+            Node bridge = ById(bridgeId);
+            Node dest = ById(destId);
+            if (bridge == null || dest == null) yield break;
+            live.ResetFixture();
+            selected = dest;
+            live.Begin(dest);
+            float angle = Mathf.Atan2(0.62f * Mathf.Sin(bridge.a), Mathf.Cos(bridge.a));
+            if (Mathf.Cos(bridge.a) < 0f) angle += Mathf.PI;
+            float ux = Mathf.Cos(angle), uy = Mathf.Sin(angle);
+            float px = -uy, py = ux;
+            bool entry = false, mid = false, exit = false, backEntry = false, backMid = false, backExit = false;
+            float outSign = 0f, backSign = 0f;
+            int stride = 0;
+            float mark = 6f;
+            float clock = 0f;
+            int frame = 0;
+            while (live.Current != null && clock < 70f)
+            {
+                yield return null;
+                clock += Time.unscaledDeltaTime;
+                frame++;
+                var order = live.Current;
+                if (order == null) break;
+                bool near = live.TryMoving(out float mx, out float my, out float dir);
+                float along = near ? (mx - bridge.x) * ux + (my - bridge.y) * uy : 999f;
+                float center = near ? (mx - bridge.x) * px + (my - bridge.y) * py : 0f;
+                float outer = Mathf.Abs(center) + 18f;
+                bool deck = near && Mathf.Abs(center) < 22f && Mathf.Abs(along) < 40f;
+                if (deck)
+                    log.AppendLine(bridgeId + "," + destId + "," + order.Phase + "," + clock.ToString("0.###") + "," + along.ToString("0.#") + "," + center.ToString("0.##") + "," + (Mathf.Abs(center) * zoom).ToString("0.#") + "," + outer.ToString("0.#") + ",f" + frame);
+                if (strides && order.Phase == "out" && stride < 8 && ErebosFrame.Travel > mark && near)
+                {
+                    float keepX = cx, keepY = cy, keepZ = zoom;
+                    cx = mx; cy = my; zoom = 1.55f;
+                    ApplyCamera();
+                    yield return new WaitForEndOfFrame();
+                    Save("stride-" + stride.ToString("00") + ".png");
+                    stride++;
+                    mark = ErebosFrame.Travel + 3.25f;
+                    cx = keepX; cy = keepY; zoom = keepZ;
+                    ApplyCamera();
+                }
+                live.Follow = false;
+                if (!deck) continue;
+                cx = bridge.x; cy = bridge.y;
+                bool hud = interfaceHidden;
+                interfaceHidden = true;
+                if (order.Phase == "out")
+                {
+                    if (outSign == 0f) outSign = along >= 0f ? 1f : -1f;
+                    if (!entry && Mathf.Abs(along) > 16f && Mathf.Abs(along) < 32f && Mathf.Sign(along) == outSign) { entry = true; zoom = 1.35f; ApplyCamera(); yield return new WaitForEndOfFrame(); Save("cross-" + bridgeId + "-out-entry.png"); }
+                    if (!mid && Mathf.Abs(along) < 7f) { mid = true; zoom = 2.5f; ApplyCamera(); yield return new WaitForEndOfFrame(); Save("cross-" + bridgeId + "-out-mid.png"); }
+                    if (mid && !exit && Mathf.Abs(along) > 20f && Mathf.Sign(along) != outSign) { exit = true; zoom = 1.35f; ApplyCamera(); yield return new WaitForEndOfFrame(); Save("cross-" + bridgeId + "-out-exit.png"); }
+                }
+                if (order.Phase == "back")
+                {
+                    if (backSign == 0f) backSign = along >= 0f ? 1f : -1f;
+                    if (!backEntry && Mathf.Abs(along) > 16f && Mathf.Abs(along) < 32f && Mathf.Sign(along) == backSign) { backEntry = true; zoom = 1.35f; ApplyCamera(); yield return new WaitForEndOfFrame(); Save("cross-" + bridgeId + "-back-entry.png"); }
+                    if (!backMid && Mathf.Abs(along) < 7f) { backMid = true; zoom = 2.5f; ApplyCamera(); yield return new WaitForEndOfFrame(); Save("cross-" + bridgeId + "-back-mid.png"); }
+                    if (backMid && !backExit && Mathf.Abs(along) > 20f && Mathf.Sign(along) != backSign) { backExit = true; zoom = 1.35f; ApplyCamera(); yield return new WaitForEndOfFrame(); Save("cross-" + bridgeId + "-back-exit.png"); }
+                }
+                interfaceHidden = hud;
+            }
+        }
+
+        IEnumerator FinishFight()
+        {
+            Node foe = ById(49);
+            if (foe == null) yield break;
+            int gold = live.Stock[3];
+            var table = new StringBuilder();
+            table.AppendLine("time,actor,target,phase,hp,foe,rage,shown,fill,rendered,casts,gold_delta");
+            selected = foe;
+            Tap(ErebosActions.ActionBox);
+            if (live.Current == null) live.Begin(foe);
+            live.Follow = true;
+            zoom = 2.2f;
+            interfaceHidden = false;
+            int seen = 0;
+            int shots = 0;
+            float clock = 0f;
+            float nextLog = 0f;
+            bool loggedReset = false;
+            bool poked = false;
+            while (live.Current != null && clock < 80f)
+            {
+                yield return null;
+                clock += Time.unscaledDeltaTime;
+                var order = live.Current;
+                if (order == null) break;
+                if (!poked && order.Phase == "out" && clock > 1.2f)
+                {
+                    int id = order.Node.id;
+                    Tap(ErebosActions.DismissBox);
+                    selected = null;
+                    interfaceHidden = false;
+                    ClickCandidate(200f, 400f);
+                    Tap(ErebosActions.MinimapBox);
+                    interfaceHidden = true;
+                    interfaceHidden = false;
+                    Tap(ErebosActions.ActionBox);
+                    table.AppendLine(clock.ToString("0.###") + ",Eos," + id + ",controls,,,,,,,," + (live.Current != null && live.Current.Node.id == id ? "held" : "changed"));
+                    poked = true;
+                }
+                float[] hitMarks = { 0.02f, 0.25f, 0.48f, 0.62f, 0.78f, 0.95f, 1.15f, 1.28f };
+                if (order.Phase == "fight" && shots < hitMarks.Length && order.Age >= hitMarks[shots])
+                {
+                    yield return new WaitForEndOfFrame();
+                    Save("attack-" + shots.ToString("00") + ".png");
+                    shots++;
+                }
+                if (order.Phase == "fight" && clock > 0f && order.Casts == 0 && order.Age > 0.4f)
+                    Tap(ErebosActions.RecallBox);
+                bool due = order.Casts != seen || clock >= nextLog;
+                if (due)
+                {
+                    nextLog = clock + 0.5f;
+                    if (order.Casts != seen)
+                    {
+                        seen = order.Casts;
+                        loggedReset = true;
+                        yield return new WaitForEndOfFrame();
+                        Save("card-cast-1440.png");
+                        float rendered = SampleBar(470f, ViewH - 60f, 96f);
+                        table.AppendLine(clock.ToString("0.###") + ",Eos," + order.Node.id + "," + order.Phase + "," + order.Hp.ToString("0.###") + "," + order.Foe.ToString("0.###") + "," + order.Rage.ToString("0.#") + "," + Mathf.CeilToInt(order.Rage) + "," + (order.Rage / 100f).ToString("0.###") + "," + rendered.ToString("0.###") + "," + order.Casts + "," + (live.Stock[3] - gold));
+                    }
+                    else if (order.Phase == "fight")
+                    {
+                        yield return new WaitForEndOfFrame();
+                        float rendered = SampleBar(470f, ViewH - 60f, 96f);
+                        table.AppendLine(clock.ToString("0.###") + ",Eos," + order.Node.id + "," + order.Phase + "," + order.Hp.ToString("0.###") + "," + order.Foe.ToString("0.###") + "," + order.Rage.ToString("0.#") + "," + Mathf.CeilToInt(order.Rage) + "," + (order.Rage / 100f).ToString("0.###") + "," + rendered.ToString("0.###") + "," + order.Casts + "," + (live.Stock[3] - gold));
+                    }
+                }
+            }
+            var done = live.Current;
+            table.AppendLine("done," + (done == null ? "cleared" : "timeout") + ",49,,,,,,," + seen + "," + (live.Stock[3] - gold));
+            if (!loggedReset) table.AppendLine("cast-missing");
+            File.WriteAllText(Path.Combine(output, "fight-49.csv"), table.ToString());
+            Screen.SetResolution(1920, 1080, FullScreenMode.Windowed);
+            for (int i = 0; i < 30 && Screen.width != 1920; i++) yield return null;
+            live.ResetFixture();
+            selected = foe;
+            live.Begin(foe);
+            live.Follow = true;
+            zoom = 2.2f;
+            float wait = 0f;
+            while (live.Current != null && live.Current.Phase != "fight" && wait < 20f)
+            {
+                yield return null;
+                wait += Time.unscaledDeltaTime;
+            }
+            yield return Settle();
+            Save("card-fight-1920.png");
+            Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
+            for (int i = 0; i < 30 && Screen.width != 1440; i++) yield return null;
+        }
+
+        IEnumerator FinishControls()
+        {
+            var log = new StringBuilder();
+            log.AppendLine("step,phase,target,gold,wood,note");
+            Node patrol = ById(24);
+            Node mill = ById(69);
+            int gold = live.Stock[3];
+            int wood = live.Stock[0];
+            if (patrol != null)
+            {
+                selected = patrol;
+                live.Begin(patrol);
+                yield return null;
+                Tap(ErebosActions.RecallBox);
+                log.AppendLine("early-recall," + (live.Current == null ? "none" : live.Current.Phase) + ",24," + (live.Stock[3] - gold) + "," + (live.Stock[0] - wood) + ",clicked Recall");
+                float clock = 0f;
+                while (live.Current != null && clock < 40f)
+                {
+                    yield return null;
+                    clock += Time.unscaledDeltaTime;
+                    if (live.Current != null && live.Current.Phase == "back") Tap(ErebosActions.RecallBox);
+                }
+                log.AppendLine("early-home," + (live.Current == null ? "cleared" : "timeout") + ",24," + (live.Stock[3] - gold) + "," + (live.Stock[0] - wood) + ",zero payout expected");
+            }
+            if (mill != null)
+            {
+                live.ResetFixture();
+                gold = live.Stock[3];
+                wood = live.Stock[0];
+                selected = mill;
+                live.Begin(mill);
+                float clock = 0f;
+                while (live.Current != null && live.Current.Phase != "gather" && clock < 20f)
+                {
+                    yield return null;
+                    clock += Time.unscaledDeltaTime;
+                }
+                Tap(ErebosActions.RecallBox);
+                log.AppendLine("gather-recall," + (live.Current == null ? "none" : live.Current.Phase) + ",69," + (live.Stock[3] - gold) + "," + (live.Stock[0] - wood) + ",clicked during gather");
+                clock = 0f;
+                while (live.Current != null && clock < 30f) { yield return null; clock += Time.unscaledDeltaTime; }
+                log.AppendLine("gather-home," + (live.Current == null ? "cleared" : "timeout") + ",69," + (live.Stock[3] - gold) + "," + (live.Stock[0] - wood) + ",recalled before load");
+                selected = mill;
+                live.Begin(mill);
+                clock = 0f;
+                while (live.Current != null && clock < 40f) { yield return null; clock += Time.unscaledDeltaTime; }
+                log.AppendLine("gather-paid," + (live.Current == null ? "cleared" : "timeout") + ",69," + (live.Stock[3] - gold) + "," + (live.Stock[0] - wood) + ",one load expected");
+            }
+            Node second = ById(1);
+            if (second != null && live.Current == null)
+            {
+                selected = second;
+                live.Begin(second);
+                log.AppendLine("second-mission," + (live.Current == null ? "none" : live.Current.Phase) + ",1," + live.Stock[3] + "," + live.Stock[0] + "," + (live.Current != null && live.Current.Node.id == 1 ? "started" : "missed"));
+                Tap(ErebosActions.RecallBox);
+            }
+            File.WriteAllText(Path.Combine(output, "controls.csv"), log.ToString());
+        }
+
+        void Tap(ErebosActions.Box box)
+        {
+            ClickCandidate(box.Center, box.Y + box.H * 0.5f);
+        }
+
+        float SampleBar(float x, float y, float w)
+        {
+            if (Screen.width < 100 || Screen.height < 100) return -1f;
+            int width = Mathf.Max(4, Mathf.RoundToInt(w * Screen.width / ViewW));
+            float sx = (x + 2f) * Screen.width / ViewW;
+            float sy = (ViewH - (y + 4f)) * Screen.height / ViewH;
+            var tex = new Texture2D(width, 1, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(sx, sy, width, 1f), 0, 0);
+            tex.Apply();
+            int bright = 0;
+            for (int i = 0; i < width; i++)
+            {
+                var color = tex.GetPixel(i, 0);
+                if (color.r > 0.45f && color.r > color.b + 0.08f) bright++;
+            }
+            Destroy(tex);
+            return bright / (float)width;
+        }
+
+        IEnumerator FinishClip(string fileName, int targetId, bool follow)
+        {
+            Screen.SetResolution(1440, 888, FullScreenMode.Windowed);
+            for (int i = 0; i < 40 && (Screen.width != 1440 || Screen.height != 888); i++) yield return null;
+            live.ResetFixture();
+            interfaceHidden = false;
+            Node target = ById(targetId);
+            Node mist = ById(18);
+            string ffmpeg = ResolveFfmpeg();
+            string mp4 = Path.Combine(output, fileName);
+            string logPath = Path.Combine(output, fileName + ".ffmpeg.txt");
+            var notes = new StringBuilder();
+            notes.AppendLine(follow ? "follow-24" : "fixed-mist-both-ways");
+            notes.AppendLine("timebase 30fps. One submission per capture instant.");
+            var process = new System.Diagnostics.Process();
+            process.StartInfo = new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = "-y -framerate 30 -f rawvideo -pix_fmt rgb24 -s 1440x888 -i - -an -vsync cfr -r 30 -c:v libx264 -pix_fmt yuv420p -crf 20 \"" + mp4 + "\"",
+                UseShellExecute = false,
+                RedirectStandardInput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            var err = new StringBuilder();
+            try { process.Start(); }
+            catch (System.Exception ex) { File.WriteAllText(logPath, ex.Message); yield break; }
+            process.ErrorDataReceived += (_, e) => { if (e.Data != null) err.AppendLine(e.Data); };
+            process.BeginErrorReadLine();
+            var stdin = process.StandardInput.BaseStream;
+            var frame = new Texture2D(1440, 888, TextureFormat.RGB24, false);
+            int presented = 0, captured = 0, submitted = 0, duplicates = 0, unsampled = 0;
+            float clock = 0f, next = 0f;
+            const float step = 1f / 30f;
+            bool began = false, crossedBack = false;
+            float backSeen = -1f, gone = -1f;
+            string seen = "";
+            float angle = 0f, ux = 1f, uy = 0f;
+            if (mist != null)
+            {
+                angle = Mathf.Atan2(0.62f * Mathf.Sin(mist.a), Mathf.Cos(mist.a));
+                if (Mathf.Cos(mist.a) < 0f) angle += Mathf.PI;
+                ux = Mathf.Cos(angle); uy = Mathf.Sin(angle);
+                if (!follow) { cx = mist.x; cy = mist.y; zoom = 1.7f; }
+            }
+            while (clock < 75f && (gone < 0f || clock - gone < 2f) && !(crossedBack && clock - backSeen > 1.6f && !follow))
+            {
+                if (!began && target != null && clock > 0.35f)
+                {
+                    selected = target;
+                    live.Begin(target);
+                    began = true;
+                    notes.AppendLine("departure " + clock.ToString("0.###"));
+                }
+                live.Follow = follow;
+                if (follow) zoom = 1.45f;
+                var order = live.Current;
+                if (order != null && order.Phase != seen)
+                {
+                    seen = order.Phase;
+                    notes.AppendLine(seen + " " + clock.ToString("0.###") + " casts " + order.Casts + " target " + order.Node.id);
+                }
+                if (order != null && order.Casts == 1 && !notes.ToString().Contains("\ncast "))
+                    notes.AppendLine("cast 1 " + clock.ToString("0.###") + " rage " + order.Rage.ToString("0"));
+                if (began && order == null && gone < 0f)
+                {
+                    gone = clock;
+                    notes.AppendLine("march-removed " + clock.ToString("0.###"));
+                }
+                if (!follow && order != null && order.Phase == "back" && mist != null && live.TryMoving(out float mx, out float my, out _))
+                {
+                    float along = (mx - mist.x) * ux + (my - mist.y) * uy;
+                    if (!crossedBack && Mathf.Abs(along) < 12f)
+                    {
+                        crossedBack = true;
+                        backSeen = clock;
+                        notes.AppendLine("return-crossing " + clock.ToString("0.###"));
+                    }
+                }
+                yield return new WaitForEndOfFrame();
+                presented++;
+                bool due = clock + 0.0001f >= next;
+                if (due && Screen.width == 1440 && Screen.height == 888)
+                {
+                    frame.ReadPixels(new Rect(0, 0, 1440, 888), 0, 0);
+                    frame.Apply();
+                    captured++;
+                    var raw = frame.GetRawTextureData();
+                    int stride = 1440 * 3;
+                    int wrote = 0;
+                    while (next <= clock + 0.0001f)
+                    {
+                        for (int y = 887; y >= 0; y--) stdin.Write(raw, y * stride, stride);
+                        submitted++;
+                        wrote++;
+                        next += step;
+                    }
+                    if (wrote > 1) duplicates += wrote - 1;
+                }
+                else if (!due) unsampled++;
+                clock += Time.unscaledDeltaTime;
+            }
+            notes.AppendLine("presented " + presented);
+            notes.AppendLine("captured " + captured);
+            notes.AppendLine("submitted " + submitted);
+            notes.AppendLine("unsampled " + unsampled);
+            notes.AppendLine("duplicated " + duplicates);
+            notes.AppendLine("dropped UNKNOWN");
+            notes.AppendLine("decoded UNKNOWN");
+            stdin.Close();
+            process.WaitForExit(20000);
+            Destroy(frame);
+            notes.AppendLine("ffmpeg-exit " + process.ExitCode);
+            notes.AppendLine("wall " + clock.ToString("0.###"));
+            File.WriteAllText(logPath, err.ToString());
+            File.WriteAllText(Path.Combine(output, fileName + ".notes.txt"), notes.ToString());
+        }
+
         IEnumerator DetailPass()
         {
+            yield return FinishPass();
+            yield break;
             scripted = true;
             live.Frozen = false;
             live.ResetFixture();

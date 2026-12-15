@@ -1,3 +1,7 @@
+## Erebos V5.1 finish — seam, crossings, and the cast card (2026-12-15)
+
+Same three flags. The straight bridge split and the procedural bank rocks are gone. The deck is the full bridge image, with a curved lip over the near parapet. Legal marches cross Mist, Dawn, Frost, and Dusk in both directions. The march path was not moved. Center miss on the deck is 0. Id 49 cast once and paid 36 gold. Id 24's own clip ends at gold 922. Rage pixels track the bar, and the cast frame is empty. Fight frame-interval P95 is 5.587 ms. GPU timing was unavailable. The Iron Gate wall stays open. Owner visual approval is pending. Check: `python scripts/check_erebos_v51.py`. Report: `docs/qa/evidence/erebos-v5-1/finish/REVIEW.md`.
+
 ## Erebos V5.1 candidate — the crossing and the fight (2026-12-15)
 
 Needs `--thrones-erebos-review`, `--thrones-erebos-v5`, and `--thrones-erebos-v5-1`. Either missing flag leaves this pass off. V4 and V5 players were not rebuilt. No kingdom connection, no server rule, no save, and no Mana or Aether change. The fixture already has one campaign win. Mist Bridge art is parked on the existing route. Forsaken id 49 cast Solar Fury once and delivered 36 gold once. Fight CPU P95 is 5.572 ms, with no sample over 16.67 ms. GPU timing was unavailable. The follow clip is 40.567 s and 1217 decoded frames at 30 fps. The gate wall is still the baked image. Owner visual approval is pending. Check: `python scripts/check_erebos_v51.py`. Report: `docs/qa/evidence/erebos-v5-1/REVIEW.md`.

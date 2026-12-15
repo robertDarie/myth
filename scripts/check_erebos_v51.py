@@ -34,7 +34,9 @@ def main():
     build = BUILD.read_text(encoding="utf-8")
     assert 'Candidate && Array.IndexOf(Environment.GetCommandLineArgs(), "--thrones-erebos-v5-1")' in review
     assert "if (Detail) { yield return DetailPass(); yield break; }" in review
+    assert "bridge lip" in review
     assert "Erebos-V5-1-Review" in build
+    assert "Erebos-V5-1-Finish" in build
     assert "Erebos-V5-Review" in build
     assert "Erebos-Review" in build
     assert (V4 / "erebos-live-60s.mp4").is_file()
@@ -55,6 +57,29 @@ def main():
     ]
     missing = [name for name in required if not (EVIDENCE / name).is_file()]
     assert not missing, missing
+    finish = EVIDENCE / "finish"
+    finish_required = [
+        "REVIEW.md",
+        "bridge-18-close.png",
+        "bridge-18-pan-a.png",
+        "cross-18-out-mid.png",
+        "cross-18-back-mid.png",
+        "cross-3-out-mid.png",
+        "cross-35-out-mid.png",
+        "cross-52-out-mid.png",
+        "stride-00.png",
+        "stride-07.png",
+        "attack-03.png",
+        "card-cast-1440.png",
+        "crossings.csv",
+        "fight-49.csv",
+        "controls.csv",
+        "profile.txt",
+        "ART-NEEDED.md",
+        "gate-joins.png",
+    ]
+    missing_finish = [name for name in finish_required if not (finish / name).is_file()]
+    assert not missing_finish, missing_finish
     assert deck_tests() == 0, "deck tests failed"
     print("erebos v5.1 candidate stays behind the extra flag")
 

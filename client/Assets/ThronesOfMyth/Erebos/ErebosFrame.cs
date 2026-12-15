@@ -17,6 +17,7 @@ namespace ThronesOfMyth
         public static bool Casting;
         public static float CastAge;
         public static float Travel;
+        public static float Zoom = 1f;
         const float X = 1800f, Y = 1110f, S = 0.62f, R = 1250f;
 
         public static Vector2 Polar(float radius, float angle)
