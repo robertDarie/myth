@@ -1022,6 +1022,15 @@
       ]
     },
     {
+      "name": "Erebos V5.1 candidate stays behind the extra flag",
+      "command": [
+        "python",
+        "-X",
+        "utf8",
+        "scripts/check_erebos_v51.py"
+      ]
+    },
+    {
       "name": "complete integrated server suite",
       "command": [
         "node",

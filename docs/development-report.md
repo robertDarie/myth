@@ -1,3 +1,7 @@
+## Erebos V5.1 candidate — the crossing and the fight (2026-12-15)
+
+Needs `--thrones-erebos-review`, `--thrones-erebos-v5`, and `--thrones-erebos-v5-1`. Either missing flag leaves this pass off. V4 and V5 players were not rebuilt. No kingdom connection, no server rule, no save, and no Mana or Aether change. The fixture already has one campaign win. Mist Bridge art is parked on the existing route. Forsaken id 49 cast Solar Fury once and delivered 36 gold once. Fight CPU P95 is 5.572 ms, with no sample over 16.67 ms. GPU timing was unavailable. The follow clip is 40.567 s and 1217 decoded frames at 30 fps. The gate wall is still the baked image. Owner visual approval is pending. Check: `python scripts/check_erebos_v51.py`. Report: `docs/qa/evidence/erebos-v5-1/REVIEW.md`.
+
 ## Erebos V5 candidate — offline review (2026-12-15)
 
 Both `--thrones-erebos-review` and `--thrones-erebos-v5` are required. The V5 flag alone does not build a review. V4 stays at `dist/Erebos-Review` and `docs/qa/evidence/erebos-v4`. No kingdom connection, no server rule, no save, and no Mana or Aether change. The fixture already has one campaign win. One Forsaken attack cast Solar Fury once and delivered 36 gold once. Fight-only CPU P95 is 10.126 ms, with no sample over 16.67 ms. GPU timing was unavailable. The clip file is 17.680 s and 442 frames; the player wrote 702 raw frames. The Mist Bridge march still meets the anchor and misses the painted arch. Owner visual approval is pending. Check: `python scripts/check_erebos_v5.py`. Report: `docs/qa/evidence/erebos-v5/REVIEW.md`.

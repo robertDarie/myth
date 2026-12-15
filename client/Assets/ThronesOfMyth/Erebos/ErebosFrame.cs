@@ -12,8 +12,11 @@ namespace ThronesOfMyth
         public static float Time = 18f;
         public static float Clock => Time;
         public static bool Candidate;
+        public static bool Detail;
         public static float Strike;
         public static bool Casting;
+        public static float CastAge;
+        public static float Travel;
         const float X = 1800f, Y = 1110f, S = 0.62f, R = 1250f;
 
         public static Vector2 Polar(float radius, float angle)
@@ -177,6 +180,7 @@ namespace ThronesOfMyth
 
         static void Squad(Sheet sheet, float x, float y, float dir, int team, string state, float amount, float scale)
         {
+            if (Detail) { ErebosTroop.Squad(sheet, x, y, dir, team, state, amount, scale); return; }
             if (Candidate) { ErebosFigures.Squad(sheet, x, y, dir, team, state, amount, scale); return; }
             int rows = team != 0 ? 3 : 4;
             int cols = rows;

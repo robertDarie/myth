@@ -66,5 +66,37 @@ namespace ThronesOfMyth.Editor
                 "@echo off\r\ncd /d \"%~dp0..\\Erebos-Review\\Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-kit \"%~dp0..\\..\\work\\Erebos-V4\\Erebos-V4\" -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
             Debug.Log("Erebos V5 review player: " + output);
         }
+
+        /// <summary>
+        /// Offline Erebos V5.1 candidate. It does not replace the V4 or V5 players.
+        /// Batch: -executeMethod ThronesOfMyth.Editor.ErebosReviewBuild.BuildV51FromCommandLine
+        /// </summary>
+        public static void BuildV51FromCommandLine()
+        {
+            string project = Directory.GetParent(Application.dataPath).FullName;
+            string repository = Directory.GetParent(project).FullName;
+            PrototypeSceneBuilder.EnsureBuildScene();
+            string folder = Path.Combine(repository, "dist", "Erebos-V5-1-Review");
+            string output = Path.Combine(folder, "Game", "ThronesOfMyth.exe");
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { "Assets/ThronesOfMyth/Scenes/Prototype.unity" },
+                locationPathName = output,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            });
+            if (report.summary.result != BuildResult.Succeeded)
+                throw new System.Exception("Erebos V5.1 review player failed: " + report.summary.result + " errors " + report.summary.totalErrors);
+            File.WriteAllText(Path.Combine(folder, "README.txt"),
+                "Offline Erebos V5.1 candidate. V4 and V5 players are left in place.\n\n"
+                + "V5.1:\n  Game\\ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-v5-1 --thrones-erebos-kit ..\\..\\work\\Erebos-V4\\Erebos-V4 -screen-fullscreen 0 -screen-width 1440 -screen-height 888\n\n"
+                + "V5:\n  ..\\Erebos-V5-Review\\Game\\ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-kit ..\\..\\work\\Erebos-V4\\Erebos-V4 -screen-fullscreen 0 -screen-width 1440 -screen-height 888\n");
+            File.WriteAllText(Path.Combine(folder, "Launch-V51.cmd"),
+                "@echo off\r\ncd /d \"%~dp0Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-v5-1 --thrones-erebos-kit \"%~dp0..\\..\\work\\Erebos-V4\\Erebos-V4\" -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
+            File.WriteAllText(Path.Combine(folder, "Launch-V5.cmd"),
+                "@echo off\r\ncd /d \"%~dp0..\\Erebos-V5-Review\\Game\"\r\nstart \"\" ThronesOfMyth.exe --thrones-erebos-review --thrones-erebos-v5 --thrones-erebos-kit \"%~dp0..\\..\\work\\Erebos-V4\\Erebos-V4\" -screen-fullscreen 0 -screen-width 1440 -screen-height 888\r\n");
+            Debug.Log("Erebos V5.1 review player: " + output);
+        }
     }
 }

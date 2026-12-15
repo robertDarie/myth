@@ -36,9 +36,18 @@ namespace ThronesOfMyth
         {
             ErebosFrame.Time = live.Time;
             ErebosFrame.Candidate = live.Candidate;
+            ErebosFrame.Detail = ErebosReview.Detail;
             bool fightingNow = live.Current != null && live.Current.Phase == "fight";
             ErebosFrame.Strike = fightingNow ? Mathf.Clamp01((live.Current.Age - live.Current.Swing) / 0.61f) : 0f;
             ErebosFrame.Casting = fightingNow && live.Current.Casts > 0 && live.Time - live.Current.Fire >= 0f && live.Time - live.Current.Fire < 0.76f;
+            ErebosFrame.CastAge = ErebosFrame.Casting ? live.Time - live.Current.Fire : -1f;
+            ErebosFrame.Travel = 0f;
+            if (live.Current != null && live.Current.Distance > 1f)
+            {
+                float arrival = 1f - Mathf.Min(0.28f, (live.Current.Node.type == "enemy" ? 47f : 50f) / live.Current.Distance);
+                float walked = live.Current.Phase == "back" ? (2f * arrival - live.Current.U) : live.Current.U;
+                ErebosFrame.Travel = walked * live.Current.Distance;
+            }
             glowCursor = 0;
             meshCursor = 0;
             float halfW = 720f / zoom + 220f;

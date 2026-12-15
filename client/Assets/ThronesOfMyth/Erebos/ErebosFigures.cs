@@ -28,6 +28,7 @@ namespace ThronesOfMyth
 
         public static void Ground(ErebosFrame.Sheet sheet, System.Collections.Generic.List<ErebosReview.Node> nodes)
         {
+            if (ErebosFrame.Detail) return;
             ErebosReview.Node gate = null, bridge = null;
             float clusterX = 774f, clusterY = 1930f;
             foreach (var node in nodes)

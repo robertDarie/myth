@@ -379,6 +379,14 @@
         "client/Assets/ThronesOfMyth/Editor/ErebosReviewBuild.cs"
       ],
       "reason": "2026-12-15 Erebos V5 visual candidate. It runs only when both --thrones-erebos-review and --thrones-erebos-v5 are present. The V5 flag alone does not build a review. V4 evidence and the V4 player stay in place. No kingdom connection, server rule, save, cost, Mana, or Aether change. Evidence: docs/qa/evidence/erebos-v5/."
+    },
+    {
+      "kind": "bug-fix",
+      "paths": [
+        "client/Assets/ThronesOfMyth/Erebos",
+        "client/Assets/ThronesOfMyth/Editor/ErebosReviewBuild.cs"
+      ],
+      "reason": "2026-12-15 Erebos V5.1 visual repair. It runs only when the review flag, the V5 flag, and --thrones-erebos-v5-1 are all present. The extra flag alone does not build a review. V4 and V5 evidence and players stay in place. No kingdom connection, server rule, save, cost, Mana, or Aether change. Evidence: docs/qa/evidence/erebos-v5-1/."
     }
   ]
 }

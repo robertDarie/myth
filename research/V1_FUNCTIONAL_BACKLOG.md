@@ -1,5 +1,9 @@
 # V1 functional backlog
 
+## Erebos V5.1 offline visual candidate — 2026-12-15
+
+Not a gameplay feature and not RoK parity. The candidate runs only with `--thrones-erebos-review`, `--thrones-erebos-v5`, and `--thrones-erebos-v5-1`. It does not change the authoritative map, server rules, saves, Mana, or Aether. V4 and V5 remain the comparison controls. Owner visual approval is pending. Evidence: `docs/qa/evidence/erebos-v5-1/`.
+
 ## Erebos V5 offline visual candidate — 2026-12-15
 
 Not a gameplay feature and not RoK parity. The candidate runs only with both `--thrones-erebos-review` and `--thrones-erebos-v5`. It does not change the authoritative map, server rules, saves, Mana, or Aether. V4 remains the comparison control. Owner visual approval is pending. Evidence: `docs/qa/evidence/erebos-v5/`.

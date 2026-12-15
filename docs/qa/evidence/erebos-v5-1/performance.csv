@@ -1,0 +1,7 @@
+phase,samples,median_ms,p95_ms,p99_ms,worst_ms,over_16_67,over_33_33,clock,gpu
+idle,636,4.117,4.891,5.275,6.081,0,0,cpu,unavailable
+scroll,610,4.284,5.171,5.574,6.350,0,0,cpu,unavailable
+zoom,624,4.165,5.112,5.577,5.887,0,0,cpu,unavailable
+crossing,370,5.085,6.067,6.917,9.268,0,0,cpu,unavailable
+fight,1166,4.676,5.572,6.140,7.843,0,0,cpu,unavailable
+return,3463,4.578,5.575,6.084,7.500,0,0,cpu,unavailable
